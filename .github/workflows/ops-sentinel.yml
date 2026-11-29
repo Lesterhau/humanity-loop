@@ -200,6 +200,10 @@ jobs:
         if: success() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
         env:
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
           GIT_CONFIG_NOSYSTEM: '1'
           GIT_CONFIG_GLOBAL: /dev/null
           GIT_TERMINAL_PROMPT: '0'
@@ -216,6 +220,40 @@ jobs:
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          # Compare actual watchdog readers at the same clock instant. Only
+          # verified detector receipts are copied; the worker heartbeat stays
+          # canonical. No alert issue changes from this shadow comparison.
+          verified=$(mktemp -d "$RUNNER_TEMP/hl-verified.XXXXXXXX")
+          trap 'rm -rf -- "$shadow" "$verified"' EXIT
+          [[ "$ANCHOR_CAP" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing cap anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer cap --anchor "$ANCHOR_CAP" --head "$head" --workspace "$verified/cap"
+          install -D -m 600 "$verified/cap/runtime/cap-daily-audit/latest.json" "$verified/combined/runtime/cap-daily-audit/latest.json"
+          [[ "$ANCHOR_CRITICAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing critical anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer critical --anchor "$ANCHOR_CRITICAL" --head "$head" --workspace "$verified/critical"
+          install -D -m 600 "$verified/critical/runtime/critical-guidance-delta/latest-run.json" "$verified/combined/runtime/critical-guidance-delta/latest-run.json"
+          [[ "$ANCHOR_FEDERAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing federal anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/federal
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer federal --anchor "$ANCHOR_FEDERAL" --head "$head" --workspace "$verified/federal"
+          install -D -m 600 "$verified/federal/runtime/federal-policy-delta/latest-run.json" "$verified/combined/runtime/federal-policy-delta/latest-run.json"
+          [[ "$ANCHOR_EVIDENCE" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing evidence anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/evidence
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer evidence --anchor "$ANCHOR_EVIDENCE" --head "$head" --workspace "$verified/evidence"
+          install -D -m 600 "$verified/evidence/runtime/evidence-integrity-backup/latest.json" "$verified/combined/runtime/evidence-integrity-backup/latest.json"
+          VERIFIED_ROOT="$verified/combined" node - <<'JS'
+          const assert = require('node:assert/strict');
+          const {evaluate, evaluateVerified} = require('./scripts/ops_sentinel.js');
+          const now = Date.now();
+          const legacy = evaluate(now);
+          const migrated = evaluateVerified(now, process.env.GITHUB_WORKSPACE, process.env.VERIFIED_ROOT);
+          assert.deepEqual(migrated, legacy, 'watchdog shadow parity mismatch');
+          console.log('SENTINEL_SHADOW_READER_PARITY_PASSED checks='+migrated.checks.length);
+          JS
           echo 'Shadow candidate verified locally; no remote promotion attempted.'
 
       - name: Persist daily or changed-state watchdog report
