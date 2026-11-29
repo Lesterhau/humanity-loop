@@ -12,6 +12,7 @@ on:
       - 'scripts/test_federal_policy_cutover.py'
       - 'scripts/test_remaining_receipt_cutover.py'
       - 'scripts/receipt_state_store.py'
+      - 'scripts/receipt_promotion.py'
       - 'scripts/test_receipt_state_store.py'
       - 'scripts/check_receipt_state_seed.py'
       - 'scripts/evidence_integrity_backup.py'
