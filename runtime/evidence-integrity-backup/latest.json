@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-11-28T11:55:58.554367Z",
+  "runAt": "2026-11-29T12:06:01.638190Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,98 +8,52 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 12,
-  "citationsExamined": 377,
-  "candidateFindingsCount": 5,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.1016/j.scitotenv.2023.163706",
-      "noticeDoi": "10.1016/j.scitotenv.2023.163706",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "41092165",
-      "citingTitle": "Detection of Plasmodium in Anopheles spp (Diptera: Nematocera: Culicidae) using molecular biology techniques: a systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/41092165",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.pnpbp.2010.07.027",
-      "noticeDoi": "10.1016/j.pnpbp.2010.07.027",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "38034539",
-      "citingTitle": "The effect of intravenous and inhalation anesthesia in general on the cognition of elderly patients undergoing non-cardiac surgery: a systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/38034539",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.pnpbp.2010.07.027",
-      "noticeDoi": "10.1016/j.pnpbp.2010.07.027",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "36799783",
-      "citingTitle": "Preventing postoperative cognitive dysfunction using anesthetic drugs in elderly patients undergoing noncardiac surgery: a systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36799783",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.pnpbp.2010.07.027",
-      "noticeDoi": "10.1016/j.pnpbp.2010.07.027",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "34176086",
-      "citingTitle": "Inflammatory markers in postoperative cognitive dysfunction for patients undergoing total hip arthroplasty: a meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/34176086",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.pnpbp.2010.07.027",
-      "noticeDoi": "10.1016/j.pnpbp.2010.07.027",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "28088641",
-      "citingTitle": "Pathophysiological and behavioral effects of systemic inflammation in aged and diseased rodents with relevance to delirium: A systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/28088641",
-      "status": "unreviewed"
-    }
-  ],
+  "newRetractionsChecked": 7,
+  "citationsExamined": 37,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 3,
+  "coverageGapsCount": 8,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.solener.2024.112624",
+      "doi": "10.1016/j.tramat.2025.100071",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1007/s11082-025-08456-x",
+      "doi": "10.1016/j.tramat.2026.100179",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2023.07.042",
+      "doi": "10.1016/j.ceramint.2025.03.115",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.tramat.2026.100176",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.bbih.2025.100996",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.cattod.2017.05.005",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.surfcoat.2017.11.062",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.tsf.2013.02.067",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
