@@ -309,11 +309,45 @@ def prepare_cap_shadow(repo,canonical,anchor,head,workspace):
             'historical_archives':len(after)-1,'canonical_parity':True,'remote_promoted':False}
 
 
+
+def prepare_shadow(repo,writer,canonical,anchor,head,workspace):
+    """Verify one existing producer's output against a pinned pre-run lane.
+    No source fetch or ref mutation; manual review paths remain canonical.
+    """
+    import hashlib
+    from pathlib import Path
+    if writer=='cap':
+        return prepare_cap_shadow(repo,canonical,anchor,head,workspace)
+    require(writer in REQUIRED,'unknown_writer')
+    baseline=load(repo,writer,canonical,seed=True)
+    prior=verified_lane(repo,writer,anchor,head)
+    require(baseline==prior,'shadow_canonical_baseline_mismatch')
+    root=Path(workspace)
+    state={};size=0
+    for prefix in ([PREFIX[writer],R] if writer=='sentinel' else [PREFIX[writer]]):
+        directory=root/prefix
+        require(directory.is_dir() and not directory.is_symlink(),'workspace_required')
+        for p in sorted(directory.rglob('*')):
+            name=p.relative_to(root).as_posix()
+            require(not p.is_symlink(),'unsafe_workspace_path')
+            if manual_path(writer,name+'/') or manual_path(writer,name):continue
+            if p.is_dir():continue
+            require(scoped(writer,name),'unexpected_receipt_path')
+            raw=_workspace_file(root,name);size+=len(raw)
+            require(len(state)<MAX_FILES and size<=MAX_TOTAL,'tree_limit')
+            state[name]=raw
+    candidate=propose(repo,writer,head,state)
+    require(verified_lane(repo,writer,anchor,candidate)==state,'shadow_candidate_parity')
+    return {'writer':writer,'canonical':canonical,'anchor':anchor,'prior':head,
+            'candidate':candidate,'receipt_sha256':hashlib.sha256(state[latest_path(writer)]).hexdigest(),
+            'files':len(state),'canonical_parity':True,'remote_promoted':False}
+
+
 def main():
     import argparse
     from pathlib import Path
     parser=argparse.ArgumentParser(description='Local receipt cutover interface; never fetches, pushes or changes refs')
-    parser.add_argument('operation',choices=('seed','hydrate','candidate','verify','cap-shadow'))
+    parser.add_argument('operation',choices=('seed','hydrate','candidate','verify','cap-shadow','shadow'))
     parser.add_argument('--repo',required=True,type=Path)
     parser.add_argument('--writer',required=True,choices=('cap','critical','federal','evidence','sentinel'))
     parser.add_argument('--canonical')
@@ -329,6 +363,11 @@ def main():
         state=verified_lane(args.repo,args.writer,anchor,anchor)
         print(json.dumps({'writer':args.writer,'canonical':args.canonical,'candidate_anchor':anchor,
                           'files':len(state),'remote_promoted':False}))
+        return
+    if args.operation=='shadow':
+        if any(v is None for v in (args.canonical,args.anchor,args.head,args.workspace)):
+            parser.error('shadow requires exact canonical/anchor/head and producer workspace')
+        print(json.dumps(prepare_shadow(args.repo,args.writer,args.canonical,args.anchor,args.head,args.workspace)))
         return
     if args.operation=='cap-shadow':
         if args.writer!='cap' or any(v is None for v in
