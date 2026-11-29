@@ -86,6 +86,27 @@ class PilotTests(unittest.TestCase):
             prepare_cap_shadow(self.repo,canonical,self.prior,self.prior,workspace)
         print('CAP_SINGLE_REPORT_SHADOW_PARITY_PASSED archives=3 same_day=true remote=false')
 
+    def test_disposable_promotion_exact_parent(self):
+        from receipt_promotion import promote_disposable,promote_live
+        candidate=propose(self.repo,self.prior,self.later())
+        source=self.root/'bare-source';remote=self.root/'bare-remote'
+        self.g('clone','--bare','--no-local',str(self.repo),str(source))
+        git(source,'fetch','--no-tags',str(self.repo),candidate)
+        remote.mkdir();git(remote,'init','--bare','-q')
+        target='refs/heads/receipts/cap'
+        git(source,'push',str(remote),self.prior+':'+target)
+        with patch.dict('os.environ',{'HL_RECEIPT_PROMOTION_AUTHORIZED':'no'}):
+            with self.assertRaisesRegex(Hold,'live_promotion_not_authorized'):
+                promote_live(source,'cap',self.prior,self.prior,candidate,None)
+        r=promote_disposable(source,'cap',self.prior,self.prior,candidate,remote)
+        self.assertTrue(r['remote_readback'])
+        with self.assertRaisesRegex(Hold,'remote_stale_prior'):
+            promote_disposable(source,'cap',self.prior,self.prior,candidate,remote)
+        with self.assertRaisesRegex(Hold,'candidate_not_direct_fast_forward'):
+            promote_disposable(source,'cap',self.prior,candidate,self.prior,remote)
+        self.assertEqual(git(remote,'rev-parse',target).decode().strip(),candidate)
+        print('CAP_DISPOSABLE_PROMOTION_PASSED remote=local exact_parent=true')
+
     def test_exact_replay_idempotent(self):
         raw=self.later();head=propose(self.repo,self.prior,raw)
         self.assertEqual(propose(self.repo,head,raw),head)
