@@ -52,6 +52,27 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(shadow['receipt_sha256'],hashlib.sha256(updated[store.latest_path(writer)]).hexdigest())
             self.assertEqual(store.verified_lane(case.repo,writer,anchor,shadow['candidate']),updated)
             self.assertEqual(git(case.repo,'for-each-ref','--format=%(objectname) %(refname)'),refs)
+            # Exercise the actual promotion transport over two disposable
+            # bare Git repositories; no GitHub token or network is involved.
+            from receipt_promotion import promote_disposable
+            with tempfile.TemporaryDirectory() as bare:
+                source=Path(bare)/'source';remote=Path(bare)/'remote'
+                git(case.repo,'clone','--bare','--no-local',str(case.repo),str(source))
+                git(source,'fetch','--no-tags',str(case.repo),shadow['candidate'])
+                remote.mkdir();git(remote,'init','--bare','-q')
+                target='refs/heads/receipts/'+writer
+                git(source,'push',str(remote),anchor+':'+target)
+                result=promote_disposable(source,writer,anchor,anchor,shadow['candidate'],remote)
+                self.assertTrue(result['remote_readback'])
+                self.assertTrue(result['changed'])
+                self.assertEqual(git(remote,'rev-parse',target).decode().strip(),shadow['candidate'])
+                with self.assertRaisesRegex(Hold,'remote_stale_prior'):
+                    promote_disposable(source,writer,anchor,anchor,shadow['candidate'],remote)
+                result=promote_disposable(source,writer,anchor,shadow['candidate'],shadow['candidate'],remote)
+                self.assertFalse(result['changed'])
+                with self.assertRaisesRegex(Hold,'candidate_not_direct_fast_forward'):
+                    promote_disposable(source,writer,anchor,shadow['candidate'],anchor,remote)
+                self.assertEqual(git(remote,'rev-parse',target).decode().strip(),shadow['candidate'])
             with self.assertRaisesRegex(Hold,'shadow_canonical_baseline_mismatch'):
                 store.prepare_shadow(case.repo,writer,main,anchor,shadow['candidate'],workspace)
         head=store.advance_local(case.repo,writer,ref,anchor,updated)
