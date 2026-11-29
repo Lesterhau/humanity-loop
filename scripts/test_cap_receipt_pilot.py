@@ -51,6 +51,41 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(read_latest(self.repo,final),second)
         self.assertEqual(self.g('rev-parse',final+'^'),next_head)
         self.assertEqual(self.g('rev-parse','main'),self.main)
+    def test_single_report_shadow_parity_same_day(self):
+        import hashlib
+        from receipt_state_store import prepare_cap_shadow
+        before=git(self.repo,'for-each-ref','--format=%(objectname) %(refname)')
+        workspace=self.root/'shadow'
+        report=build_report([{'properties':{'event':'Synthetic first'}}],self.day+'T13:00:00Z')
+        latest,archive=write_report(report,workspace/PREFIX)
+        raw=latest.read_bytes()
+        result=prepare_cap_shadow(self.repo,self.main,self.prior,self.prior,workspace)
+        self.assertEqual(result['receipt_sha256'],hashlib.sha256(raw).hexdigest())
+        self.assertTrue(result['canonical_parity'])
+        self.assertFalse(result['remote_promoted'])
+        self.assertEqual(result['historical_archives'],2)
+        self.assertEqual(read_latest(self.repo,result['candidate']),raw)
+        self.assertEqual(git(self.repo,'for-each-ref','--format=%(objectname) %(refname)'),before)
+        # Emulate the existing legacy same-day canonical archive overwrite.
+        self.put(LATEST,raw);self.put(PREFIX+'runs/'+self.day+'.json',raw)
+        self.g('add','-A');self.g('commit','-qm','synthetic legacy second receipt')
+        canonical=self.g('rev-parse','HEAD')
+        second=build_report([],self.day+'T14:00:00Z')
+        latest,archive=write_report(second,workspace/PREFIX)
+        second_raw=latest.read_bytes()
+        again=prepare_cap_shadow(self.repo,canonical,self.prior,result['candidate'],workspace)
+        self.assertEqual(again['historical_archives'],3)
+        self.assertEqual(read_latest(self.repo,again['candidate']),second_raw)
+        self.assertEqual(load(self.repo,again['candidate'],only=True)[PREFIX+'runs/'+self.day+'.json'][1],self.raw)
+        self.assertEqual(self.g('rev-parse','main'),canonical)
+        # The producer may not hand the candidate builder divergent bytes.
+        archive.write_bytes(raw)
+        with self.assertRaisesRegex(Hold,'cap_shadow_producer_archive_mismatch'):
+            prepare_cap_shadow(self.repo,canonical,self.prior,result['candidate'],workspace)
+        with self.assertRaisesRegex(Hold,'cap_shadow_latest_mismatch'):
+            prepare_cap_shadow(self.repo,canonical,self.prior,self.prior,workspace)
+        print('CAP_SINGLE_REPORT_SHADOW_PARITY_PASSED archives=3 same_day=true remote=false')
+
     def test_exact_replay_idempotent(self):
         raw=self.later();head=propose(self.repo,self.prior,raw)
         self.assertEqual(propose(self.repo,head,raw),head)
