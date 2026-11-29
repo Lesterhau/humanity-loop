@@ -95,6 +95,31 @@ jobs:
           )
           PY
 
+      # One-shot preflight only. Disabled by default; owner must establish a fresh
+      # independent anchor and reviewed receipt ref before enabling this mode.
+      # No App credential, remote promotion or second NWS request is used here.
+      - name: Prepare CAP receipt shadow candidate (verify only)
+        if: steps.gate.outputs.should_run == 'true' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_SHADOW_MODE == 'verify-only'
+        env:
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned CAP anchor required'; exit 1; }
+          canonical=$(git rev-parse HEAD)
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-cap-shadow.XXXXXXXX")
+          trap 'rm -rf -- "$shadow"' EXIT
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py cap-shadow --repo "$shadow" --writer cap --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          echo 'CAP shadow candidate verified locally; no remote promotion attempted.'
+
       - name: Commit durable run receipts
         if: steps.gate.outputs.should_run == 'true'
         run: |
