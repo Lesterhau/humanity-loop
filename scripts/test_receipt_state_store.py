@@ -34,6 +34,26 @@ class StorageTests(unittest.TestCase):
         git(case.repo,'update-ref',ref,anchor,'0'*40)
         self.assertEqual(store.verified_state(case.repo,writer,anchor,anchor),initial)
         self.assertEqual(store.advance_local(case.repo,writer,ref,anchor,initial),anchor)
+        # The production workflow adapter consumes the same producer output,
+        # with no second scan or mutation of any ref during preparation.
+        import tempfile
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            workspace=Path(td)
+            for name,raw in updated.items():
+                dest=workspace/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+            if writer in ('critical','evidence','sentinel'):
+                manual=workspace/(store.R+'resolutions/owner.json' if writer=='sentinel' else store.PREFIX[writer]+'reviews/owner.json')
+                manual.parent.mkdir(parents=True,exist_ok=True);manual.write_text('{}')
+            refs=git(case.repo,'for-each-ref','--format=%(objectname) %(refname)')
+            shadow=store.prepare_shadow(case.repo,writer,main,anchor,anchor,workspace)
+            self.assertTrue(shadow['canonical_parity'])
+            self.assertFalse(shadow['remote_promoted'])
+            self.assertEqual(shadow['receipt_sha256'],hashlib.sha256(updated[store.latest_path(writer)]).hexdigest())
+            self.assertEqual(store.verified_lane(case.repo,writer,anchor,shadow['candidate']),updated)
+            self.assertEqual(git(case.repo,'for-each-ref','--format=%(objectname) %(refname)'),refs)
+            with self.assertRaisesRegex(Hold,'shadow_canonical_baseline_mismatch'):
+                store.prepare_shadow(case.repo,writer,main,anchor,shadow['candidate'],workspace)
         head=store.advance_local(case.repo,writer,ref,anchor,updated)
         self.assertNotEqual(head,anchor)
         self.assertEqual(store.verified_state(case.repo,writer,anchor,head),updated)
