@@ -277,11 +277,43 @@ def prepare_lane(repo,writer,anchor,head,workspace):
         state[name]=raw
     return propose(repo,writer,head,state)
 
+
+def prepare_cap_shadow(repo,canonical,anchor,head,workspace):
+    """Compare pre-run canonical state with verified lane and prepare one local
+    candidate from the actual producer's latest and dated archive bytes.
+    Canonical is the immutable pre-run code commit, not a live branch name.
+    This command never contacts NWS, fetches, pushes or changes refs.
+    """
+    import hashlib
+    import cap_receipt_pilot as cap
+    baseline=cap.load(repo,canonical,only=False)
+    state=verified_lane(repo,'cap',anchor,head)
+    require(baseline[cap.LATEST][1]==state[cap.LATEST],'cap_shadow_latest_mismatch')
+    # Legacy daily archives can be overwritten by subsequent same-day runs.
+    # The lane must retain every exact historical report, whether its archive
+    # uses a legacy date or the new immutable content-addressed name.
+    retained={hashlib.sha256(raw).digest() for name,raw in state.items() if name!=cap.LATEST}
+    require(all(hashlib.sha256(raw).digest() in retained for name,(_,raw) in baseline.items()
+                if name!=cap.LATEST),'cap_shadow_canonical_history_missing')
+    report=_workspace_file(workspace,cap.LATEST)
+    when=cap.parse(report)
+    dated=cap.PREFIX+'runs/'+when.date().isoformat()+'.json'
+    require(_workspace_file(workspace,dated)==report,'cap_shadow_producer_archive_mismatch')
+    candidate=cap.propose(repo,head,report)
+    after=verified_lane(repo,'cap',anchor,candidate)
+    require(after[cap.LATEST]==report and
+            all(after.get(name)==raw for name,raw in state.items() if name!=cap.LATEST),
+            'cap_shadow_candidate_parity')
+    return {'writer':'cap','canonical':canonical,'anchor':anchor,'prior':head,
+            'candidate':candidate,'receipt_sha256':hashlib.sha256(report).hexdigest(),
+            'historical_archives':len(after)-1,'canonical_parity':True,'remote_promoted':False}
+
+
 def main():
     import argparse
     from pathlib import Path
     parser=argparse.ArgumentParser(description='Local receipt cutover interface; never fetches, pushes or changes refs')
-    parser.add_argument('operation',choices=('seed','hydrate','candidate','verify'))
+    parser.add_argument('operation',choices=('seed','hydrate','candidate','verify','cap-shadow'))
     parser.add_argument('--repo',required=True,type=Path)
     parser.add_argument('--writer',required=True,choices=('cap','critical','federal','evidence','sentinel'))
     parser.add_argument('--canonical')
@@ -297,6 +329,12 @@ def main():
         state=verified_lane(args.repo,args.writer,anchor,anchor)
         print(json.dumps({'writer':args.writer,'canonical':args.canonical,'candidate_anchor':anchor,
                           'files':len(state),'remote_promoted':False}))
+        return
+    if args.operation=='cap-shadow':
+        if args.writer!='cap' or any(v is None for v in
+                (args.canonical,args.anchor,args.head,args.workspace)):
+            parser.error('cap-shadow requires cap, exact canonical/anchor/head and producer workspace')
+        print(json.dumps(prepare_cap_shadow(args.repo,args.canonical,args.anchor,args.head,args.workspace)))
         return
     if args.canonical is not None or args.anchor is None or args.head is None:
         parser.error('operation requires exact --anchor and --head, not --canonical')
