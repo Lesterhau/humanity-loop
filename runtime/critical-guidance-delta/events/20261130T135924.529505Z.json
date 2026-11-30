@@ -1,0 +1,27 @@
+{
+  "baselinesCreated": 0,
+  "changes": [
+    {
+      "authority": "European Medicines Agency",
+      "detectedAt": "2026-11-30T13:59:24.529505Z",
+      "evidenceDiff": "REMOVED FROM PRIOR VERSION:\n\nADDED IN CURRENT VERSION:\n+ EMA communication activities: stakeholder feedback",
+      "materiality": "unreviewed",
+      "medicalAdvice": null,
+      "newFingerprint": "0861f812041043aa90c05040ff41bbdfe16ef93e30f307cc625e71ab54683ecc",
+      "oldFingerprint": "0ea37e589e9e74fae5616fd1521330ba1981e7720d822f471bf2756b0df2520b",
+      "severity": "unreviewed",
+      "sourceKey": "ema-prac",
+      "sourceName": "EMA PRAC Safety Highlights",
+      "sourceUrl": "https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac",
+      "verificationStatus": "needs-independent-source-review"
+    }
+  ],
+  "changesDetected": 1,
+  "failures": [],
+  "failuresCount": 0,
+  "runAt": "2026-11-30T13:59:24.529505Z",
+  "schemaVersion": 1,
+  "sourcesChecked": 3,
+  "sourcesConfigured": 3,
+  "verificationRule": "A detected page delta is triage only. Verify the official source and evidence before any clinical, regulatory, or safety action."
+}
