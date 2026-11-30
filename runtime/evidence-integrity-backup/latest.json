@@ -1,59 +1,112 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-11-29T12:06:01.638190Z",
-  "status": "limited",
+  "runAt": "2026-11-30T13:53:36.605951Z",
+  "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 7,
-  "citationsExamined": 37,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
-  "failuresCount": 0,
-  "failures": [],
-  "coverageGapsCount": 8,
+  "newRetractionsChecked": 8,
+  "citationsExamined": 97,
+  "candidateFindingsCount": 4,
+  "candidateFindings": [
+    {
+      "retractedDoi": "10.1136/bmjspcare-2020-002718",
+      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "42049276",
+      "citingTitle": "Efficacy and safety of acupuncture for breast cancer-related insomnia: a systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/42049276",
+      "status": "unreviewed"
+    },
+    {
+      "retractedDoi": "10.1136/bmjspcare-2020-002718",
+      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39496365",
+      "citingTitle": "Efficacy and safety of non-pharmacological interventions for cancer-related insomnia: a study protocol for a systematic review and network meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39496365",
+      "status": "unreviewed"
+    },
+    {
+      "retractedDoi": "10.1186/s12917-021-02991-x",
+      "noticeDoi": "10.1186/s12917-026-06170-8",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "40386827",
+      "citingTitle": "Diagnosis and Classification of Primary Nodal Lymphomas in Dogs: A Consensus of the Oncology-Pathology Working Group.",
+      "candidateType": "Possible consensus/review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/40386827",
+      "status": "unreviewed"
+    },
+    {
+      "retractedDoi": "10.1002/ijgo.70066",
+      "noticeDoi": "10.1002/ijgo.71395",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "41054050",
+      "citingTitle": "Risk factors for pregnancy-related uterine rupture following laparoscopic myomectomy: A systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41054050",
+      "status": "unreviewed"
+    }
+  ],
+  "failuresCount": 2,
+  "failures": [
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1016/j.insi.2025.100170",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1016/j.gene.2011.01.004",
+      "reason": "The read operation timed out"
+    }
+  ],
+  "coverageGapsCount": 5,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.tramat.2025.100071",
+      "doi": "10.1007/s12541-016-0024-x",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.tramat.2026.100179",
+      "doi": "10.1007/s41204-025-00487-9",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2025.03.115",
+      "doi": "10.1016/j.ijhydene.2023.08.353",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.tramat.2026.100176",
+      "doi": "10.1016/j.ceramint.2021.10.121",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.bbih.2025.100996",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.cattod.2017.05.005",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.surfcoat.2017.11.062",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.tsf.2013.02.067",
+      "doi": "10.1016/j.jpcs.2013.02.018",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

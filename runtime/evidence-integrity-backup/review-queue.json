@@ -2001,6 +2001,66 @@
       "europePmcUrl": "https://europepmc.org/article/MED/28088641",
       "status": "unreviewed",
       "detectedAt": "2026-11-28T11:55:58.554367Z"
+    },
+    {
+      "retractedDoi": "10.1136/bmjspcare-2020-002718",
+      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "42049276",
+      "citingTitle": "Efficacy and safety of acupuncture for breast cancer-related insomnia: a systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/42049276",
+      "status": "unreviewed",
+      "detectedAt": "2026-11-30T13:53:36.605951Z"
+    },
+    {
+      "retractedDoi": "10.1136/bmjspcare-2020-002718",
+      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39496365",
+      "citingTitle": "Efficacy and safety of non-pharmacological interventions for cancer-related insomnia: a study protocol for a systematic review and network meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39496365",
+      "status": "unreviewed",
+      "detectedAt": "2026-11-30T13:53:36.605951Z"
+    },
+    {
+      "retractedDoi": "10.1186/s12917-021-02991-x",
+      "noticeDoi": "10.1186/s12917-026-06170-8",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "40386827",
+      "citingTitle": "Diagnosis and Classification of Primary Nodal Lymphomas in Dogs: A Consensus of the Oncology-Pathology Working Group.",
+      "candidateType": "Possible consensus/review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/40386827",
+      "status": "unreviewed",
+      "detectedAt": "2026-11-30T13:53:36.605951Z"
+    },
+    {
+      "retractedDoi": "10.1002/ijgo.70066",
+      "noticeDoi": "10.1002/ijgo.71395",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "41054050",
+      "citingTitle": "Risk factors for pregnancy-related uterine rupture following laparoscopic myomectomy: A systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41054050",
+      "status": "unreviewed",
+      "detectedAt": "2026-11-30T13:53:36.605951Z"
     }
   ]
 }
