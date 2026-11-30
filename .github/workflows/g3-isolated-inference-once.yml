@@ -12,21 +12,134 @@ concurrency:
   cancel-in-progress: false
 jobs:
   isolated-inference:
-    if: github.repository == 'Lesterhau/humanity-loop' && github.event.pull_request.head.repo.full_name == 'Lesterhau/humanity-loop' && github.head_ref == 'test/g3-isolated-inference-20261124' && github.run_attempt == 1
+    if: github.repository == 'Lesterhau/humanity-loop' && github.event.pull_request.number == 113 && github.event.pull_request.head.repo.full_name == 'Lesterhau/humanity-loop' && github.head_ref == 'test/g3-isolated-inference-20261124' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 17
+    env:
+      HL_REVIEW_CERT_SHA256: '8e0ef55dd09645e7c58c739a73b52991cdd90ac1579cd1e474ca115fd3fd05f5'
+      HL_REVIEW_CERT_PATH: ${{ runner.temp }}/hl-foundry-recipient.pem
+      HL_REVIEW_OUT_DIR: ${{ runner.temp }}/hl-foundry-sealed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - name: Offline adapter regression
         run: |
           bash -n scripts/g3-isolated-inference/run-ci.sh
           python3 -m unittest discover -s scripts/g3-isolated-inference -p 'test_*.py' -v
+      - name: Authorize exactly this PR transition and prepare encrypted transport test
+        id: once
+        if: github.event.action == 'synchronize' && github.event.before == '07e18b54303b55b0af13af6b63d65e4a7b723646' && github.event.after == github.event.pull_request.head.sha
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$(git rev-parse HEAD)" == "$EXPECTED_HEAD" ]]
+          [[ "$(git show -s --format=%P HEAD)" == '07e18b54303b55b0af13af6b63d65e4a7b723646' ]]
+          [[ "$(git diff-tree --no-commit-id --name-only -r HEAD)" == '.github/workflows/g3-isolated-inference-once.yml' ]]
+          cat > "$HL_REVIEW_CERT_PATH" <<'CERTIFICATE'
+          -----BEGIN CERTIFICATE-----
+          MIIERzCCAq+gAwIBAgIUNtCeoCgkvnLsqpZbhmu+d/SFQikwDQYJKoZIhvcNAQEL
+          BQAwMzExMC8GA1UEAwwoSHVtYW5pdHkgTG9vcCBTeW50aGV0aWMgUmV2aWV3IFJl
+          Y2lwaWVudDAeFw0yNjExMjkxNzI0NTBaFw0yNjEyMTMxNzI0NTBaMDMxMTAvBgNV
+          BAMMKEh1bWFuaXR5IExvb3AgU3ludGhldGljIFJldmlldyBSZWNpcGllbnQwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDAs4oLF+tHcA2oWAGtcHnGn79u
+          MTDvUShc7oWL7E1f89REOs0OCo5GhaAgPRWbdf0Vm6Arc7h4mDq0lh3gv9VimVYA
+          B3gJVVM5J7/t3+u0xGrokFsvofSJlNXEvszpyfPVFFifTNx5ajJmtMginkDzOOUd
+          MdJEnk/8wPl1FfP4Q+Vc4ZSKnr9lx1sXLA0pHkXcCsoVVCNf3EqRbT7AQ804vpcS
+          aHfMWSgnckzA5j9SCbhzaI3B8PPBGfwnUz5sP3RXJDzjVYDsYACEBzQN83qeABtg
+          Fm5K+NynngBPfdxWVHJnNI7kZGdrCMgJeC0cgUq6FUJFOtOPDk5YTvmsHrQw0JTl
+          wPhmL3+WYEC5b5S1CTii8CpMqoL2fe0s97lNc0I+TjsfhADKuJVBov114BIImJrj
+          aIesqgdsVbqg+/mLILOjDg51FSZ5b/aqAtze5hllmO+SMCbPx/mzlpoWNvQMZd6H
+          ZB2GXLTVBsx4v9mYgbUWDaEW+IcK0m+Nso6aUJUCAwEAAaNTMFEwHQYDVR0OBBYE
+          FKEfKg1a0ScKJmvjnYzk1WGLjE1/MB8GA1UdIwQYMBaAFKEfKg1a0ScKJmvjnYzk
+          1WGLjE1/MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAAr7mw23
+          TNV3/aGqIg7voYqAi2jj3vf1zGyNlrcCmn8nG82rTAUJVEwXF2LW+EMY9VXxoH4f
+          AJ0V3pZNktCuBlGmmQaOKUesVxStyrna7MORtMXfrFgmR6EkcyAHG6lid7iE0g4a
+          +x2PAKIbx1NvTKpJq4bsrb6guGhdWGkKJx9IzkdpIfrlAQAcDb9y20fUfq2muNeu
+          3cPeSrs+VatwqhvqG/NAxRYGtvtQLhFLSgt8MzXuFIua5Oq+Zs0+nzFYierXdg6S
+          nOC9iLFtcxWHjmQkPjEpCK9Mq9mmIVJXpwXFFef18c3xybKXI/EdZvWanlf57GDQ
+          pvGHSnburz7HpTjsyAnyAxSlZFzJyWK7Qz5y1TpGuOSrA+taDHgSWS8yQTWdiTu2
+          BV2nvzj1+ZRs/ZBT30heUacokvUsL8r/ghBgtwqSkHCtg89Qhz+YgyuemEaGVkeI
+          vUul/JpGULYtIcENcz2dPXTaYViQetkwnv9vs6pU9veZ1zqnundHj6YmTQ==
+          -----END CERTIFICATE-----
+          CERTIFICATE
+          mkdir -m 700 "$HL_REVIEW_OUT_DIR" "$RUNNER_TEMP/hl-transport-test"
+          python3 scripts/g3-isolated-inference/seal_receipt.py preflight "$HL_REVIEW_CERT_PATH" "$HL_REVIEW_CERT_SHA256" "$HL_REVIEW_OUT_DIR"
+          PYTHONPATH=scripts/g3-isolated-inference python3 - <<'PY'
+          import os,secrets
+          from pathlib import Path
+          from review_envelope import encrypt,digest
+          raw=secrets.token_bytes(32)
+          certificate=Path(os.environ['HL_REVIEW_CERT_PATH']).read_bytes()
+          sealed=encrypt(raw,certificate,os.environ['HL_REVIEW_CERT_SHA256'],digest(raw))
+          (Path(os.environ['RUNNER_TEMP'])/'hl-transport-test'/'probe.cms').write_bytes(sealed)
+          PY
+      - name: Upload encrypted synthetic transport probe
+        id: probe
+        if: steps.once.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundry-transport-probe-${{ github.run_id }}
+          path: ${{ runner.temp }}/hl-transport-test/probe.cms
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: false
+      - name: Retrieve transport probe before inference
+        if: steps.once.outcome == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ steps.probe.outputs.artifact-id }}
+          path: ${{ runner.temp }}/hl-transport-retrieved
+      - name: Verify encrypted transport byte equality
+        id: transport
+        if: steps.once.outcome == 'success'
+        run: |
+          cmp "$RUNNER_TEMP/hl-transport-test/probe.cms" "$RUNNER_TEMP/hl-transport-retrieved/probe.cms"
+          echo 'FOUNDRY_ARTIFACT_TRANSPORT=PASS'
       - name: Execute at most one network-isolated fixture run
-        # Offline review-packet validation only; no new inference or public artifact upload.
-        if: ${{ false }}
+        id: inference
+        if: steps.transport.outcome == 'success'
         env:
           HL_APPROVED_ONE_SHOT: 'true'
         run: bash scripts/g3-isolated-inference/run-ci.sh
+      - name: Upload only sealed complete receipt and digest manifest
+        id: receipt
+        if: steps.inference.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundry-encrypted-review-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/hl-foundry-sealed/review.cms
+            ${{ runner.temp }}/hl-foundry-sealed/manifest.json
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: false
+      - name: Retrieve sealed actual receipt
+        if: steps.inference.outcome == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ steps.receipt.outputs.artifact-id }}
+          path: ${{ runner.temp }}/hl-foundry-retrieved
+      - name: Verify sealed artifact round trip
+        if: steps.inference.outcome == 'success'
+        run: |
+          set -euo pipefail
+          cmp "$HL_REVIEW_OUT_DIR/review.cms" "$RUNNER_TEMP/hl-foundry-retrieved/review.cms"
+          cmp "$HL_REVIEW_OUT_DIR/manifest.json" "$RUNNER_TEMP/hl-foundry-retrieved/manifest.json"
+          python3 - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'hl-foundry-retrieved'
+          m=json.loads((p/'manifest.json').read_bytes())
+          b=(p/'review.cms').read_bytes()
+          assert len(b)==m['envelope_bytes'] and hashlib.sha256(b).hexdigest()==m['envelope_sha256']
+          print('FOUNDRY_SEALED_ARTIFACT_READBACK=PASS',json.dumps(m,sort_keys=True))
+          PY
+      - name: Remove temporary transfer directories
+        if: always()
+        run: |
+          rm -rf -- "$HL_REVIEW_OUT_DIR" "$HL_REVIEW_CERT_PATH" "$RUNNER_TEMP/hl-transport-test" "$RUNNER_TEMP/hl-transport-retrieved" "$RUNNER_TEMP/hl-foundry-retrieved"
