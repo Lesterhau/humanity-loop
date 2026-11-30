@@ -29,7 +29,7 @@ jobs:
           python3 -m unittest discover -s scripts/g3-isolated-inference -p 'test_*.py' -v
       - name: Authorize exactly this PR transition and prepare encrypted transport test
         id: once
-        if: github.event.action == 'synchronize' && github.event.before == 'eda1f3cb13b8871fba38e3f2dfef11bb4bbad046' && github.event.after == github.event.pull_request.head.sha
+        if: github.event.action == 'synchronize' && github.event.before == 'de02b7c6956df704b2fa4cd653242fb6e26e76d1' && github.event.after == github.event.pull_request.head.sha
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -39,7 +39,7 @@ jobs:
           export HL_REVIEW_OUT_DIR="$RUNNER_TEMP/hl-foundry-sealed"
           printf 'HL_REVIEW_CERT_PATH=%s\nHL_REVIEW_OUT_DIR=%s\n' "$HL_REVIEW_CERT_PATH" "$HL_REVIEW_OUT_DIR" >> "$GITHUB_ENV"
           [[ "$(git rev-parse HEAD)" == "$EXPECTED_HEAD" ]]
-          [[ "$(git show -s --format=%P HEAD)" == 'eda1f3cb13b8871fba38e3f2dfef11bb4bbad046' ]]
+          [[ "$(git show -s --format=%P HEAD)" == 'de02b7c6956df704b2fa4cd653242fb6e26e76d1' ]]
           [[ "$(git diff-tree --no-commit-id --name-only -r HEAD)" == '.github/workflows/g3-isolated-inference-once.yml' ]]
           cat > "$HL_REVIEW_CERT_PATH" <<'CERTIFICATE'
           -----BEGIN CERTIFICATE-----
@@ -95,6 +95,7 @@ jobs:
         with:
           artifact-ids: ${{ steps.probe.outputs.artifact-id }}
           path: ${{ runner.temp }}/hl-transport-retrieved
+          merge-multiple: true
       - name: Verify encrypted transport byte equality
         id: transport
         if: steps.once.outcome == 'success'
@@ -125,6 +126,7 @@ jobs:
         with:
           artifact-ids: ${{ steps.receipt.outputs.artifact-id }}
           path: ${{ runner.temp }}/hl-foundry-retrieved
+          merge-multiple: true
       - name: Verify sealed artifact round trip
         if: steps.inference.outcome == 'success'
         run: |
