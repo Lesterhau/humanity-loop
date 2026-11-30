@@ -17,8 +17,6 @@ jobs:
     timeout-minutes: 17
     env:
       HL_REVIEW_CERT_SHA256: '8e0ef55dd09645e7c58c739a73b52991cdd90ac1579cd1e474ca115fd3fd05f5'
-      HL_REVIEW_CERT_PATH: ${{ runner.temp }}/hl-foundry-recipient.pem
-      HL_REVIEW_OUT_DIR: ${{ runner.temp }}/hl-foundry-sealed
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,14 +29,17 @@ jobs:
           python3 -m unittest discover -s scripts/g3-isolated-inference -p 'test_*.py' -v
       - name: Authorize exactly this PR transition and prepare encrypted transport test
         id: once
-        if: github.event.action == 'synchronize' && github.event.before == '07e18b54303b55b0af13af6b63d65e4a7b723646' && github.event.after == github.event.pull_request.head.sha
+        if: github.event.action == 'synchronize' && github.event.before == 'eda1f3cb13b8871fba38e3f2dfef11bb4bbad046' && github.event.after == github.event.pull_request.head.sha
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           umask 077
+          export HL_REVIEW_CERT_PATH="$RUNNER_TEMP/hl-foundry-recipient.pem"
+          export HL_REVIEW_OUT_DIR="$RUNNER_TEMP/hl-foundry-sealed"
+          printf 'HL_REVIEW_CERT_PATH=%s\nHL_REVIEW_OUT_DIR=%s\n' "$HL_REVIEW_CERT_PATH" "$HL_REVIEW_OUT_DIR" >> "$GITHUB_ENV"
           [[ "$(git rev-parse HEAD)" == "$EXPECTED_HEAD" ]]
-          [[ "$(git show -s --format=%P HEAD)" == '07e18b54303b55b0af13af6b63d65e4a7b723646' ]]
+          [[ "$(git show -s --format=%P HEAD)" == 'eda1f3cb13b8871fba38e3f2dfef11bb4bbad046' ]]
           [[ "$(git diff-tree --no-commit-id --name-only -r HEAD)" == '.github/workflows/g3-isolated-inference-once.yml' ]]
           cat > "$HL_REVIEW_CERT_PATH" <<'CERTIFICATE'
           -----BEGIN CERTIFICATE-----
@@ -142,4 +143,4 @@ jobs:
       - name: Remove temporary transfer directories
         if: always()
         run: |
-          rm -rf -- "$HL_REVIEW_OUT_DIR" "$HL_REVIEW_CERT_PATH" "$RUNNER_TEMP/hl-transport-test" "$RUNNER_TEMP/hl-transport-retrieved" "$RUNNER_TEMP/hl-foundry-retrieved"
+          rm -rf -- "$RUNNER_TEMP/hl-foundry-sealed" "$RUNNER_TEMP/hl-foundry-recipient.pem" "$RUNNER_TEMP/hl-transport-test" "$RUNNER_TEMP/hl-transport-retrieved" "$RUNNER_TEMP/hl-foundry-retrieved"
