@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-11-30T13:53:36.605951Z",
-  "status": "partial",
+  "runAt": "2026-12-01T21:23:26.138145Z",
+  "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
@@ -9,104 +9,103 @@
     "citationsPerDoi": 1000
   },
   "newRetractionsChecked": 8,
-  "citationsExamined": 97,
+  "citationsExamined": 374,
   "candidateFindingsCount": 4,
   "candidateFindings": [
     {
-      "retractedDoi": "10.1136/bmjspcare-2020-002718",
-      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "retractedDoi": "10.1371/journal.pone.0028663",
+      "noticeDoi": "10.1371/journal.pone.0363951",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "42049276",
-      "citingTitle": "Efficacy and safety of acupuncture for breast cancer-related insomnia: a systematic review and meta-analysis.",
+      "citingId": "37633896",
+      "citingTitle": "Comparative effectiveness of hyaluronic acid, platelet-rich plasma, and platelet-rich fibrin in treating temporomandibular disorders: a systematic review and network meta-analysis.",
       "candidateType": "Possible meta-analysis",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/42049276",
+      "europePmcUrl": "https://europepmc.org/article/MED/37633896",
       "status": "unreviewed"
     },
     {
-      "retractedDoi": "10.1136/bmjspcare-2020-002718",
-      "noticeDoi": "10.1136/bmjspcare-2020-002718ret",
+      "retractedDoi": "10.1371/journal.pone.0028663",
+      "noticeDoi": "10.1371/journal.pone.0363951",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "39496365",
-      "citingTitle": "Efficacy and safety of non-pharmacological interventions for cancer-related insomnia: a study protocol for a systematic review and network meta-analysis.",
-      "candidateType": "Possible meta-analysis",
+      "citingId": "31272643",
+      "citingTitle": "Autologous Interleukin 1 Receptor Antagonist Blood-Derived Products for Knee Osteoarthritis: A Systematic Review.",
+      "candidateType": "Possible systematic review",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/39496365",
+      "europePmcUrl": "https://europepmc.org/article/MED/31272643",
       "status": "unreviewed"
     },
     {
-      "retractedDoi": "10.1186/s12917-021-02991-x",
-      "noticeDoi": "10.1186/s12917-026-06170-8",
+      "retractedDoi": "10.1371/journal.pone.0057218",
+      "noticeDoi": "10.1371/journal.pone.0363952",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "40386827",
-      "citingTitle": "Diagnosis and Classification of Primary Nodal Lymphomas in Dogs: A Consensus of the Oncology-Pathology Working Group.",
-      "candidateType": "Possible consensus/review",
+      "citingId": "39329977",
+      "citingTitle": "Effects of Curcumin on Radiation/Chemotherapy-Induced Oral Mucositis: Combined Meta-Analysis, Network Pharmacology, Molecular Docking, and Molecular Dynamics Simulation.",
+      "candidateType": "Possible meta-analysis",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/40386827",
+      "europePmcUrl": "https://europepmc.org/article/MED/39329977",
       "status": "unreviewed"
     },
     {
-      "retractedDoi": "10.1002/ijgo.70066",
-      "noticeDoi": "10.1002/ijgo.71395",
+      "retractedDoi": "10.1371/journal.pone.0057218",
+      "noticeDoi": "10.1371/journal.pone.0363952",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "41054050",
-      "citingTitle": "Risk factors for pregnancy-related uterine rupture following laparoscopic myomectomy: A systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
+      "citingId": "29476786",
+      "citingTitle": "Sensitization of tumor cells to chemotherapy by natural products: A systematic review of preclinical data and molecular mechanisms.",
+      "candidateType": "Possible systematic review",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/41054050",
+      "europePmcUrl": "https://europepmc.org/article/MED/29476786",
       "status": "unreviewed"
     }
   ],
-  "failuresCount": 2,
-  "failures": [
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.insi.2025.100170",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.gene.2011.01.004",
-      "reason": "The read operation timed out"
-    }
-  ],
-  "coverageGapsCount": 5,
+  "failuresCount": 0,
+  "failures": [],
+  "coverageGapsCount": 7,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1007/s12541-016-0024-x",
+      "doi": "10.1016/j.pce.2026.104529",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1007/s41204-025-00487-9",
+      "doi": "10.1016/j.renene.2024.121108",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2023.08.353",
+      "doi": "10.1016/j.frl.2024.105770",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2021.10.121",
+      "doi": "10.1159/000551831",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jpcs.2013.02.018",
+      "doi": "10.1016/j.optmat.2026.118664",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1111/asap.70052",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.clbc.2026.08.010",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

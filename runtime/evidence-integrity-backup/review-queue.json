@@ -2061,6 +2061,66 @@
       "europePmcUrl": "https://europepmc.org/article/MED/41054050",
       "status": "unreviewed",
       "detectedAt": "2026-11-30T13:53:36.605951Z"
+    },
+    {
+      "retractedDoi": "10.1371/journal.pone.0028663",
+      "noticeDoi": "10.1371/journal.pone.0363951",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "37633896",
+      "citingTitle": "Comparative effectiveness of hyaluronic acid, platelet-rich plasma, and platelet-rich fibrin in treating temporomandibular disorders: a systematic review and network meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/37633896",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-01T21:23:26.138145Z"
+    },
+    {
+      "retractedDoi": "10.1371/journal.pone.0028663",
+      "noticeDoi": "10.1371/journal.pone.0363951",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "31272643",
+      "citingTitle": "Autologous Interleukin 1 Receptor Antagonist Blood-Derived Products for Knee Osteoarthritis: A Systematic Review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/31272643",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-01T21:23:26.138145Z"
+    },
+    {
+      "retractedDoi": "10.1371/journal.pone.0057218",
+      "noticeDoi": "10.1371/journal.pone.0363952",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39329977",
+      "citingTitle": "Effects of Curcumin on Radiation/Chemotherapy-Induced Oral Mucositis: Combined Meta-Analysis, Network Pharmacology, Molecular Docking, and Molecular Dynamics Simulation.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39329977",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-01T21:23:26.138145Z"
+    },
+    {
+      "retractedDoi": "10.1371/journal.pone.0057218",
+      "noticeDoi": "10.1371/journal.pone.0363952",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "29476786",
+      "citingTitle": "Sensitization of tumor cells to chemotherapy by natural products: A systematic review of preclinical data and molecular mechanisms.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/29476786",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-01T21:23:26.138145Z"
     }
   ]
 }
