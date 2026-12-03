@@ -1,0 +1,62 @@
+{
+  "alertsChecked": 250,
+  "bySeverity": {
+    "advisory": 0,
+    "error": 0,
+    "warning": 4
+  },
+  "findings": [
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.028.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Storm Warning",
+      "firstSeen": "2026-12-03T17:24:53.508083Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-03T04:37:00-09:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.028.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.026.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Storm Warning",
+      "firstSeen": "2026-12-03T17:24:53.508083Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-03T04:37:00-09:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.026.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.029.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Storm Warning",
+      "firstSeen": "2026-12-03T17:24:53.508083Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-03T04:37:00-09:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.029.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.027.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Storm Warning",
+      "firstSeen": "2026-12-03T17:24:53.508083Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-03T04:37:00-09:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8fd5ee9c52df5bbee51f63f8519f525b8a0b833.027.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    }
+  ],
+  "findingsCount": 4,
+  "runAt": "2026-12-03T17:24:53.508083Z",
+  "schemaVersion": 1,
+  "source": "https://api.weather.gov/alerts/active"
+}
