@@ -1,65 +1,97 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-03T02:32:44.069615Z",
-  "status": "partial",
+  "runAt": "2026-12-04T04:28:27.710926Z",
+  "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 1,
-  "citationsExamined": 32,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
-  "failuresCount": 6,
-  "failures": [
+  "newRetractionsChecked": 8,
+  "citationsExamined": 86,
+  "candidateFindingsCount": 3,
+  "candidateFindings": [
     {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.ijhydene.2023.11.054",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1080/08923973.2021.1955919",
+      "noticeDoi": "10.1080/08923973.2026.2732397",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "36532736",
+      "citingTitle": "Anti-inflammatory and antioxidant activity of astragalus polysaccharide in ulcerative colitis: A systematic review and meta-analysis of animal studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36532736",
+      "status": "unreviewed"
     },
     {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.ijhydene.2023.11.166",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1080/08923973.2021.1955919",
+      "noticeDoi": "10.1080/08923973.2026.2732397",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "35355720",
+      "citingTitle": "Antioxidant and Anti-inflammatory Properties of Resveratrol in Diabetic Nephropathy: A Systematic Review and Meta-analysis of Animal Studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/35355720",
+      "status": "unreviewed"
     },
     {
-      "stage": "citation_lookup",
-      "doi": "10.3109/14767058.2015.1094793",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.celrep.2026.117038",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.7326/annals-25-03959",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "europepmc_http",
-      "doi": "10.1109/tcyb.2024.3473295",
-      "reason": "HTTP 503: Europe PMC metadata lookup unavailable"
+      "retractedDoi": "10.1080/08923973.2019.1608445",
+      "noticeDoi": "10.1080/08923973.2026.2732394",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "34530893",
+      "citingTitle": "Towards a better understanding of Fagopyrum dibotrys: a systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/34530893",
+      "status": "unreviewed"
     }
   ],
-  "coverageGapsCount": 3,
+  "failuresCount": 0,
+  "failures": [],
+  "coverageGapsCount": 7,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.insi.2025.100170",
+      "doi": "10.1016/j.rineng.2026.110006",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.energy.2025.139066",
+      "doi": "10.1016/j.ijhydene.2023.04.337",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/14480220.2017.1376380",
+      "doi": "10.1016/j.diamond.2023.110098",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.clbc.2026.09.011",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ceramint.2022.02.028",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ceramint.2022.01.320",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ceramint.2022.01.160",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

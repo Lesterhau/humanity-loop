@@ -2121,6 +2121,51 @@
       "europePmcUrl": "https://europepmc.org/article/MED/29476786",
       "status": "unreviewed",
       "detectedAt": "2026-12-01T21:23:26.138145Z"
+    },
+    {
+      "retractedDoi": "10.1080/08923973.2021.1955919",
+      "noticeDoi": "10.1080/08923973.2026.2732397",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "36532736",
+      "citingTitle": "Anti-inflammatory and antioxidant activity of astragalus polysaccharide in ulcerative colitis: A systematic review and meta-analysis of animal studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36532736",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-04T04:28:27.710926Z"
+    },
+    {
+      "retractedDoi": "10.1080/08923973.2021.1955919",
+      "noticeDoi": "10.1080/08923973.2026.2732397",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "35355720",
+      "citingTitle": "Antioxidant and Anti-inflammatory Properties of Resveratrol in Diabetic Nephropathy: A Systematic Review and Meta-analysis of Animal Studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/35355720",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-04T04:28:27.710926Z"
+    },
+    {
+      "retractedDoi": "10.1080/08923973.2019.1608445",
+      "noticeDoi": "10.1080/08923973.2026.2732394",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "34530893",
+      "citingTitle": "Towards a better understanding of Fagopyrum dibotrys: a systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/34530893",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-04T04:28:27.710926Z"
     }
   ]
 }
