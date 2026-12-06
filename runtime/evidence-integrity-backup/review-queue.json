@@ -2166,6 +2166,21 @@
       "europePmcUrl": "https://europepmc.org/article/MED/34530893",
       "status": "unreviewed",
       "detectedAt": "2026-12-04T04:28:27.710926Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.jenvman.2023.119759",
+      "noticeDoi": "10.1016/j.jenvman.2026.131377",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39116811",
+      "citingTitle": "Fly ash application impacts master physicochemical pedovariables: A multilevel meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39116811",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-06T12:05:58.620093Z"
     }
   ]
 }
