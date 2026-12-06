@@ -43,6 +43,18 @@ class StructuredScoutTests(unittest.TestCase):
         for term in ('No tools or internet','untrusted','No contact','human_review','source verification',task['scope']):
             self.assertIn(term,p)
         with self.assertRaises(ValueError):structured_prompt(dict(task,case_id='OT-013'))
+    def test_fixture_scope_preserved_in_prompts(self):
+        from foundry_lite import make_prompt, STAGES
+        task=validate_task(json.loads((ROOT/'foundry-lite/fixtures/public-onboarding-review.json').read_text()))
+        scout=structured_prompt(task)
+        for term in ('BOTH public MCP discovery','consent AND retention','zero-or-one maximum','No real submission'):
+            self.assertIn(term,scout)
+        for stage in STAGES:
+            prompt=make_prompt(stage,task,{})
+            for term in ('PRESERVE FIXTURE REQUIREMENTS','Zero submissions alone','never more','Final closure criteria must match','separate reviewer'):
+                self.assertIn(term,prompt)
+        # Historical raw-to-rendered packet format remains unchanged.
+        self.assertTrue(proposal_is_actionable(parse_scout(payload(GOOD))))
     def test_schema_only_scout_and_no_more_calls(self):
         requests=[]
         def transport(p,t):
