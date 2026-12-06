@@ -1,26 +1,26 @@
 {
   "alertsChecked": 250,
   "bySeverity": {
-    "advisory": 0,
+    "advisory": 1,
     "error": 0,
-    "warning": 1
+    "warning": 0
   },
   "findings": [
     {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.388063ed927eab7c6503de550bd7f5c45b6dd9cd.001.1",
-      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
-      "event": "Tornado Warning",
-      "firstSeen": "2026-12-05T22:26:07.099722Z",
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cb494133867f2c88f7453d9df76c4d36129d6596.001.1",
+      "detail": "At least one instruction sentence has 31 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "Beach Hazards Statement",
+      "firstSeen": "2026-12-06T22:26:36.630195Z",
       "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-05T16:24:00-06:00",
-      "severity": "warning",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.388063ed927eab7c6503de550bd7f5c45b6dd9cd.001.1",
+      "sent": "2026-12-06T13:49:00-08:00",
+      "severity": "advisory",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cb494133867f2c88f7453d9df76c4d36129d6596.001.1",
       "status": "open",
-      "title": "Immediate alert lacks separate CAP instruction field"
+      "title": "Long sentence in instruction"
     }
   ],
   "findingsCount": 1,
-  "runAt": "2026-12-05T22:26:07.099722Z",
+  "runAt": "2026-12-06T22:26:36.630195Z",
   "schemaVersion": 1,
   "source": "https://api.weather.gov/alerts/active"
 }
