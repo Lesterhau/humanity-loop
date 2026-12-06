@@ -32,6 +32,7 @@ def structured_prompt(task):
         'Return only a JSON object with four string fields: question, check_1, check_2, human_review. '
         'Write one specific question ending with a question mark, and two different observable checks '
         'for the future reviewer. Each question/check is 10 to 140 characters, one line. '
+        'For this fixture, check_1 covers BOTH public MCP discovery and understanding of consent AND retention; check_2 covers Tier-0 public-web submission capability AND zero-or-one maximum. No real submission; zero alone does not prove capability. '
         'Use the actual task topic; no placeholders, commentary, or claimed observations. '
         'Set human_review to required. Do not copy the instructions into the fields.'
     )
