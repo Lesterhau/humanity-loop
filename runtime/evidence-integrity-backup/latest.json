@@ -1,99 +1,95 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-06T12:05:58.620093Z",
-  "status": "limited",
+  "runAt": "2026-12-07T13:42:14.909902Z",
+  "status": "failed",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 2,
-  "citationsExamined": 8,
-  "candidateFindingsCount": 1,
-  "candidateFindings": [
+  "newRetractionsChecked": 0,
+  "citationsExamined": 0,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
+  "failuresCount": 9,
+  "failures": [
     {
-      "retractedDoi": "10.1016/j.jenvman.2023.119759",
-      "noticeDoi": "10.1016/j.jenvman.2026.131377",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "39116811",
-      "citingTitle": "Fly ash application impacts master physicochemical pedovariables: A multilevel meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/39116811",
-      "status": "unreviewed"
+      "stage": "citation_lookup",
+      "doi": "10.1007/s11418-025-01960-0",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1039/d6cp01041e",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1007/s00590-016-1826-3",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1007/s10207-025-01068-2",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1111/jnc.13587",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1016/j.indcrop.2026.124102",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1007/s00277-023-05520-y",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1111/bph.15804",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1016/j.ejsobi.2017.09.008",
+      "reason": "The read operation timed out"
     }
   ],
-  "failuresCount": 0,
-  "failures": [],
-  "coverageGapsCount": 13,
+  "coverageGapsCount": 6,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1515/9783486784282-011",
+      "doi": "10.1007/s11802-025-5932-x",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1159/000551831",
+      "doi": "10.1007/s10207-025-01149-2",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1177/03075133231183003",
+      "doi": "10.32604/iasc.2022.019555",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/26395940.2026.2667019",
+      "doi": "10.1007/s00202-023-02217-3",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.176",
+      "doi": "10.1016/j.nxsust.2026.100274",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.122",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.141",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.239",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.163",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.209",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.52866/2788-7421.1307",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.52866/2788-7421.1276",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.52866/2788-7421.1265",
+      "doi": "10.1016/j.ejsobi.2017.12.003",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
