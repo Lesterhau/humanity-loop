@@ -1,12 +1,34 @@
 {
   "baselinesCreated": 0,
-  "changes": [],
-  "changesDetected": 0,
-  "failures": [],
-  "failuresCount": 0,
-  "runAt": "2026-12-08T04:29:26.300274Z",
+  "changes": [
+    {
+      "authority": "European Medicines Agency",
+      "detectedAt": "2026-12-08T18:48:24.196346Z",
+      "evidenceDiff": "REMOVED FROM PRIOR VERSION:\n- EMA/899164/2022 Rev.5\n- (PDF - 528.31 KB)\n- 03/07/2026\n\nADDED IN CURRENT VERSION:\n+ EMA/899164/2022 Rev.6\n+ (PDF - 548.01 KB)\n+ 08/12/2026",
+      "materiality": "unreviewed",
+      "medicalAdvice": null,
+      "newFingerprint": "a3e7555e46ccd088a91b1356b8afe0d93b856aa39e1a4d0dae70aeb70f7fe6b0",
+      "oldFingerprint": "5f658a20798dbd33d062c4e6338c3f359a77953f81e065853cb413bb27944e8e",
+      "severity": "unreviewed",
+      "sourceKey": "ema-prac",
+      "sourceName": "EMA PRAC Safety Highlights",
+      "sourceUrl": "https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac",
+      "verificationStatus": "needs-independent-source-review"
+    }
+  ],
+  "changesDetected": 1,
+  "failures": [
+    {
+      "error": "HTTPError: HTTP Error 401: Unauthorized",
+      "sourceKey": "fda-drug-safety",
+      "sourceName": "FDA Drug Safety Communications",
+      "sourceUrl": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications"
+    }
+  ],
+  "failuresCount": 1,
+  "runAt": "2026-12-08T18:48:24.196346Z",
   "schemaVersion": 1,
-  "sourcesChecked": 3,
+  "sourcesChecked": 2,
   "sourcesConfigured": 3,
   "verificationRule": "A detected page delta is triage only. Verify the official source and evidence before any clinical, regulatory, or safety action."
 }
