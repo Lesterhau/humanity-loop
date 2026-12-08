@@ -2181,6 +2181,66 @@
       "europePmcUrl": "https://europepmc.org/article/MED/39116811",
       "status": "unreviewed",
       "detectedAt": "2026-12-06T12:05:58.620093Z"
+    },
+    {
+      "retractedDoi": "10.1002/2211-5463.12161",
+      "noticeDoi": "10.1002/2211-5463.70382",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39170422",
+      "citingTitle": "Investigating the anti-inflammatory effects of icariin: A combined meta-analysis and machine learning study.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39170422",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-08T14:36:23.434061Z"
+    },
+    {
+      "retractedDoi": "10.3109/10641955.2015.1115060",
+      "noticeDoi": "10.1080/10641955.2026.2768695",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "40407883",
+      "citingTitle": "Pre-eclampsia, gestational hypertension, and lipid levels during pregnancy: a systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/40407883",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-08T14:36:23.434061Z"
+    },
+    {
+      "retractedDoi": "10.3109/10641955.2015.1115060",
+      "noticeDoi": "10.1080/10641955.2026.2768695",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39986407",
+      "citingTitle": "Maternal blood lipoprotein cholesterol prior to and at the time of diagnosis of preeclampsia: a systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39986407",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-08T14:36:23.434061Z"
+    },
+    {
+      "retractedDoi": "10.3109/10641955.2015.1115060",
+      "noticeDoi": "10.1080/10641955.2026.2768695",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "33362205",
+      "citingTitle": "Maternal lipid profile and risk of pre-eclampsia in African pregnant women: A systematic review and meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/33362205",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-08T14:36:23.434061Z"
     }
   ]
 }
