@@ -37,6 +37,52 @@ def ledger_win_ids(text: str) -> list[str]:
     return re.findall(r"^## (WIN-\d{3,})\b", text, flags=re.MULTILINE)
 
 
+def validate_g2_receipts(stage: dict[str, Any]) -> None:
+    """Check review-record completeness, never authenticate external evidence."""
+    receipts = stage.get("case_receipts", [])
+    measured = stage.get("measured_case_completions_under_gate")
+    if not isinstance(receipts, list) or type(measured) is not int or measured != len(receipts):
+        raise ValueError("g2_receipt_count_mismatch")
+    cases, links = set(), set()
+    any_founder_independent = False
+    for receipt in receipts:
+        if not isinstance(receipt, dict):
+            raise ValueError("invalid_g2_case_receipt")
+        key = receipt.get("case_ref")
+        if not isinstance(key, str) or not re.fullmatch(
+            r"OT-\d{3}|research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md", key
+        ):
+            raise ValueError("invalid_g2_case_ref")
+        urls = [receipt.get("receipt_url"), receipt.get("verification_url")]
+        for url in urls:
+            if not isinstance(url, str):
+                raise ValueError("invalid_g2_receipt_source")
+            parsed = urlsplit(url)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("invalid_g2_receipt_source")
+        record_link, review_link = urls
+        if key in cases or record_link in links:
+            raise ValueError("duplicate_g2_case_or_receipt")
+        if record_link == review_link:
+            raise ValueError("g2_missing_separate_verification")
+        cases.add(key)
+        links.add(record_link)
+        if receipt.get("disposition") not in ("correction_verified", "adoption_verified"):
+            raise ValueError("g2_disposition_not_verified")
+        for name in ("paid_model_calls", "new_cash_spend_cents"):
+            if type(receipt.get(name)) is not int or receipt[name] != 0:
+                raise ValueError("g2_case_not_zero_cost")
+        founder = receipt.get("founder_operated_every_step")
+        if type(founder) is not bool:
+            raise ValueError("invalid_g2_founder_flag")
+        any_founder_independent |= not founder
+    if stage.get("status") == "achieved":
+        if len(receipts) < 2:
+            raise ValueError("g2_requires_two_case_receipts")
+        if not any_founder_independent:
+            raise ValueError("g2_founder_independence_not_recorded")
+
+
 def validate_and_select(config: dict[str, Any], win_ledger: str,
                         *, now: datetime) -> dict[str, Any]:
     if not isinstance(config, dict) or config.get("schema_version") != 1:
@@ -78,6 +124,8 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
             raise ValueError("broken_prerequisite_chain")
         if stage.get("independent_volunteer_required") is not False:
             raise ValueError("external_volunteer_is_blocking")
+        if stage["id"] == "G2":
+            validate_g2_receipts(stage)
         if stage.get("status") == "achieved":
             if not isinstance(stage.get("proof_urls"), list) or not stage["proof_urls"]:
                 raise ValueError("achieved_gate_missing_proof")

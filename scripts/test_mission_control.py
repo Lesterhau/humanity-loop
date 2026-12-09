@@ -140,6 +140,65 @@ class MissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"ambiguous_case_identity"):
             self.call(cfg)
 
+    def achieved_g2(self, receipts):
+        cfg=deepcopy(CONFIG)
+        g2,g3=cfg["milestones"][1:3]
+        g2.update(status="achieved", proof_urls=["https://example.org/overview"],
+                  measured_case_completions_under_gate=len(receipts), case_receipts=receipts)
+        g3["status"]="active"
+        return cfg
+
+    def receipt(self, number, **changes):
+        return {
+            "case_ref": f"OT-{number:03}",
+            "receipt_url": f"https://example.org/receipts/{number}",
+            "verification_url": f"https://example.org/verification/{number}",
+            "disposition": "correction_verified",
+            "paid_model_calls": 0,
+            "new_cash_spend_cents": 0,
+            "founder_operated_every_step": False,
+            **changes,
+        }
+
+    def test_g2_cannot_advance_with_a_general_proof_link_and_no_receipts(self):
+        with self.assertRaisesRegex(ValueError,"g2_requires_two_case_receipts"):
+            self.call(self.achieved_g2([]))
+
+    def test_g2_rejects_duplicate_receipt_or_case(self):
+        for second in (self.receipt(1), self.receipt(2, receipt_url="https://example.org/receipts/1")):
+            with self.subTest(second=second), self.assertRaisesRegex(ValueError,"duplicate_g2_case_or_receipt"):
+                self.call(self.achieved_g2([self.receipt(1),second]))
+
+    def test_g2_rejects_pending_or_paid_or_same_link_receipts(self):
+        for change, error in [
+            ({"disposition":"pending"}, "g2_disposition_not_verified"),
+            ({"paid_model_calls":1}, "g2_case_not_zero_cost"),
+            ({"new_cash_spend_cents":1}, "g2_case_not_zero_cost"),
+            ({"verification_url":"https://example.org/receipts/2"}, "g2_missing_separate_verification"),
+        ]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError,error):
+                self.call(self.achieved_g2([self.receipt(1),self.receipt(2,**change)]))
+
+    def test_g2_requires_one_case_not_founder_operated_at_every_step(self):
+        with self.assertRaisesRegex(ValueError,"g2_founder_independence_not_recorded"):
+            self.call(self.achieved_g2([
+                self.receipt(1,founder_operated_every_step=True),
+                self.receipt(2,founder_operated_every_step=True),
+            ]))
+
+    def test_g2_does_not_take_a_reported_number_without_receipts(self):
+        cfg=deepcopy(CONFIG)
+        cfg["milestones"][1]["measured_case_completions_under_gate"]=2
+        with self.assertRaisesRegex(ValueError,"g2_receipt_count_mismatch"):
+            self.call(cfg)
+
+    def test_g2_receipt_structure_is_not_external_verification(self):
+        cfg=self.achieved_g2([self.receipt(1),self.receipt(2)])
+        result=self.call(cfg)
+        self.assertEqual(result["active_gate"],"G3")
+        self.assertTrue(result["end_state_target_not_claimed"])
+        self.assertEqual(result["verified_win_records"],4)
+
     def test_unverified_win_count_is_rejected(self):
         cfg=deepcopy(CONFIG)
         cfg["baseline"]["verified_outcomes"]=5
