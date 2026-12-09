@@ -179,6 +179,17 @@ class MissionTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError,error):
                 self.call(self.achieved_g2([self.receipt(1),self.receipt(2,**change)]))
 
+    def test_g2_rejects_reused_evidence_across_cases(self):
+        for second in (
+            self.receipt(2, verification_url="https://example.org/verification/1"),
+            self.receipt(2, verification_url="https://example.org/receipts/1"),
+            self.receipt(2, receipt_url="https://example.org/verification/1"),
+        ):
+            with self.subTest(second=second), self.assertRaisesRegex(
+                ValueError, "duplicate_g2_case_or_receipt"
+            ):
+                self.call(self.achieved_g2([self.receipt(1),second]))
+
     def test_g2_requires_one_case_not_founder_operated_at_every_step(self):
         with self.assertRaisesRegex(ValueError,"g2_founder_independence_not_recorded"):
             self.call(self.achieved_g2([

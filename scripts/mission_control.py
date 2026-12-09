@@ -61,12 +61,12 @@ def validate_g2_receipts(stage: dict[str, Any]) -> None:
             if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
                 raise ValueError("invalid_g2_receipt_source")
         record_link, review_link = urls
-        if key in cases or record_link in links:
+        if key in cases or any(link in links for link in urls):
             raise ValueError("duplicate_g2_case_or_receipt")
         if record_link == review_link:
             raise ValueError("g2_missing_separate_verification")
         cases.add(key)
-        links.add(record_link)
+        links.update(urls)
         if receipt.get("disposition") not in ("correction_verified", "adoption_verified"):
             raise ValueError("g2_disposition_not_verified")
         for name in ("paid_model_calls", "new_cash_spend_cents"):
