@@ -145,9 +145,20 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
     for case in cases:
         if not isinstance(case, dict) or any(k not in case for k in REQUIRED_ROLES):
             raise ValueError("case_missing_field")
-        if not isinstance(case["id"], str) or not re.fullmatch(r"OT-\d{3}",case["id"]):
+        case_id = case["id"]
+        candidate_ref = case.get("candidate_ref")
+        if case_id is None:
+            if not isinstance(candidate_ref, str) or not re.fullmatch(
+                r"research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md",
+                candidate_ref,
+            ):
+                raise ValueError("invalid_candidate_ref")
+        elif not isinstance(case_id, str) or not re.fullmatch(r"OT-\d{3}", case_id):
             raise ValueError("invalid_case_id")
-        ids.append(case["id"])
+        elif candidate_ref is not None:
+            raise ValueError("ambiguous_case_identity")
+        case_key = case_id if case_id is not None else candidate_ref
+        ids.append(case_key)
         if case.get("status") not in CASE_STATES:
             raise ValueError("invalid_case_state")
         url = urlsplit(case["source_url"])
@@ -164,11 +175,11 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         if last > due:
             raise ValueError("review_due_before_last_contact")
         if case["status"] != "closed":
-            (runnable if due <= now else future).append((due,case))
+            (runnable if due <= now else future).append((due,case_key,case))
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate_case")
-    runnable.sort(key=lambda item:(item[0],item[1]["id"]))
-    future.sort(key=lambda item:(item[0],item[1]["id"]))
+    runnable.sort(key=lambda item:(item[0],item[1]))
+    future.sort(key=lambda item:(item[0],item[1]))
     result = {
         "validated": True, "status": "due" if runnable else "wait_for_due_or_new_evidence",
         "end_state_target_not_claimed": True,
@@ -182,11 +193,13 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         "parallel_build_does_not_advance_release_gates": True,
     }
     if runnable:
-        case = runnable[0][1]
+        case = runnable[0][2]
         result.update({"case_id": case["id"], "due_at":case["next_due_utc"],
                        "source_url":case["source_url"],
                        "next_action":case["next_action"],"action_type":"read_only_primary_source_check",
                        "risk_tier":0})
+        if case["id"] is None:
+            result["candidate_ref"] = case["candidate_ref"]
     else:
         result["next_due_at"] = future[0][0].isoformat() if future else None
         result["next_action"] = (
