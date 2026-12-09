@@ -189,9 +189,12 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
                        "risk_tier":0})
     else:
         result["next_due_at"] = future[0][0].isoformat() if future else None
-        result["next_action"] = ("No further routine email. If substantive incoming reply or independently "
-                                 "verified source change is seen, re-evaluate a focus case; otherwise remain idle. "
-                                 "Do not manufacture a scout lead or mark a draft as public benefit.")
+        result["next_action"] = (
+            "Re-evaluate a focus case only on substantive incoming evidence or its due source check. "
+            "In the meantime, consider one authorized, testable G3/G4 readiness item that does not "
+            "depend on the blocked case; park only if no useful item is executable. "
+            "A listed readiness test does not grant permission. No routine repeat checks or email."
+        )
     return result
 
 
