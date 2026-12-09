@@ -119,6 +119,23 @@ def diff_excerpt(previous: str, current: str) -> str:
     new_set = set(new_lines)
     removed = [line for line in old_lines if line not in new_set][:MAX_DIFF_LINES]
     added = [line for line in new_lines if line not in old_set][:MAX_DIFF_LINES]
+    if not removed and not added and old_lines != new_lines:
+        # Identical line sets can hide a reordered section or changed repetitions.
+        # Preserve the first positional mismatch; leave materiality to a reviewer.
+        first = next(
+            (index for index, (old, new) in enumerate(zip(old_lines, new_lines)) if old != new),
+            min(len(old_lines), len(new_lines)),
+        )
+        before = old_lines[first][:2000] if first < len(old_lines) else "(end of page)"
+        after = new_lines[first][:2000] if first < len(new_lines) else "(end of page)"
+        return "\n".join(
+            [
+                f"NO UNIQUE LINES ADDED OR REMOVED; first positional difference at line {first + 1}:",
+                f"- {before}",
+                f"+ {after}",
+                "Review the original snapshots to distinguish reordering from changed repetition.",
+            ]
+        )
     return "\n".join(
         [
             "REMOVED FROM PRIOR VERSION:",
