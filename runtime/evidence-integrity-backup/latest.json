@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-08T14:36:23.434061Z",
+  "runAt": "2026-12-09T16:55:47.105232Z",
   "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,92 +8,40 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 3,
-  "citationsExamined": 78,
-  "candidateFindingsCount": 4,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.1002/2211-5463.12161",
-      "noticeDoi": "10.1002/2211-5463.70382",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "39170422",
-      "citingTitle": "Investigating the anti-inflammatory effects of icariin: A combined meta-analysis and machine learning study.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/39170422",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.3109/10641955.2015.1115060",
-      "noticeDoi": "10.1080/10641955.2026.2768695",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "40407883",
-      "citingTitle": "Pre-eclampsia, gestational hypertension, and lipid levels during pregnancy: a systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/40407883",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.3109/10641955.2015.1115060",
-      "noticeDoi": "10.1080/10641955.2026.2768695",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "39986407",
-      "citingTitle": "Maternal blood lipoprotein cholesterol prior to and at the time of diagnosis of preeclampsia: a systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/39986407",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.3109/10641955.2015.1115060",
-      "noticeDoi": "10.1080/10641955.2026.2768695",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "33362205",
-      "citingTitle": "Maternal lipid profile and risk of pre-eclampsia in African pregnant women: A systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/33362205",
-      "status": "unreviewed"
-    }
-  ],
-  "failuresCount": 5,
+  "newRetractionsChecked": 2,
+  "citationsExamined": 6,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
+  "failuresCount": 6,
   "failures": [
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.neuron.2019.06.015",
+      "doi": "10.1111/jocn.17393",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.3103/s106837552103011x",
+      "doi": "10.1016/j.ceramint.2019.12.231",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1038/s43018-025-01031-z",
+      "doi": "10.1016/j.nima.2024.169172",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.ijhydene.2022.09.291",
+      "doi": "10.1016/j.heliyon.2023.e15016",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.14475/jhpc.2026.29.1.10",
+      "doi": "10.1080/01969722.2022.2145448",
+      "reason": "The read operation timed out"
+    },
+    {
+      "stage": "citation_lookup",
+      "doi": "10.1155/2013/957078",
       "reason": "The read operation timed out"
     }
   ],
@@ -101,37 +49,37 @@
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.3103/s1068375521060107",
+      "doi": "10.1209/0295-5075/96/37003",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1177/00222437221105028",
+      "doi": "10.1016/j.ceramint.2019.12.220",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1509/jmkr.47.2.251",
+      "doi": "10.1016/j.ceramint.2019.12.094",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1509/jmr.11.0246",
+      "doi": "10.1007/s10904-019-01238-5",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1007/s10343-026-01380-4",
+      "doi": "10.1002/slct.202405653",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1155/2024/2159191",
+      "doi": "10.1080/01969722.2022.2129373",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.crm.2025.100773",
+      "doi": "10.1080/01969722.2022.2151172",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
