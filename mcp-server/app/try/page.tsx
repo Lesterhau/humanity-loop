@@ -31,6 +31,7 @@ export default function AnyAIAssistantPage() {
   const [notes, setNotes] = useState("");
   const [reportCopied, setReportCopied] = useState(false);
   const [reportCopyFailed, setReportCopyFailed] = useState(false);
+  const [reportEmailSelected, setReportEmailSelected] = useState(false);
   const outcomeText = {
     no_issue: "I personally checked the public page and found no issue.",
     possible_issue: "I personally checked the public page and have a possible issue for independent review.",
@@ -52,6 +53,7 @@ export default function AnyAIAssistantPage() {
 
   async function copyReport() {
     if (!reportReady) return;
+    setReportEmailSelected(false);
     try {
       await navigator.clipboard.writeText(reportBody);
       setReportCopied(true);
@@ -165,7 +167,7 @@ export default function AnyAIAssistantPage() {
               id="report-outcome"
               className={styles.select}
               value={outcome}
-              onChange={(event) => { setOutcome(event.target.value as typeof outcome); setReportCopied(false); setReportCopyFailed(false); }}
+              onChange={(event) => { setOutcome(event.target.value as typeof outcome); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
             >
               <option value="">Choose one result</option>
               <option value="no_issue">I checked the public page. No issue found.</option>
@@ -181,7 +183,7 @@ export default function AnyAIAssistantPage() {
               rows={5}
               maxLength={1200}
               value={notes}
-              onChange={(event) => { setNotes(event.target.value); setReportCopied(false); setReportCopyFailed(false); }}
+              onChange={(event) => { setNotes(event.target.value); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
               placeholder="For a possible issue: include the official page URL, exact wording, what you saw, and why it might confuse someone. For no issue or a blocked test: one sentence is enough."
             />
           </label>
@@ -190,7 +192,15 @@ export default function AnyAIAssistantPage() {
           )}
           <div className={styles.buttonRow}>
             {reportReady ? (
-              <a className={styles.primary} href={mailto}>Open email with my report</a>
+              <a
+                className={styles.primary}
+                href={mailto}
+                onClick={() => {
+                  setReportCopied(false);
+                  setReportCopyFailed(false);
+                  setReportEmailSelected(true);
+                }}
+              >Open email draft with my report</a>
             ) : (
               <span className={styles.secondary} aria-disabled="true">Choose a result to prepare email</span>
             )}
@@ -198,7 +208,13 @@ export default function AnyAIAssistantPage() {
               Copy my report instead
             </button>
           </div>
-          {reportCopied && <p className={styles.status} role="status">Report copied. You can send it privately to the person who invited you.</p>}
+          {reportEmailSelected && (
+            <p className={styles.status} role="status">
+              Nothing was sent from this page. Review the draft in your email app and press Send when you’re ready.
+              If no draft opened, copy the report instead.
+            </p>
+          )}
+          {reportCopied && <p className={styles.status} role="status">Report copied. It hasn’t been sent. Paste it into an email to Humanity Loop or share it privately with the person who invited you.</p>}
           {reportReady && reportCopyFailed && (
             <div>
               <p className={styles.warning} role="status" id="report-copy-warning">
