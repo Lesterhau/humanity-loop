@@ -61,3 +61,22 @@ def evaluate_fixture(record: dict) -> dict:
         "verified_outcomes": 0,
         "credential_issued": False,
     }
+
+
+MAX_BATCH_RECORDS = 100
+
+
+def evaluate_fixture_batch(records: list[dict]) -> list[dict]:
+    """Evaluate a bounded synthetic batch without returning duplicate receipts."""
+    if type(records) is not list or not 1 <= len(records) <= MAX_BATCH_RECORDS:
+        raise ValueError("invalid_fixture_batch")
+    seen: set[str] = set()
+    results: list[dict] = []
+    for record in records:
+        result = evaluate_fixture(record)
+        key = record["fixture_id"]
+        if key in seen:
+            raise ValueError("duplicate_fixture_id")
+        seen.add(key)
+        results.append(result)
+    return results

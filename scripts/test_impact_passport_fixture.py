@@ -1,6 +1,6 @@
 import unittest
 
-from impact_passport_fixture import evaluate_fixture
+from impact_passport_fixture import evaluate_fixture, evaluate_fixture_batch, MAX_BATCH_RECORDS
 
 
 def record(**changes):
@@ -21,6 +21,31 @@ class PassportFixtureTests(unittest.TestCase):
             "synthetic": True, "ai_work_fixture": True, "outcome_evidence_fixture": False,
         })
         self.assertFalse(r["credential_issued"])
+
+
+    def test_batch_rejects_duplicate_even_if_consent_or_revocation_conflict(self):
+        original = record(public_consent=True)
+        for duplicate in (dict(original), record(revoked=True), record(correction_pending=True)):
+            with self.subTest(duplicate=duplicate), self.assertRaisesRegex(ValueError, "duplicate_fixture_id"):
+                evaluate_fixture_batch([original, duplicate])
+
+    def test_batch_rejects_invalid_shape_or_size(self):
+        for invalid in ([], (record(),), [record()] * (MAX_BATCH_RECORDS + 1)):
+            with self.subTest(size=len(invalid)), self.assertRaisesRegex(ValueError, "invalid_fixture_batch"):
+                evaluate_fixture_batch(invalid)
+
+    def test_distinct_batch_preserves_private_defaults_and_never_credits_fixtures(self):
+        records = [record(public_consent=True), record(fixture_id="FIXTURE-002")]
+        prior = [dict(row) for row in records]
+        results = evaluate_fixture_batch(records)
+        self.assertEqual(records, prior)
+        self.assertIsNotNone(results[0]["public_preview_fixture"])
+        self.assertIsNone(results[1]["public_preview_fixture"])
+        for result in results:
+            self.assertNotIn("fixture_id", result)
+            self.assertEqual(result["verified_human_minutes"], 0)
+            self.assertEqual(result["verified_outcomes"], 0)
+            self.assertFalse(result["credential_issued"])
 
     def test_no_live_record_minor_or_missing_record_opt_in(self):
         for change, error in [
