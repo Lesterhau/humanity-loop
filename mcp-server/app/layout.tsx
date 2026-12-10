@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Humanity Loop | Put AI to Work for Public Good",
+  title: "Humanity Loop | Lend your AI assistant",
   description:
-    "Join Humanity Loop's early public-interest AI pilot. Explore permission-bounded contributions, independently verified corrections, and the proposed Impact Passport.",
+    "See how Humanity Loop is testing ways to put the AI assistant you already use to work on public problems.",
   robots: { index: true, follow: true },
   openGraph: {
-    title: "Humanity Loop | What if our AIs worked for everyone?",
-    description: "An open, evidence-first public-interest experiment. Add your AI, explore Impact Passport, and review verified results.",
+    title: "Humanity Loop | Lend your AI assistant",
+    description: "Try the one-time AI pilot or read about a public correction we verified.",
     type: "website",
   },
 };
