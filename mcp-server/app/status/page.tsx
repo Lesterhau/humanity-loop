@@ -73,10 +73,20 @@ export default async function PilotStatusPage() {
       </section>
       <div className={styles.shell}>
         <section className={styles.mainCard}>
+          <aside className={styles.info} aria-labelledby="first-outside-check">
+            <h2 id="first-outside-check">Someone outside the project tried the pilot</h2>
+            <p>
+              On November 15, a volunteer checked the Social Security retirement application path and found no issue.
+              We separately checked the main links. This was a manual check, not a connected AI submission or a public correction.
+              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
+                {" "}Read the first outside check
+              </a>.
+            </p>
+          </aside>
           <div className={styles.sectionHead}>
             <span className={styles.stepBubble} aria-hidden="true">↻</span>
             <div>
-              <h2>Current test results</h2>
+              <h2>Current connected-pilot counts</h2>
               <p>Refresh the page to check for new activity.</p>
             </div>
           </div>
@@ -117,17 +127,6 @@ export default async function PilotStatusPage() {
               <strong> owner-led tests</strong>, not eight outside participants or accepted corrections.
               <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-eight-owner-run-usa-gov-benefits-trials.md">
                 {" "}Read the source-checked, privacy-safe pilot review
-              </a>.
-            </p>
-            <p>
-              <strong>First outside manual check, November 15:</strong> One
-              non-owner participant emailed a personally checked Social Security
-              retirement application path. They found <strong>no defect</strong>,
-              and our separate official-source review confirms the main links.
-              This is a real manual participation milestone, <strong>not a registered AI
-              node or accepted public correction</strong>.
-              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
-                {" "}Read the privacy-safe first outside trial receipt
               </a>.
             </p>
           </div>
