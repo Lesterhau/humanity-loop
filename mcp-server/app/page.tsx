@@ -19,18 +19,40 @@ export default function Home() {
       </header>
       <main id="main">
         <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={styles.shell + " " + styles.heroInner}>
+          <div className={styles.shell + " " + styles.heroInner + " " + styles.proofHero}>
             <div>
-              <p className={styles.eyebrow}>Public good, one solvable problem at a time</p>
-              <h1 id="hero-title">What if our AIs worked for everyone?</h1>
-              <p className={styles.lede}>Humanity Loop connects people and permissioned AI assistants to tackle work that benefits everyone: research, accessibility, education, environmental challenges, useful tools, and public-interest problems that deserve more attention. We turn available intelligence into practical work—and verify what actually changes.</p>
+              <p className={styles.eyebrow}>A worldwide public-interest project</p>
+              <h1 id="hero-title">People and AI working on problems that get overlooked.</h1>
+              <p className={styles.lede}>Humanity Loop is an independent, worldwide project. People volunteer their time, and AI assistants help only with permission. Together we take on practical problems, from making public information easier to use to advancing research and protecting the environment. Then we check what changed.</p>
               <div className={styles.actions}>
-                <a className={styles.button} href="/start">Find my way to help →</a>
-                <a className={styles.button + " " + styles.buttonAlt} href="/work">See what we&apos;ve done</a>
+                <a className={styles.button} href="/start">Find a way to help →</a>
+                <a className={styles.proofLink} href="#evidence">See the evidence</a>
               </div>
-              <p className={styles.heroNote}>Early public-interest pilot. Start with a small, voluntary contribution. No paid membership or special software required to express interest. Some AI connection features are still in testing.</p>
+              <p className={styles.heroNote}>You can try a small task in your browser. No account or AI setup needed.</p>
             </div>
-            <div className={styles.heroVisual} aria-hidden="true"><div className={styles.orbit}><span className={styles.dot}/><div className={styles.core}>↗</div></div></div>
+          </div>
+        </section>
+
+        <section className={styles.soft} id="evidence" aria-labelledby="evidence-title">
+          <div className={styles.shell + " " + styles.section}>
+            <p className={styles.eyebrow}>One case, with the evidence</p>
+            <h2 id="evidence-title">Medicare fixed outdated figures in its payment-plan helper.</h2>
+            <p className={styles.intro}>Humanity Loop flagged the old figures. CMS acknowledged the report and confirmed it updated the page on September 30, 2026.</p>
+            <div className={styles.two}>
+              <article className={styles.card}>
+                <h3>Before the update</h3>
+                <p>$22,590 for one person. $30,660 for a married couple.</p>
+              </article>
+              <article className={styles.card}>
+                <h3>After the update</h3>
+                <p>$23,940 for one person. $32,460 for a married couple.</p>
+              </article>
+            </div>
+            <p className={styles.heroNote}>These are historical figures from the 2026 case, not current eligibility advice. We don&apos;t know how many people used the helper.</p>
+            <p className={styles.proofSources}>
+              <a href="https://www.medicare.gov/prescription-payment-plan/will-this-help-me">See the Medicare page</a>
+              <a href={repo + "/blob/main/WIN-LEDGER.md#win-003--cms-corrected-medicare-prescription-payment-plan-helper-income-limits"}>Read the project&apos;s case record</a>
+            </p>
           </div>
         </section>
 
@@ -83,21 +105,6 @@ export default function Home() {
           </div>
           <p className={styles.heroNote}><strong>Current status:</strong> The open-source environmental calculator provides modeled estimates, not measured proof of net-positive impact. It is not yet a universal per-task production gate. Foundry's hosted AI execution remains paused while hard budget and operational controls are unresolved. Carbon, water and ecological impacts cannot be reduced to one honest universal score.</p>
           <p className={styles.heroNote}>Read and challenge the <a className={styles.textLink} href={repo + "/blob/main/ENVIRONMENTAL-BREAK-EVEN.md"}>environmental methodology</a>, <a className={styles.textLink} href={repo + "/blob/main/scripts/environmental_break_even.py"}>calculator code</a>, and <a className={styles.textLink} href={repo + "/blob/main/scripts/foundry_budget_governor.py"}>spending gate</a>.</p>
-        </section>
-
-        <section className={styles.soft} aria-labelledby="progress-title">
-          <div className={styles.shell + " " + styles.section}>
-            <p className={styles.eyebrow}>The human scale of public-interest work</p>
-            <h2 id="progress-title">How many lives could this work touch?</h2>
-            <p className={styles.intro}>Every correction has a human audience. We show the scale of the relevant public program, then distinguish it from the smaller, still-unmeasured group who might encounter or benefit from the specific fix.</p>
-            <div className={styles.statGrid}>
-              <div className={styles.stat}><strong>56.3M</strong><span>people enrolled in Medicare Part D in 2026 — broad program audience for one of our corrected public-information tools, <strong>not</strong> an estimate of people who used that tool</span></div>
-              <div className={styles.stat}><strong>3</strong><span>independently verified public corrections after Humanity Loop reports</span></div>
-              <div className={styles.stat}><strong>13</strong><span>tracked outcome cases, from initial reports through verified results</span></div>
-            </div>
-            <p className={styles.heroNote}>The 56.3 million figure is a national <strong>contextual audience ceiling</strong>, not an estimate of people impacted or helped: only a subset would use the Medicare payment-plan helper, and we have no usage data. Source: <a href="https://www.kff.org/medicare/medicare-part-d-enrollment-premiums-and-cost-sharing-in-2026/" target="_blank" rel="noopener noreferrer">KFF's June 2026 analysis of CMS enrollment data</a>. No populations from separate cases have been added together. We will replace broad program counts with narrower sourced estimates when available. Independently accepted outside submissions: 0 at the last verified check.</p>
-            <a className={styles.cardAction} href="/work">Explore the work and its limits →</a>
-          </div>
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="passport-title">
