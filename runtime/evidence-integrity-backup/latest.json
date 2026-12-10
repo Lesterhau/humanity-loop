@@ -1,88 +1,50 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-09T16:55:47.105232Z",
-  "status": "partial",
+  "runAt": "2026-12-10T18:27:24.166460Z",
+  "status": "ok",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 2,
-  "citationsExamined": 6,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
-  "failuresCount": 6,
-  "failures": [
+  "newRetractionsChecked": 15,
+  "citationsExamined": 61,
+  "candidateFindingsCount": 2,
+  "candidateFindings": [
     {
-      "stage": "citation_lookup",
-      "doi": "10.1111/jocn.17393",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1016/s1995-7645(12)60119-9",
+      "noticeDoi": "10.1016/s1995-7645(12)60119-9",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "41307659",
+      "citingTitle": "Magnetic resonance imaging in the diagnosis of trigeminal neuralgia: a systematic review of the imaging protocol and diagnostic accuracy.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41307659",
+      "status": "unreviewed"
     },
     {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.ceramint.2019.12.231",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.nima.2024.169172",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.heliyon.2023.e15016",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1080/01969722.2022.2145448",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1155/2013/957078",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1016/s1995-7645(12)60082-0",
+      "noticeDoi": "10.1016/s1995-7645(12)60082-0",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "41307659",
+      "citingTitle": "Magnetic resonance imaging in the diagnosis of trigeminal neuralgia: a systematic review of the imaging protocol and diagnostic accuracy.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41307659",
+      "status": "unreviewed"
     }
   ],
-  "coverageGapsCount": 7,
-  "coverageGaps": [
-    {
-      "stage": "not_indexed",
-      "doi": "10.1209/0295-5075/96/37003",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2019.12.220",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2019.12.094",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/s10904-019-01238-5",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1002/slct.202405653",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1080/01969722.2022.2129373",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1080/01969722.2022.2151172",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    }
-  ],
+  "failuresCount": 0,
+  "failures": [],
+  "coverageGapsCount": 0,
+  "coverageGaps": [],
   "clinicalConclusions": null,
   "notice": "Triage only. Incomplete citation coverage is possible. Candidate citations are not proof that any guideline or review relies on invalid evidence. Crossref update-type metadata, especially self-referential notice DOIs, does not independently establish a formal retraction. Human source-level validation required.",
   "nativeAppDeployStateSynced": false

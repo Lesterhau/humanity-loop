@@ -2241,6 +2241,36 @@
       "europePmcUrl": "https://europepmc.org/article/MED/33362205",
       "status": "unreviewed",
       "detectedAt": "2026-12-08T14:36:23.434061Z"
+    },
+    {
+      "retractedDoi": "10.1016/s1995-7645(12)60119-9",
+      "noticeDoi": "10.1016/s1995-7645(12)60119-9",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "41307659",
+      "citingTitle": "Magnetic resonance imaging in the diagnosis of trigeminal neuralgia: a systematic review of the imaging protocol and diagnostic accuracy.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41307659",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-10T18:27:24.166460Z"
+    },
+    {
+      "retractedDoi": "10.1016/s1995-7645(12)60082-0",
+      "noticeDoi": "10.1016/s1995-7645(12)60082-0",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "41307659",
+      "citingTitle": "Magnetic resonance imaging in the diagnosis of trigeminal neuralgia: a systematic review of the imaging protocol and diagnostic accuracy.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/41307659",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-10T18:27:24.166460Z"
     }
   ]
 }
