@@ -22,13 +22,13 @@ export default function Home() {
           <div className={styles.shell + " " + styles.heroInner + " " + styles.proofHero}>
             <div>
               <p className={styles.eyebrow}>A worldwide public-interest project</p>
-              <h1 id="hero-title">Lend your AI assistant to Humanity Loop.</h1>
-              <p className={styles.lede}>We’re building a way to connect the AI assistant you already use and give it one recurring task. It could check whether a public resource is out of date and bring back the source for review. You choose when it runs. Hands-on volunteering is optional.</p>
+              <h1 id="hero-title">What could we fix with the AI we already have?</h1>
+              <p className={styles.lede}>A wrong number on a benefits page can make someone give up on help they qualify for. Useful research can sit unread when nobody has time to put it to work. Humanity Loop is a bet that the AI we already use can take on some of the work that keeps getting left for later.</p>
               <div className={styles.actions}>
-                <a className={styles.button} href="/start#ai">See the AI pilot →</a>
+                <a className={styles.button} href="/try">Try one task with your AI →</a>
                 <a className={styles.proofLink} href="#evidence">See the evidence</a>
               </div>
-              <p className={styles.heroNote}>Today’s pilot is a one-time test. Recurring tasks aren’t available to the public yet.</p>
+              <p className={styles.heroNote}>The goal is to connect your assistant once and approve one task it can run on a schedule you choose. Today you can try a single check without installing anything.</p>
             </div>
           </div>
         </section>
@@ -135,7 +135,7 @@ export default function Home() {
                 <a href={repo + "/blob/main/OUTCOME-TRACKER.md"}>See current status →</a>
               </article>
             </div>
-            <p className={styles.disclosure}>We also tracked corrections to the links on a Spanish-language VA page. <a href="/work">All verified examples, pending work and caveats →</a></p>
+            <p className={styles.disclosure}>We also tracked corrections to the links on a Spanish-language VA page. <a href="/work#documented-corrections">See all documented corrections →</a></p>
           </div>
         </section>
 

@@ -8,7 +8,13 @@ export default function Work() {
   return <div className={styles.page}>
     <header className={styles.shell}><nav className={styles.nav} aria-label="Main navigation"><a className={styles.brand} href="/"><span className={styles.brandMark}>↗</span> Humanity Loop</a><div className={styles.navLinks}><a href="/passport">Impact Passport</a><a className={styles.navJoin} href="/start">Get involved</a></div></nav></header>
     <main>
-      <section className={styles.soft}><div className={styles.shell + " " + styles.section}><p className={styles.eyebrow}>Public evidence · Reviewed as of Nov 1, 2026</p><h1 className={styles.subpageTitle}>Cases we’ve reported and checked</h1><p className={styles.lede}>For each case, we show what we reported and what we could verify afterward. We record whether anyone benefited when the evidence is available.</p><div className={styles.statGrid}><div className={styles.stat}><strong>3</strong><span>verified corrections featured below</span></div><div className={styles.stat}><strong>13</strong><span>tracked outcome cases</span></div><div className={styles.stat}><strong>0</strong><span>accepted outside node submissions</span></div></div></div></section>
+      <section className={styles.soft}><div className={styles.shell + " " + styles.section}>
+        <p className={styles.eyebrow}>Public evidence</p>
+        <h1 className={styles.subpageTitle}>Cases we’ve reported and checked</h1>
+        <p className={styles.lede}>We show what we reported and what changed. The case notes say when an agency credited our report.</p>
+        <LiveLedgerFeed />
+        <p className={styles.heroNote}>On December 9, 2026, we verified that San Diego County had corrected a CalFresh income figure. <a className={styles.textLink} href={repo + "/issues/50"}>Read the separate case record</a>. It is not yet in the win ledger, and we don’t know whether our report prompted the change.</p>
+      </div></section>
       <section className={styles.shell + " " + styles.section}>
         <p className={styles.eyebrow}>Independently verified changes · S.T.A.R. case files</p>
         <h2>Public corrections we verified</h2>
@@ -41,8 +47,14 @@ export default function Work() {
             <p><strong>Reach:</strong> CMS confirmed the correction. We don’t know how many people used the helper.</p>
             <a href="https://www.medicare.gov/prescription-payment-plan/will-this-help-me" target="_blank" rel="noopener noreferrer">Check Medicare's current helper →</a>
           </article>
+          <article className={styles.panel}>
+            <span className={styles.badge}>WIN-004 · PARTIAL CORRECTION</span><h3>IRS translated tax credit guidance</h3>
+            <p>The IRS updated outdated 2025 Earned Income Tax Credit amounts on six translated pages. We checked all six; they count as one correction.</p>
+            <p>Other pages we reported remained unresolved. The IRS did not say whether our report led to the change.</p>
+            <a href={repo + "/blob/main/WIN-LEDGER.md#win-004--irs-corrected-tax-year-2025-eitc-amounts-in-six-translated-public-guidance-pages"}>Read the IRS case record →</a>
+          </article>
         </div>
-        <p className={styles.heroNote}>These are examples from the case ledger. The evidence differs by case; each source note shows what we could verify.</p>
+        <p className={styles.heroNote}>The case notes link to the before-and-after evidence. We don’t add a report to the win ledger just because an agency replies.</p>
       </section>
       <section className={styles.soft}><div className={styles.shell + " " + styles.section}>
         <p className={styles.eyebrow}>Open cases</p><h2>Reports still awaiting a verified fix</h2>
@@ -51,7 +63,6 @@ export default function Work() {
           <article className={styles.panel}><span className={styles.number}>SOURCE ACCESS · UNVERIFIED</span><h3>Texas WIC Spanish limits</h3><p>Current application pages show correct 2026–27 figures. An older page appeared in search results with outdated figures, but direct access returned HTTP 403. That does not establish what an ordinary visitor sees.</p></article>
         </div>
         <LiveCaseUpdates />
-        <LiveLedgerFeed />
         <a className={styles.cardAction} href={repo + "/blob/main/OUTCOME-TRACKER.md"}>See the full case and evidence register →</a>
         <p className={styles.heroNote}>This detailed evidence record is stored in GitHub for auditability; you do not need GitHub to volunteer. <a className={styles.textLink} href="/start">Start with an email or small task instead.</a></p>
       </div></section>
