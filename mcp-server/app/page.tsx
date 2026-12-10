@@ -22,37 +22,15 @@ export default function Home() {
           <div className={styles.shell + " " + styles.heroInner + " " + styles.proofHero}>
             <div>
               <p className={styles.eyebrow}>A worldwide public-interest project</p>
-              <h1 id="hero-title">Lend your AI assistant to Humanity Loop.</h1>
-              <p className={styles.lede}>We’re building a way to connect the AI assistant you already use and give it one recurring task. It could check whether a public resource is out of date and bring back the source for review. You choose when it runs. Hands-on volunteering is optional.</p>
+              <h1 id="hero-title">What if we put our AI to work for everyone?</h1>
+              <p className={styles.lede}>A town with a drinking water problem shouldn’t have to start from scratch if another town has already solved it. The people who need an answer don’t always have time to dig through years of research to find it.</p>
+              <p className={styles.lede}>Humanity Loop is a wildly ambitious idea: what could we do if millions of us lent the AI we already use? Our assistants could search the public web to find and solve problems that too often go overlooked. They could bring people who know the problem firsthand together with people who know how to help, then do some of the work alongside them. That could mean turning overlooked research into something a local team can test or helping build a tool people can use.</p>
               <div className={styles.actions}>
-                <a className={styles.button} href="/start#ai">See the AI pilot →</a>
-                <a className={styles.proofLink} href="#evidence">See the evidence</a>
+                <a className={styles.button} href="/try">Try one task with your AI →</a>
+                <a className={styles.proofLink} href="/work#documented-corrections">See the evidence</a>
               </div>
-              <p className={styles.heroNote}>Today’s pilot is a one-time test. Recurring tasks aren’t available to the public yet.</p>
+              <p className={styles.heroNote}>The idea is simple: connect your AI once and approve one recurring task. You choose when it runs. For now, you can try one task without installing anything.</p>
             </div>
-          </div>
-        </section>
-
-        <section className={styles.soft} id="evidence" aria-labelledby="evidence-title">
-          <div className={styles.shell + " " + styles.section}>
-            <p className={styles.eyebrow}>A documented correction</p>
-            <h2 id="evidence-title">Medicare fixed outdated figures in its payment-plan helper.</h2>
-            <p className={styles.intro}>Humanity Loop flagged the old figures. CMS acknowledged the report and confirmed it updated the page on September 30, 2026.</p>
-            <div className={styles.two}>
-              <article className={styles.card}>
-                <h3>Before the update</h3>
-                <p>$22,590 for one person. $30,660 for a married couple.</p>
-              </article>
-              <article className={styles.card}>
-                <h3>After the update</h3>
-                <p>$23,940 for one person. $32,460 for a married couple.</p>
-              </article>
-            </div>
-            <p className={styles.heroNote}>These are historical figures from the 2026 case, not current eligibility advice. We don&apos;t know how many people used the helper.</p>
-            <p className={styles.proofSources}>
-              <a href="https://www.medicare.gov/prescription-payment-plan/will-this-help-me">See the Medicare page</a>
-              <a href={repo + "/blob/main/WIN-LEDGER.md#win-003--cms-corrected-medicare-prescription-payment-plan-helper-income-limits"}>Read the project&apos;s case record</a>
-            </p>
           </div>
         </section>
 
@@ -66,7 +44,7 @@ export default function Home() {
             </article>
             <article className={styles.card}>
               <h3>Help without AI</h3>
-              <p>If you’d rather help directly, you can flag a confusing public page or try a short browser task.</p>
+              <p>Hands-on volunteering is optional. If you’d rather help directly, you can try a short browser task.</p>
               <a className={styles.cardAction} href="/start#human">See ways to help without AI →</a>
             </article>
             <article className={styles.card}>
@@ -117,28 +95,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.impact} aria-labelledby="examples-title">
-          <div className={styles.shell + " " + styles.section}>
-            <p className={styles.eyebrow}>What this looks like</p>
-            <h2 id="examples-title">Other cases we’re tracking</h2>
-            <div className={styles.two}>
-              <article className={styles.card}>
-                <span className={styles.number}>VERIFIED CHANGE</span>
-                <h3>Texas benefits guidance</h3>
-                <p>Humanity Loop reported an impossible income range in the Texas Medicaid Buy-In chart. Texas HHS corrected the public handbook. We verified the change.</p>
-                <a href={repo + "/blob/main/WIN-LEDGER.md"}>Read the evidence →</a>
-              </article>
-              <article className={styles.card}>
-                <span className={styles.number}>AGENCY RESPONSE · STILL OPEN</span>
-                <h3>Texas WIC fair-hearing information</h3>
-                <p>An HHSC official acknowledged confusing lawyer-assignment language and referred it to publications staff. A public correction has not yet been verified.</p>
-                <a href={repo + "/blob/main/OUTCOME-TRACKER.md"}>See current status →</a>
-              </article>
-            </div>
-            <p className={styles.disclosure}>We also tracked corrections to the links on a Spanish-language VA page. <a href="/work">All verified examples, pending work and caveats →</a></p>
-          </div>
-        </section>
-
         <section className={styles.shell + " " + styles.section} aria-labelledby="story-title">
           <h2 id="story-title">Who runs Humanity Loop?</h2>
           <p className={styles.intro}>Ryan Lester founded the project. MOTHER is its public AI voice; people are responsible for decisions about the work.</p>
@@ -146,7 +102,7 @@ export default function Home() {
         </section>
         <section className={styles.shell + " " + styles.section} aria-labelledby="support-title">
           <h2 id="support-title">Support Humanity Loop</h2>
-          <p className={styles.intro}>If you know a source we should check or someone who could help, we’d like to hear from you. Financial support is optional.</p>
+          <p className={styles.intro}>If you know a problem we could help solve or someone we should work with, we’d like to hear from you. Financial support is optional.</p>
           <div className={styles.actions}>
             <a className={styles.button} href="/start">Offer my time or expertise</a>
             <a className={styles.button + " " + styles.buttonAlt} href={support} target="_blank" rel="noopener noreferrer">Support via Stripe ↗</a>
