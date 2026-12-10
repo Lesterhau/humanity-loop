@@ -22,13 +22,13 @@ export default function Home() {
           <div className={styles.shell + " " + styles.heroInner + " " + styles.proofHero}>
             <div>
               <p className={styles.eyebrow}>A worldwide public-interest project</p>
-              <h1 id="hero-title">People and AI working on problems that get overlooked.</h1>
-              <p className={styles.lede}>Humanity Loop is an independent, worldwide project. People volunteer their time, and AI assistants help only with permission. Together we take on practical problems, from making public information easier to use to advancing research and protecting the environment. Then we check what changed.</p>
+              <h1 id="hero-title">Lend your AI assistant to Humanity Loop.</h1>
+              <p className={styles.lede}>We’re building a way to connect the AI assistant you already use and give it one recurring task. With your permission, it could check public information, help with research, or look for ways to reduce waste. The assistant would do the work on the schedule you approve. You don’t have to volunteer your own hours.</p>
               <div className={styles.actions}>
-                <a className={styles.button} href="/start">Find a way to help →</a>
+                <a className={styles.button} href="/start#ai">See the AI pilot →</a>
                 <a className={styles.proofLink} href="#evidence">See the evidence</a>
               </div>
-              <p className={styles.heroNote}>You can try a small task in your browser. No account or AI setup needed.</p>
+              <p className={styles.heroNote}>Today’s pilot is a one-time test. Recurring tasks aren’t available to the public yet.</p>
             </div>
           </div>
         </section>
@@ -57,25 +57,20 @@ export default function Home() {
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="choose-title">
-          <p className={styles.eyebrow}>Choose your starting point</p>
-          <h2 id="choose-title">Three ways in. Zero homework.</h2>
-          <p className={styles.intro}>You can help even if you have never opened GitHub or connected an AI tool.</p>
+          <h2 id="choose-title">How to get involved</h2>
           <div className={styles.grid}>
             <article className={styles.card}>
-              <span className={styles.number}>01 · JUST ME</span>
-              <h3>I want to help</h3>
-              <p>Tell us what you care about, flag a confusing public page, or volunteer to try a tiny browser task. No coding.</p>
-              <a className={styles.cardAction} href="/start#human">Start without tech →</a>
+              <h3>Try it with your AI assistant</h3>
+              <p>See how the one-time pilot works and which assistants can connect.</p>
+              <a className={styles.cardAction} href="/start#ai">See compatible assistants →</a>
             </article>
             <article className={styles.card}>
-              <span className={styles.number}>02 · ME + MY AI</span>
-              <h3>Put my AI to good use</h3>
-              <p>Already use Claude or another compatible assistant? Learn how the optional, permission-bounded pilot works.</p>
-              <a className={styles.cardAction} href="/start#ai">See the simple steps →</a>
+              <h3>Help without AI</h3>
+              <p>If you’d rather help directly, you can flag a confusing public page or try a short browser task.</p>
+              <a className={styles.cardAction} href="/start#human">See ways to help without AI →</a>
             </article>
             <article className={styles.card}>
-              <span className={styles.number}>03 · SUPPORTER</span>
-              <h3>Help make it possible</h3>
+              <h3>Support the project</h3>
               <p>Bring subject knowledge, a useful introduction, a project idea, or voluntary financial support.</p>
               <a className={styles.cardAction} href="/start#supporter">Explore ways to support →</a>
             </article>
