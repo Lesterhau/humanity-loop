@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-11-23T17:43:27.486Z",
+  "updated_utc": "2026-12-10T03:40:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; four total WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 and OT-013 as two active case cycles; only respond to new material correspondence or due Nov30/Dec2 source checks.",
+        "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. Only WIC is due Dec 14 at 18:00 UTC unless a substantive official publication signal arrives first. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -215,26 +215,29 @@
       "scope": "Texas WIC bilingual fair-hearing handout lawyer assignment wording",
       "status": "pending_external_publication",
       "source_url": "https://texaswic.cart.com/Shared/PDF-Downloads/13-06-12103.pdf",
-      "next_due_utc": "2026-11-30T18:00:00Z",
+      "next_due_utc": "2026-12-14T18:00:00Z",
       "next_action": "Read actual updated bilingual PDF; independently verify lawyer-assignment sentence removal in both languages and document edit date/source. If corrected prepare verified WIN evidence; if unchanged log no change, do not resend routine follow-up.",
       "last_contact_utc": "2026-11-22T04:46:50Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "On Nov 21 PDF still retained both old sentences; Nov 2 agency promised removal; one factual follow-up sent and verified Nov21."
+      "notes": "The Nov 30 check was unchanged. The agency confirmed on Dec 2 that the public revision remained pending; acknowledgement is not publication. Reassess on Dec 14 or a material publication signal; do not close automatically or send a repeat reminder."
     },
     {
-      "id": "OT-013",
-      "country": "PK",
+      "id": null,
+      "candidate_ref": "research/scout-mesh/2026-11-09-us-en-benefits-montana-snap-six-person-gross-limit.md",
+      "country": "US",
       "language": "en",
-      "scope": "LUMS Punjab school climate-atlas summary count and percentage consistency",
-      "status": "pending_external_publication",
-      "source_url": "https://city.lums.edu.pk/what-we-do/city-research/dare-rc/",
-      "next_due_utc": "2026-12-02T18:00:00Z",
-      "next_action": "Check 103/117 denominator, 84 percentage, top-five rainfall event dates on live original source. If corrected verify independent before/after and credit CITY; if unchanged do not send second routine follow-up.",
-      "last_contact_utc": "2026-11-22T04:47:53Z",
+      "scope": "Montana SNAP: six-person standard gross-income row and table fiscal-year heading",
+      "status": "parked_event_only",
+      "source_url": "https://dphhs.mt.gov/hcsd/SNAP/",
+      "next_due_utc": null,
+      "next_action": "Keep parked. On a substantive agency response or separately planned stale-case disposition, verify both the $4,806 standard six-person gross cell and FY2027 heading before considering a correction; do not resend.",
+      "last_contact_utc": "2026-12-02T22:19Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "Public site still had conflicting 103 vs 117 and 84/117 vs 81.6%, three of five listed events 2025; factual follow-up sent and verified Nov21."
+      "notes": "One authorized report sent Dec 2. The candidate is the existing public record, not a new OT identifier. Do not treat the federal standard as a universal Montana eligibility cutoff. Dec 9 public readback unchanged; $7,394 is a separate expanded-categorical row, not the acceptance value.",
+      "reopen_trigger": "substantive_agency_response_or_planned_disposition",
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7561199756"
     }
   ],
   "operating_rules": {
@@ -243,7 +246,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Due OT-003 or OT-013 public-source recheck tied to active G2 cycle",
+      "Due OT-003 Texas WIC public-source check, or stakeholder-reviewed Montana disposition triggered by a substantive agency response or separately planned stale-case decision.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
@@ -258,7 +261,7 @@
     "permission_boundary": "Safe read-only checking, evidence capture, public project code fixes and bounded authorized factual replies may proceed without redundant owner re-confirmation. Higher-risk external publication, spending, account creation, new recurring workers, private-data processing and governance changes retain specific existing safeguards.",
     "independent_volunteer_blocking": false,
     "worker_source": "Original enabled Humanity Loop hourly coordinator; do not create a second worker.",
-    "next_action_without_due_signal": "inspect_incoming_replies_or_one_demonstrated_g2_case_cycle_blocker_only; do_not_repeat_no_change_checks_or_create_activity_artifacts",
+    "next_action_without_due_signal": "consider one authorized executable G3/G4 readiness item while G2 cases wait; do not repeat no-change checks or manufacture activity",
     "parallel_track_policy": {
       "development_is_allowed_before_prerequisites": true,
       "release_gate_completion_still_requires_prerequisites": true,

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 MILESTONES = ("G1", "G2", "G3", "G4", "G5")
 STATES = {"active", "not_started", "blocked", "achieved"}
-CASE_STATES = {"pending_external_publication", "ready_for_review", "closed"}
+CASE_STATES = {"pending_external_publication", "ready_for_review", "closed", "parked_event_only"}
 REQUIRED_ROLES = ("source_url", "next_due_utc", "next_action", "id", "last_contact_utc")
 
 
@@ -145,9 +145,20 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
     for case in cases:
         if not isinstance(case, dict) or any(k not in case for k in REQUIRED_ROLES):
             raise ValueError("case_missing_field")
-        if not isinstance(case["id"], str) or not re.fullmatch(r"OT-\d{3}",case["id"]):
+        case_id = case["id"]
+        candidate_ref = case.get("candidate_ref")
+        if case_id is None:
+            if not isinstance(candidate_ref, str) or not re.fullmatch(
+                r"research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md",
+                candidate_ref,
+            ):
+                raise ValueError("invalid_candidate_ref")
+        elif not isinstance(case_id, str) or not re.fullmatch(r"OT-\d{3}", case_id):
             raise ValueError("invalid_case_id")
-        ids.append(case["id"])
+        elif candidate_ref is not None:
+            raise ValueError("ambiguous_case_identity")
+        case_key = case_id if case_id is not None else candidate_ref
+        ids.append(case_key)
         if case.get("status") not in CASE_STATES:
             raise ValueError("invalid_case_state")
         url = urlsplit(case["source_url"])
@@ -159,16 +170,30 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
             raise ValueError("unsupervised_repeat_contact")
         if not isinstance(case["next_action"], str) or len(case["next_action"]) < 70:
             raise ValueError("unclear_action")
-        due = utc_date(case["next_due_utc"])
         last = utc_date(case["last_contact_utc"])
+        if case["status"] == "parked_event_only":
+            if case["next_due_utc"] is not None:
+                raise ValueError("parked_case_due_must_be_null")
+            if case.get("reopen_trigger") != "substantive_agency_response_or_planned_disposition":
+                raise ValueError("parked_case_reopen_trigger_invalid")
+            receipt = case.get("last_check_receipt")
+            if not isinstance(receipt, str) or not re.fullmatch(
+                r"https://github\.com/Lesterhau/humanity-loop/(?:pull|issues)/[1-9]\d*#issuecomment-[1-9]\d*",
+                receipt,
+            ):
+                raise ValueError("parked_case_receipt_invalid")
+            continue
+        if "reopen_trigger" in case or "last_check_receipt" in case:
+            raise ValueError("parked_metadata_on_dated_case")
+        due = utc_date(case["next_due_utc"])
         if last > due:
             raise ValueError("review_due_before_last_contact")
         if case["status"] != "closed":
-            (runnable if due <= now else future).append((due,case))
+            (runnable if due <= now else future).append((due,case_key,case))
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate_case")
-    runnable.sort(key=lambda item:(item[0],item[1]["id"]))
-    future.sort(key=lambda item:(item[0],item[1]["id"]))
+    runnable.sort(key=lambda item:(item[0],item[1]))
+    future.sort(key=lambda item:(item[0],item[1]))
     result = {
         "validated": True, "status": "due" if runnable else "wait_for_due_or_new_evidence",
         "end_state_target_not_claimed": True,
@@ -182,11 +207,13 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         "parallel_build_does_not_advance_release_gates": True,
     }
     if runnable:
-        case = runnable[0][1]
+        case = runnable[0][2]
         result.update({"case_id": case["id"], "due_at":case["next_due_utc"],
                        "source_url":case["source_url"],
                        "next_action":case["next_action"],"action_type":"read_only_primary_source_check",
                        "risk_tier":0})
+        if case["id"] is None:
+            result["candidate_ref"] = case["candidate_ref"]
     else:
         result["next_due_at"] = future[0][0].isoformat() if future else None
         result["next_action"] = (
