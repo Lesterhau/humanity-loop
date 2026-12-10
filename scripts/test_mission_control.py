@@ -90,12 +90,10 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(r["new_model_calls"],0)
         self.assertEqual(r["new_scheduled_jobs"],0)
         self.assertFalse(r["can_autocontact_institutions"])
-        self.assertEqual(r["next_due_at"],"2026-12-09T18:00:00+00:00")
+        self.assertEqual(r["next_due_at"],"2026-12-14T18:00:00+00:00")
 
     def test_due_one_action_is_read_only_and_case_specific(self):
-        only_wic=deepcopy(CONFIG)
-        only_wic["focus_cases"][1]["status"]="closed"
-        r=self.call(at_time="2026-12-14T18:00:00Z", cfg=only_wic)
+        r=self.call(at_time="2026-12-14T18:00:00Z")
         self.assertEqual(r["status"],"due")
         self.assertEqual(r["case_id"],"OT-003")
         self.assertEqual(r["action_type"],"read_only_primary_source_check")
@@ -103,10 +101,14 @@ class MissionTests(unittest.TestCase):
         self.assertTrue(r["source_url"].startswith("https://"))
         self.assertFalse(r["can_autocontact_institutions"])
 
-    def test_montana_is_due_by_public_candidate_record_without_ot_id(self):
-        early=self.call(at_time="2026-12-09T17:59:59Z")
+    def test_legacy_dated_candidate_without_ot_id_still_runs(self):
+        cfg=deepcopy(CONFIG)
+        row=cfg["focus_cases"][1]
+        row.update(status="pending_external_publication",next_due_utc="2026-12-09T18:00:00Z")
+        del row["reopen_trigger"], row["last_check_receipt"]
+        early=self.call(cfg,at_time="2026-12-09T17:59:59Z")
         self.assertEqual(early["status"],"wait_for_due_or_new_evidence")
-        due=self.call(at_time="2026-12-09T18:00:00Z")
+        due=self.call(cfg,at_time="2026-12-09T18:00:00Z")
         self.assertEqual(due["status"],"due")
         self.assertIsNone(due["case_id"])
         self.assertEqual(due["candidate_ref"],CONFIG["focus_cases"][1]["candidate_ref"])
@@ -114,6 +116,35 @@ class MissionTests(unittest.TestCase):
         self.assertTrue((ROOT/due["candidate_ref"]).is_file())
         self.assertEqual(due["action_type"],"read_only_primary_source_check")
         self.assertFalse(due["can_autocontact_institutions"])
+
+    def test_parked_montana_does_not_repeat_or_create_due_work(self):
+        for when in ("2026-12-09T18:00:00Z", "2026-12-10T03:40:00Z", "2026-12-14T17:59:59Z"):
+            with self.subTest(when=when):
+                r=self.call(at_time=when)
+                self.assertEqual(r["next_due_at"], "2026-12-14T18:00:00+00:00")
+                self.assertNotIn("action_type",r)
+                self.assertEqual(r["new_scheduled_jobs"],0)
+        only_parked=deepcopy(CONFIG)
+        only_parked["focus_cases"].pop(0)
+        r=self.call(only_parked,at_time="2027-01-01T00:00:00Z")
+        self.assertIsNone(r["next_due_at"])
+        self.assertNotIn("action_type",r)
+
+    def test_invalid_parked_due_or_trigger_fails_closed(self):
+        for key,val,error in (
+            ("next_due_utc","2026-12-09T18:00:00Z","parked_case_due_must_be_null"),
+            ("reopen_trigger","repeat tomorrow","parked_case_reopen_trigger_invalid"),
+            ("last_check_receipt","https://example.com/fake","parked_case_receipt_invalid"),
+            ("status","pending_external_publication","parked_metadata_on_dated_case"),
+        ):
+            cfg=deepcopy(CONFIG)
+            cfg["focus_cases"][1][key]=val
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,error):
+                self.call(cfg)
+        cfg=deepcopy(CONFIG)
+        del cfg["focus_cases"][1]["next_due_utc"]
+        with self.assertRaisesRegex(ValueError,"case_missing_field"):
+            self.call(cfg)
 
     def test_active_slots_only_montana_and_wic_and_no_gate_promotion(self):
         self.assertEqual([c["id"] for c in CONFIG["focus_cases"]],["OT-003",None])

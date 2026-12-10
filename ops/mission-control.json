@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-09T06:35:00Z",
+  "updated_utc": "2026-12-10T03:40:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; four total WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 Texas WIC and the Montana SNAP candidate as the two active slots. Check Montana Dec 9 at 18:00 UTC or on a substantive agency reply, and WIC Dec 14 at 18:00 UTC or on a material publication signal. OT-013 LUMS is closed unsuccessful; preserve the record, not the routine checks.",
+        "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. Only WIC is due Dec 14 at 18:00 UTC unless a substantive official publication signal arrives first. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -228,14 +228,16 @@
       "country": "US",
       "language": "en",
       "scope": "Montana SNAP: six-person standard gross-income row and table fiscal-year heading",
-      "status": "pending_external_publication",
+      "status": "parked_event_only",
       "source_url": "https://dphhs.mt.gov/hcsd/SNAP/",
-      "next_due_utc": "2026-12-09T18:00:00Z",
-      "next_action": "Read the current official Montana overview and compare its six-person All Other Households standard gross value and fiscal-year heading against SNAP001 and USDA FY2027. Record both results separately; an agency reply or partial change does not by itself establish a complete correction. Do not resend.",
+      "next_due_utc": null,
+      "next_action": "Keep parked. On a substantive agency response or separately planned stale-case disposition, verify both the $4,806 standard six-person gross cell and FY2027 heading before considering a correction; do not resend.",
       "last_contact_utc": "2026-12-02T22:19Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "One authorized report sent Dec 2. The candidate is the existing public record, not a new OT identifier. Do not treat the federal standard as a universal Montana eligibility cutoff."
+      "notes": "One authorized report sent Dec 2. The candidate is the existing public record, not a new OT identifier. Do not treat the federal standard as a universal Montana eligibility cutoff. Dec 9 public readback unchanged; $7,394 is a separate expanded-categorical row, not the acceptance value.",
+      "reopen_trigger": "substantive_agency_response_or_planned_disposition",
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7561199756"
     }
   ],
   "operating_rules": {
@@ -244,7 +246,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Due Montana SNAP or OT-003 Texas WIC public-source recheck tied to an active G2 cycle",
+      "Due OT-003 Texas WIC public-source check, or stakeholder-reviewed Montana disposition triggered by a substantive agency response or separately planned stale-case decision.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],

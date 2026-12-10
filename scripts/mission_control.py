@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 MILESTONES = ("G1", "G2", "G3", "G4", "G5")
 STATES = {"active", "not_started", "blocked", "achieved"}
-CASE_STATES = {"pending_external_publication", "ready_for_review", "closed"}
+CASE_STATES = {"pending_external_publication", "ready_for_review", "closed", "parked_event_only"}
 REQUIRED_ROLES = ("source_url", "next_due_utc", "next_action", "id", "last_contact_utc")
 
 
@@ -170,8 +170,22 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
             raise ValueError("unsupervised_repeat_contact")
         if not isinstance(case["next_action"], str) or len(case["next_action"]) < 70:
             raise ValueError("unclear_action")
-        due = utc_date(case["next_due_utc"])
         last = utc_date(case["last_contact_utc"])
+        if case["status"] == "parked_event_only":
+            if case["next_due_utc"] is not None:
+                raise ValueError("parked_case_due_must_be_null")
+            if case.get("reopen_trigger") != "substantive_agency_response_or_planned_disposition":
+                raise ValueError("parked_case_reopen_trigger_invalid")
+            receipt = case.get("last_check_receipt")
+            if not isinstance(receipt, str) or not re.fullmatch(
+                r"https://github\.com/Lesterhau/humanity-loop/(?:pull|issues)/[1-9]\d*#issuecomment-[1-9]\d*",
+                receipt,
+            ):
+                raise ValueError("parked_case_receipt_invalid")
+            continue
+        if "reopen_trigger" in case or "last_check_receipt" in case:
+            raise ValueError("parked_metadata_on_dated_case")
+        due = utc_date(case["next_due_utc"])
         if last > due:
             raise ValueError("review_due_before_last_contact")
         if case["status"] != "closed":
