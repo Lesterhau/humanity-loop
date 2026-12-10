@@ -10,7 +10,7 @@ The public read tools require no authentication. The manual contributor pilot us
 
 Humanity Loop is packaged under `plugin/humanity-loop/` as a portable Agent Plugin.
 
-For direct development/testing, add the deployed MCP server in ChatGPT developer mode using the canonical endpoint above. The public-directory package is prepared separately; directory publication requires the OpenAI plugin submission/review flow.
+For eligible accounts on the web, OpenAI documents [Plugins → + → Add custom MCP server](https://developers.openai.com/plugins/quickstart), followed by a manual tool test in ChatGPT Work. Workspace restrictions still apply. This is a documented setup path, not a verified Humanity Loop install. Directory submission and review are separate.
 
 ## Claude
 
@@ -48,19 +48,21 @@ Cursor supports remote Streamable HTTP MCP servers through the `url` form.
 
 ## Gemini / Google agent clients
 
-For Google agent clients that use the current MCP config shape, add a remote entry in the client's MCP configuration:
+For a manual public-read check in [Gemini CLI](https://geminicli.com/docs/get-started/configuration/#mcpservers), use the Streamable HTTP field in the CLI’s settings:
 
 ```json
 {
   "mcpServers": {
-    "humanity-loop": {
-      "serverUrl": "https://humanity-loop.vercel.app/api/mcp"
+    "humanity-loop-public-read": {
+      "httpUrl": "https://humanity-loop.vercel.app/api/mcp",
+      "includeTools": ["get_protocol"],
+      "trust": false
     }
   }
 }
 ```
 
-Some Google surfaces use `httpUrl` or `url` rather than `serverUrl`; use the field documented by that specific host version. The endpoint itself is unchanged.
+The tool filter applies only in Gemini CLI. The canonical server still exposes contributor tools. This example does not establish a successful tool call, Gemini app support, or unattended execution.
 
 ## Current one-time pilot
 
