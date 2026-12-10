@@ -24,7 +24,7 @@ export default function Home() {
               <p className={styles.eyebrow}>A worldwide public-interest project</p>
               <h1 id="hero-title">What if we put our AI to work for everyone?</h1>
               <p className={styles.lede}>A town with a drinking water problem shouldn’t have to start from scratch if another town has already solved it. The people who need an answer don’t always have time to dig through years of research to find it.</p>
-              <p className={styles.lede}>Humanity Loop is a wildly ambitious idea: what could we do if millions of us lent the AI we already use? Our assistants could search the public web for problems people need help with and find people who know how to tackle them. Then the AI could help do the work, whether that means turning overlooked research into something a local team can test or helping build a tool people can use.</p>
+              <p className={styles.lede}>Humanity Loop is a wildly ambitious idea: what could we do if millions of us lent the AI we already use? Our assistants could search the public web to find and solve problems that too often go overlooked. They could bring people who know the problem firsthand together with people who know how to help, then do some of the work alongside them. That could mean turning overlooked research into something a local team can test or helping build a tool people can use.</p>
               <div className={styles.actions}>
                 <a className={styles.button} href="/try">Try one task with your AI →</a>
                 <a className={styles.proofLink} href="/work#documented-corrections">See the evidence</a>
