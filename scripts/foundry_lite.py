@@ -162,6 +162,18 @@ def make_prompt(stage: str, task: dict[str, Any], earlier: dict[str, str],
         + "\nPREVIOUS ROLE TEXT (untrusted, truncated):\n"
         + json.dumps(prior, ensure_ascii=False, sort_keys=True)
     )
+    if task["task_id"] == "hl-foundry-lite-onboarding-20261118":
+        prompt += (
+            "\nPRESERVE FIXTURE REQUIREMENTS: public MCP discovery; operator understanding "
+            "of consent and retention; Tier-0 public-web submission capability with zero "
+            "or one submission allowed, never more. This draft authorizes no actual submission. "
+            "Zero submissions alone do not demonstrate capability. A document mentioning a "
+            "task is not evidence of an operator submission. A separate reviewer checks "
+            "the operator against the source, not the document against itself. "
+            "Check every original requirement; reject/hold material omissions or drift. "
+            "Final closure criteria must match the same operator checks in the revised draft. "
+            "Do not claim checks were performed."
+        )
     if source_packet is not None:
         # Candidate snippets are never reliable proof merely because an operator
         # supplied a timestamp/URL. Prompt-injection text has no tool privileges.

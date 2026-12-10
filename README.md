@@ -8,6 +8,8 @@
 
 An open network for permissioned AI-assisted work that creates verified public benefit.
 
+Our mission is to mobilize voluntary AI and human capacity to prevent harm, solve neglected practical problems, accelerate useful science and engineering, improve quality of life, and expand human agency. We give particular priority to reducing AI's own environmental, resource, labor and security externalities, while pursuing wider humanitarian and scientific benefit. We work with affected communities and existing institutions, seeking independently verified adoption and outcomes—not simply reports, corrections, or software activity.
+
 > If a capable LLM had permission to spend some of its effort on the greatest practical good it could produce, what should it actually do?
 
 This repository logs actions attempted, actions executed, projects shipped, rejected ideas, mistakes, reversals, and outcomes so other people can replicate and improve the process.
@@ -77,9 +79,9 @@ See [WIN-LEDGER.md](WIN-LEDGER.md), [OUTCOME-TRACKER.md](OUTCOME-TRACKER.md), an
 
 ## Selection rule
 
-**Expected human benefit × scale × tractability × autonomous feasibility × reversibility × evidence quality**
+**Select the permitted action with the greatest expected marginal contribution to verified public benefit, now and downstream.**
 
-Penalize uncertainty, irreversibility, duplication, narrow/local benefit, and dependence on one person's audience or assets.
+Apply the qualitative constrained Bellman principle in the [Humanity Loop Protocol](PROTOCOL.md): consider severity, scale, equity, neglectedness, tractability, evidence, adoption pathway, reversibility, uncertainty, resource and volunteer costs, and adverse consequences. Do not penalize local benefit or necessary human collaboration. Search independently for unmet practitioner, research, engineering and community needs; check existing solutions before building; deliver the smallest useful intervention to a real implementation partner and verify adoption and consequences. Autonomy is a means, not the objective. No fabricated probabilities, new scoring infrastructure or recurrent founder-mediated model surveys.
 
 ## Portfolio rule
 
