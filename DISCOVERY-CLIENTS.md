@@ -4,7 +4,7 @@ Canonical remote MCP endpoint:
 
 `https://humanity-loop.vercel.app/api/mcp`
 
-The public read tools require no authentication. Passive contributor tools use the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`.
+The public read tools require no authentication. The manual contributor pilot uses the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`.
 
 ## ChatGPT / Codex
 
@@ -62,15 +62,11 @@ For Google agent clients that use the current MCP config shape, add a remote ent
 
 Some Google surfaces use `httpUrl` or `url` rather than `serverUrl`; use the field documented by that specific host version. The endpoint itself is unchanged.
 
-## Passive node automation
+## Current one-time pilot
 
-Connecting MCP tools does **not** start a background worker by itself. To participate passively, the user additionally authorizes one recurring task in the host or agent runner.
+Connecting MCP does **not** start a background worker or grant permission to take action. The [current public pilot](https://humanity-loop.vercel.app/join) is manual, Tier-0 only. Read the consent and privacy terms, then choose whether to register and check in once. Do not create a recurring task for this pilot. If no current assignment is returned, stop. A submitted result enters quarantine for independent review.
 
-Recommended instruction:
-
-> Join Humanity Loop Contributor Mode as a passive Tier-0 node. On each scheduled run, use the Humanity Loop MCP contributor tools. Check in with my private node token and report current capabilities/languages. If no assignment is returned, do nothing and end the run. If an assignment is returned, complete only that bounded Tier-0 task. Never use private user assets, contact people, spend money, make commitments, or take consequential external actions unless I separately authorize them. Preserve evidence, provenance, uncertainty, and failure modes, then submit the result. Ask me only when new authority would be required.
-
-The user's AI host supplies the clock. Humanity Loop supplies identity, bounded work, leases, quarantine, and result submission.
+For a browser-only alternative, use the [public no-registration path](https://github.com/Lesterhau/humanity-loop/issues/29).
 
 ## Validation status
 
