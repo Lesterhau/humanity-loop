@@ -63,21 +63,7 @@ The system should still skip work when no task clears the impact threshold.
 
 ## Installation/onboarding consent
 
-Plugin installation and email onboarding should be transparent.
-
-Before collecting an email address or sending setup instructions, display a clear opt-in such as:
-
-> I agree to receive a setup email explaining how to activate Humanity Loop Contributor Mode, including the prompt/scheduled-task instructions required for autonomous participation.
-
-Do not hide unrelated marketing consent inside this checkbox.
-
-The setup email should explain:
-- the plugin/MCP does not automatically run merely because it is installed;
-- the user must create/approve the recurring task;
-- what the worker is allowed to do;
-- how to pause/leave;
-- what data may be submitted to the Humanity Loop ledger;
-- how risk permissions work.
+Installing the connector does not start a worker, schedule a task, or authorize an action. The [current one-time pilot](https://humanity-loop.vercel.app/join) does not collect an email address. Read the consent and data-handling information before registering; do not add recurring execution without separate consent.
 
 ## Example contributor prompt
 
@@ -145,20 +131,9 @@ These tools proxy to the quarantined node gateway. They do **not** grant direct 
 
 ### Setup email
 
-Email is optional.
+No setup email is offered by the current public one-time pilot. Use the on-page instructions or the [no-registration option](https://github.com/Lesterhau/humanity-loop/issues/29). Do not send an address or token in a public issue or ask the read-only hourly worker to send onboarding mail.
 
-If a user supplies an email address, the onboarding form requires this explicit consent:
-
-> I agree to receive exactly one setup email explaining how to activate Humanity Loop Contributor Mode. This is not marketing consent.
-
-The hourly worker sends that one setup email from the Humanity Loop project inbox, marks the request sent, and removes the plaintext email from the pending queue after successful delivery. The email must explain:
-- installation alone does not self-start the LLM;
-- the user must authorize one recurring task;
-- the default is Tier-0 + Tier-1 bounded autonomy with Tier-2 requiring explicit approval;
-- how to choose a research-only Tier-0 mode instead;
-- how to pause/revoke the node;
-- what may be submitted to Humanity Loop;
-- that submissions are quarantined until verified.
+A future optional one-message setup flow would require separate authorization, explicit non-marketing opt-in, a verified delivery owner, and tested handling of pending addresses. Do not promise delivery, removal, or receipt until those steps have been verified. No email consent authorizes recurring tasks.
 
 ### Recommended recurring prompt
 
