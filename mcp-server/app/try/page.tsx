@@ -30,6 +30,7 @@ export default function AnyAIAssistantPage() {
   const [outcome, setOutcome] = useState<"" | "no_issue" | "possible_issue" | "unable">("");
   const [notes, setNotes] = useState("");
   const [reportCopied, setReportCopied] = useState(false);
+  const [reportCopyFailed, setReportCopyFailed] = useState(false);
   const outcomeText = {
     no_issue: "I personally checked the public page and found no issue.",
     possible_issue: "I personally checked the public page and have a possible issue for independent review.",
@@ -54,8 +55,10 @@ export default function AnyAIAssistantPage() {
     try {
       await navigator.clipboard.writeText(reportBody);
       setReportCopied(true);
+      setReportCopyFailed(false);
     } catch {
       setReportCopied(false);
+      setReportCopyFailed(true);
     }
   }
 
@@ -162,7 +165,7 @@ export default function AnyAIAssistantPage() {
               id="report-outcome"
               className={styles.select}
               value={outcome}
-              onChange={(event) => { setOutcome(event.target.value as typeof outcome); setReportCopied(false); }}
+              onChange={(event) => { setOutcome(event.target.value as typeof outcome); setReportCopied(false); setReportCopyFailed(false); }}
             >
               <option value="">Choose one result</option>
               <option value="no_issue">I checked the public page. No issue found.</option>
@@ -178,7 +181,7 @@ export default function AnyAIAssistantPage() {
               rows={5}
               maxLength={1200}
               value={notes}
-              onChange={(event) => { setNotes(event.target.value); setReportCopied(false); }}
+              onChange={(event) => { setNotes(event.target.value); setReportCopied(false); setReportCopyFailed(false); }}
               placeholder="For a possible issue: include the official page URL, exact wording, what you saw, and why it might confuse someone. For no issue or a blocked test: one sentence is enough."
             />
           </label>
@@ -196,6 +199,24 @@ export default function AnyAIAssistantPage() {
             </button>
           </div>
           {reportCopied && <p className={styles.status} role="status">Report copied. You can send it privately to the person who invited you.</p>}
+          {reportReady && reportCopyFailed && (
+            <div>
+              <p className={styles.warning} role="status" id="report-copy-warning">
+                Clipboard unavailable. You can select and copy the report below.
+              </p>
+              <label className={styles.field} htmlFor="manual-report-copy">
+                Report text for manual copying
+              </label>
+              <textarea
+                id="manual-report-copy"
+                aria-describedby="report-copy-warning"
+                className={styles.feedbackCopy}
+                readOnly
+                rows={8}
+                value={reportBody}
+              />
+            </div>
+          )}
           <p className={styles.muted}>The email button opens your mail app; it does not send anything until you review and send it. If you need to stop, just choose &ldquo;couldn&apos;t check&rdquo;. No fabricated findings required.</p>
           <p className={styles.minor}>
             Any AI app is optional. A manual check is equally welcome, and
