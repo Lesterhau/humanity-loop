@@ -4,7 +4,7 @@ Canonical remote MCP endpoint:
 
 `https://humanity-loop.vercel.app/api/mcp`
 
-The public read tools require no authentication. The manual contributor pilot uses the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`.
+The public read tools require no authentication, but this endpoint also exposes permissioned contributor operations. A client's tool filter limits what that client offers; it does not make the server read-only. Use these examples for manual checks only. No public read-only background rehearsal endpoint is available from the completed hosting test. The manual contributor pilot uses the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`.
 
 ## ChatGPT / Codex
 
@@ -53,7 +53,7 @@ For a manual public-read check in [Gemini CLI](https://geminicli.com/docs/get-st
 ```json
 {
   "mcpServers": {
-    "humanity-loop-public-read": {
+    "humanity-loop-manual-check": {
       "httpUrl": "https://humanity-loop.vercel.app/api/mcp",
       "includeTools": ["get_protocol"],
       "trust": false
