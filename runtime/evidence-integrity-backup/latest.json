@@ -1,177 +1,32 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-11T19:45:07.863195Z",
-  "status": "limited",
+  "runAt": "2026-12-12T18:26:59.284169Z",
+  "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 9,
-  "citationsExamined": 95,
-  "candidateFindingsCount": 10,
-  "candidateFindings": [
+  "newRetractionsChecked": 4,
+  "citationsExamined": 79,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
+  "failuresCount": 2,
+  "failures": [
     {
-      "retractedDoi": "10.1016/j.gene.2012.12.085",
-      "noticeDoi": "10.1016/j.gene.2012.12.085",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "41465966",
-      "citingTitle": "Association between variants of gelatinases and lung carcinoma risk: A systematic review, meta-analysis, trial sequential analysis with prevalence and transcriptional predictions.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/41465966",
-      "status": "unreviewed"
+      "stage": "citation_lookup",
+      "doi": "10.1096/fj.202302716rr",
+      "reason": "The read operation timed out"
     },
     {
-      "retractedDoi": "10.1016/j.gene.2012.12.085",
-      "noticeDoi": "10.1016/j.gene.2012.12.085",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "38166515",
-      "citingTitle": "<i>MMP-9</i> gene polymorphisms on cancer risk: an updated systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/38166515",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2012.12.085",
-      "noticeDoi": "10.1016/j.gene.2012.12.085",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "32274101",
-      "citingTitle": "Matrix metalloproteinase family gene polymorphisms and lung cancer susceptibility: an updated meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/32274101",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2012.12.085",
-      "noticeDoi": "10.1016/j.gene.2012.12.085",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "28445160",
-      "citingTitle": "Association between MMP2-1306 C/T polymorphism and prostate cancer susceptibility: a meta-analysis based on 3906 subjects.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/28445160",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2012.12.085",
-      "noticeDoi": "10.1016/j.gene.2012.12.085",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "25735378",
-      "citingTitle": "Matrix metalloproteinase-2 -1306 C>T gene polymorphism is associated with reduced risk of cancer: a meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/25735378",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2015.03.014",
-      "noticeDoi": "10.1016/j.gene.2015.03.014",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "28281392",
-      "citingTitle": "Lack of association between MTHFR A1298C variant and Alzheimer's disease: evidence from a systematic review and cumulative meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/28281392",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2013.10.027",
-      "noticeDoi": "10.1016/j.gene.2013.10.027",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "32061496",
-      "citingTitle": "Reduced E-cadherin expression as a prognostic factor in non-muscle-invasive bladder cancer: A systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/32061496",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2015.01.005",
-      "noticeDoi": "10.1016/j.gene.2015.01.005",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "35579185",
-      "citingTitle": "MTRR rs1532268 polymorphism and gastric cancer risk: evidence from a meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/35579185",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2015.01.005",
-      "noticeDoi": "10.1016/j.gene.2015.01.005",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "28525385",
-      "citingTitle": "Do histological variants in urothelial carcinoma of the bladder portend poor prognosis? A systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/28525385",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.gene.2012.11.014",
-      "noticeDoi": "10.1016/j.gene.2012.11.014",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "26379887",
-      "citingTitle": "Polymorphism in epidermal growth factor is related to clinical outcomes of metastatic colorectal cancer patients treated with cetuximab: a systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/26379887",
-      "status": "unreviewed"
+      "stage": "citation_lookup",
+      "doi": "10.1002/bse.3448",
+      "reason": "The read operation timed out"
     }
   ],
-  "failuresCount": 0,
-  "failures": [],
-  "coverageGapsCount": 6,
+  "coverageGapsCount": 9,
   "coverageGaps": [
-    {
-      "stage": "not_indexed",
-      "doi": "10.7440/colombiaint127.2026.04",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2022.05.018",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2022.05.345",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
     {
       "stage": "not_indexed",
       "doi": "10.1159/000551831",
@@ -179,12 +34,42 @@
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1063/5.0300798",
+      "doi": "10.1016/j.envadv.2024.100582",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.chest.2024.07.010",
+      "doi": "10.1016/j.ref.2024.100545",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ref.2023.07.007",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.insi.2025.100170",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.optmat.2026.118664",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1111/1477-8947.12332",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1111/1477-8947.12317",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/bse.2944",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
