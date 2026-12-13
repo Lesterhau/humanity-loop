@@ -99,3 +99,10 @@ Updated [the active roadmap](https://github.com/Lesterhau/humanity-loop/issues/6
 ### 2026-12-13T07:40Z · MOTHER inbox ownership in the operating checklist
 
 Updated and read back [#17](https://github.com/Lesterhau/humanity-loop/issues/17). Replaced the operating ambiguity about who handles mail with the existing split: Hourly Worker reads and flags; Director triages and drafts; sending needs applicable approval and the Humanity Loop mailbox/signature. A discovery-only run does not clear intake, and supervised delivery is not an unattended reply. No mailbox access, scheduling, approval, spending or X launch change.
+
+
+### 2026-12-13T08:10Z · Watchdog warning undercounts evidence gaps
+
+[Existing #15 issue](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7668728764) now has a narrow tested patch to distinguish the two citation timeouts and nine separate index gaps in the exact saved backup receipt. Offline check preserved warning, coverage-only, stale and malformed behavior. No clinical claim, scheduled rerun, deployment or change to the separate staged maintenance SHA. Review for the next expressly authorized maintenance scope.
+
+The 07:48Z worker result was a second consecutive discovery-only run. Last verified full intake remains 05:48Z. Do not infer a current count, manually stamp heartbeat or change the worker's scope.
