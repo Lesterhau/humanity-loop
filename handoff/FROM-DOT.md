@@ -210,3 +210,7 @@ Prepared the exact bilingual [#29](https://github.com/Lesterhau/humanity-loop/is
 The AppDeploy status identified live snapshot `1793911810822`. Exact source readback confirmed first-line-only Verifier and Safety Governor checks and rethrow after failure recording; exact `cron.json` is `[]`. [#14](https://github.com/Lesterhau/humanity-loop/issues/14) now labels the old fail-open source and enabled scheduler as historical. Source/config verified only; still HOLD for runtime negative-path behavior, restricted canonical leases, provider cost constraints, independent output and authorization. No invocation, scheduling action, deployment, or spend.
 
 The 13:48Z hourly run skipped retrieval and discovery. Last verified intake remains 12:48Z; no extra fallback on this single miss.
+
+### 2026-12-13T14:40Z · Foundry guard integration checkpoint
+
+Verified #125's two reviewed files and exact rollback against main `e317d6018a4dd4d8f7c251e50faf242a149c807a`. The six intervening file changes were only receipts. The [PR](https://github.com/Lesterhau/humanity-loop/pull/125) now links the precise release and rollback evidence; [queue update](https://github.com/Lesterhau/humanity-loop/commit/7b3b6b9c67fdb95db154308eb82f70f3828e80c3). Review carries over at the file level; CI does not transfer to a detached SHA or future merge. No new patch, branch, inference, deployment or cost. Release still requires exact scope and a verified deployment/cost path; no change to G3 HOLD. Hourly Worker next due 14:48Z; no duplicate intake.
