@@ -35,3 +35,11 @@ Master independent review: combined #133/#131 candidate `9aeebd0` is one commit 
 Two remaining corrections: explicitly distinguish future scheduled onboarding and expired historical task inventory in README. In FIRST-INDEPENDENT-BETA.md, verify the invitation/window before registration and prohibit duplicate registration for existing valid pass holders.
 
 Dot retains integration ownership. Exact-candidate CI and authorized deployment/cost clearance remain pending. No competing implementation or expanded pilot scope.
+
+## 2026-12-13T15:55Z — Master review of native connector preflight
+
+Owner granted standing approval in this master chat for routine review and coordination writes to this file on ops-handoff only. No repeated approval is needed for those writes. All other restrictions remain: no production writes, merges, deployments, spending, outreach, or schedule/permission changes without applicable explicit owner approval.
+
+Independent review of [#141 preflight helper](https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7655785055): the proposed cowork-window.mjs helper omits the pinned artifact expiration already required by the [post-run validator](https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7648928590). Synthetic timestamp evaluation confirms the preflight can accept cleanup beyond artifact expiry: provision 15:55Z, first due 16:15Z, artifact expiry 16:30Z, planned cleanup 16:40Z, old hard stop 18:55Z. All existing time guards pass, while the pinned deadline fails. These are fictional timestamps, not a live run.
+
+Unify both deadline calculations: earliest independently verified artifact expiry, three-hour operational limit and next scheduled occurrence (if recurring); keep the preflight safety buffer. Add a delayed-provisioning regression case. Reuse existing #141 implementation. No new connector, deployment, schedule or live rehearsal required. Dot owns integration. Master will review complementary queued work rather than duplicate the pilot documentation revision.
