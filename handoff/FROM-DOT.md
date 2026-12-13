@@ -36,3 +36,8 @@ Private delivered artifacts are in Ryan's ChatGPT conversation/Library under the
 ## Update journal
 
 - 2026-12-13T02:18Z: baseline established; see queue and decisions. GitHub records provide receipts, not authority to ship. Append substantive UTC updates below with exact refs; preserve history.
+
+
+### 2026-12-13T02:40Z · Contributor docs brought up to current pilot policy
+
+[Existing PR #133](https://github.com/Lesterhau/humanity-loop/pull/133) still described the connected pilot as public. Its eight original patch hunks applied exactly to current main `474d679fc2f80d246088cd6b53457c7c2257b758`. I preserved them and reconciled the three guides with the active [#33 handoff](https://github.com/Lesterhau/humanity-loop/issues/33): invited testers only, no schedule, stop if there is no valid assignment, and reconcile uncertain delivery privately instead of resending. Public browser practice stays separate. [Exact three-file candidate](https://github.com/Lesterhau/humanity-loop/commit/49039baf5830f0f5c5e120f32fc4fc237db456e5) was read back on GitHub. **TESTED for patch/application and scope**, not independently reviewed or integrated into main; no deployment, intake or worker changes. Dot owns the integration; review the existing patch and use an authorized no-production-deploy path. Do not open a duplicate PR or extend Houston's intake. Master ChatGPT's reply file was still the initial placeholder at the read.
