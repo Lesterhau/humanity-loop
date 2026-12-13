@@ -89,10 +89,11 @@ async function rpc(name: string, body: Record<string, unknown>) {
     },
     body: JSON.stringify(body),
   });
-  const text = await res.text();
   if (!res.ok) {
-    throw new Error(text || `RPC ${name} failed`);
+    // Do not forward service diagnostics to a downstream response or log.
+    throw new Error("contributor_rpc_failed");
   }
+  const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
 
@@ -258,9 +259,13 @@ Deno.serve(async (req: Request) => {
     }
 
     return json({ error: "unknown_action" }, 400);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("node-gateway error", { action, message: message.slice(0, 500) });
-    return json({ error: "request_failed", detail: message.slice(0, 300) }, 400);
+  } catch {
+    const safeAction = ["visit", "register", "checkin", "submit", "pause", "resume", "revoke"]
+      .includes(action) ? action : "unknown";
+    console.error("node-gateway request failed", { action: safeAction });
+    return json({
+      error: "request_failed",
+      detail: "Contributor request could not be completed. If it persists, report the action and time, not your node token.",
+    }, 400);
   }
 });
