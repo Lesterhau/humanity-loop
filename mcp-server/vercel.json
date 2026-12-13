@@ -1,36 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/.well-known/openai-apps-challenge",
-      "destination": "/openai-apps-challenge"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/.well-known/openai-apps-challenge",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/openai-apps-challenge",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    }
-  ]
+  "git": {
+    "deploymentEnabled": false
+  }
 }

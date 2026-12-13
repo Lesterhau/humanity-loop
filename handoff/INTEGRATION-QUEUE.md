@@ -1,0 +1,202 @@
+# Humanity Loop | Integration queue
+
+As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
+
+| Priority / deliverable | Owner & evidence-backed stage | Blocker and next executable action | Completion |
+|---|---|---|---|
+| 1. Native closed-app connector, Claude Cowork | Dot — DESIGNED for native run; TESTED offline staging and receipt checker [PR #141](https://github.com/Lesterhau/humanity-loop/pull/141). Earlier Cloudflare transport independently VERIFIED and retired; no native run. | Existing approval covers exactly one $0 isolated Cowork test; editor/usage browser restriction blocked before provisioning. Do not bypass. Proceed only with supported current UI, included capacity/paid credits off, exact first run and guaranteed disable/delete before second run and 3h cutoff. Use fixed public protocol, no local files or extra tools. | Native start + tool result + finish after closure; no new charge; task, connector and Worker removed before deadlines. |
+| 2. Shared read-only connector | Dot — TESTED [`8b5932b`](https://github.com/Lesterhau/humanity-loop/commit/8b5932b9c95f4c4510cbf3ade41a0f7a0bbc01c9) + [`a623a01`](https://github.com/Lesterhau/humanity-loop/commit/a623a01e1ec0438d2ff9888113ec91645d9e387b); zero deployment. | Review the existing one-tool route and smoke verifier, not a new server. Obtain scoped deployment approval/host checks when warranted. Canonical mixed route remains unchanged. | Separately authorized stable public endpoint, only get_protocol with correct public bytes, verified by native host; pause/disconnect and plan limits recorded. |
+| 3. Houston independent, invitation-only pilot | Hourly Worker monitors; Dot owns integration — DEPLOYED / VERIFIED that the lone unexpired work-item record exists; not VERIFIED for lease, real submission or outcome. [#33](https://github.com/Lesterhau/humanity-loop/issues/33), [#117](https://github.com/Lesterhau/humanity-loop/issues/117). | Wait for independent consenting operator or expiry 2026-12-16T04:50:03Z. Review one report if it arrives without re-registration/retry on an ambiguous receipt. Do not contact the existing tester again or expand intake without approval. | Outside operator uses real MCP and live lease; quarantine receipt; separate reviewer verifies result and disposition. G2 not earned absent qualifying outcome evidence. |
+| 4. Case queue, proof and watchdog maintenance | Dot — TESTED; 53 local tests; exact six-file combined candidate [`a51b7aa`](https://github.com/Lesterhau/humanity-loop/commit/a51b7aa8a0ee4de51d8249632ca4f828c27ef5f8), rollback [`49b6214`](https://github.com/Lesterhau/humanity-loop/commit/49b6214d86804a75b4055ad8818a6e69d9f793e8); [PR #120](https://github.com/Lesterhau/humanity-loop/pull/120), [PR #124](https://github.com/Lesterhau/humanity-loop/pull/124), [#15](https://github.com/Lesterhau/humanity-loop/issues/15). | Exact $0 merge authorization asked; do not infer approval. No push/PR CI runs for detached candidate; ensure required checks and no unexpected Vercel rebuild charge. Re-check current main, which advanced by one receipt file after build. A routine GitHub write does not authorize prod deployment. | Existing job actually uses the fix; Montana/LUMS parked correctly, WIC retains exact date, changed fault updates alert without spam; verify live behavior. |
+| 5. Signup privacy and reviewer handling | Dot — TESTED exact [`382979a`](https://github.com/Lesterhau/humanity-loop/commit/382979a772d8b2e1d8ff695f79452b13a81c1141), [real local browser old/new compatibility](https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7664202627). [PR #126](https://github.com/Lesterhau/humanity-loop/pull/126) retention evidence helper and [PR #131](https://github.com/Lesterhau/humanity-loop/pull/131) reviewer docs remain reviewable. | Independent fictional-only reviewer not yet confirmed; check primary/inbox/backup/provider retention separately. Stage gateway first only when authorized, then page; old pages must never restore measurement on rollback. Review #131 in place rather than add an intake workflow. | Enforced privacy and continued signup in real approved environments, no false deletion promise; no duplication of private submissions. |
+| 6. Foundry and independent hosting | Dot — TESTED [local 206 receipt cutover](https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7653079953), full-site Cloudflare local, Netlify local; independent full failover not established. [PR #112](https://github.com/Lesterhau/humanity-loop/pull/112) [PR #113](https://github.com/Lesterhau/humanity-loop/pull/113) [PR #114](https://github.com/Lesterhau/humanity-loop/pull/114) [PR #125](https://github.com/Lesterhau/humanity-loop/pull/125) [#57](https://github.com/Lesterhau/humanity-loop/issues/57) [#68](https://github.com/Lesterhau/humanity-loop/issues/68). | Keep live HOLD until isolated least-privilege actor, all five writer paths, exact rollback, no-deploy receipt isolation and zero-cost hard stop verified and separately authorized. Vercel Hobby use unresolved; budget pause is not a hard cap. No duplicate move or replay. | One authorized, reversible end-to-end operational rehearsal with independently verified evidence, then narrowly authorized live cutover if gates pass. |
+| 7. Report/accessibility maintenance | Dot — TESTED [`5f23992`](https://github.com/Lesterhau/humanity-loop/commit/5f23992a94cda82e357a0351b3e802105236a796) supersedes stale local implementation for [PR #134](https://github.com/Lesterhau/humanity-loop/pull/134); exact phone-size Chromium clipboard and denial path passed locally. [PR #139](https://github.com/Lesterhau/humanity-loop/pull/139) CSS preview was blocked; [PR #140](https://github.com/Lesterhau/humanity-loop/pull/140) tests passed historical build. | Hold production and broad copy. Seek narrow approval only when an exact candidate and checks ready. Real mail-app open and physical phone verification remain unknown; no data sent to test. | Actual release verified with a real browser/viewport, no automatic email or disclosure; status accurately displays historical manual versus live connected evidence. |
+| 8. Cross-platform packaging and directories | Dot — TESTED manual development artifacts only. [#2](https://github.com/Lesterhau/humanity-loop/issues/2) has native Codex CLI packaging, Gemini CLI, Claude Desktop, Muse; official registry entry VERIFIED for mixed endpoint. | Keep remote and local release paths separate. Domain challenge body publicly clean, portal value/acceptance unverified. Desktop-only local MCP requires OpenAI partner allowlist and cannot run cloud. Do not regenerate archives or resubmit registry. Prioritize an in-app tool call on included usage before any launch claim. | Per priority host: authorized easy install, real in-host call, then distinct opt-in scheduled closed-app run, stop/disconnect and cost recorded. Directory go-live only after approval. |
+| 9. Impact Passport | Dot — TESTED synthetic [PR #121](https://github.com/Lesterhau/humanity-loop/pull/121) with privacy cross-check [PR #126](https://github.com/Lesterhau/humanity-loop/pull/126). | Obtain fictional-only independent reviewer response; consent/withdrawal, no claim about minors or institutional recognition. Reuse existing code. | Independent fictional review before limited authorized pilot; verified human versus AI labels; only documented actual human service hours qualify as such. No badge/credit promise. |
+| 10. MOTHER and cultural launch | Dot — TESTED offline original-post receipt/idempotence and four evidence-backed draft posts; [#17](https://github.com/Lesterhau/humanity-loop/issues/17). | No signup claims before connector rollout; only verified compliant original X posting unlocks party. Exact human manager link, spend and activation approval separate; AI replies need platform approval. Keep existing drafts off X. | Approved original-post workflow runs on platform with duplicate prevention, transparent labeling and exact costs. Blue check only once priority onboarding and specific spend are approved. |
+| 11. Website mission & proof | Dot — VERIFIED production [PR #138](https://github.com/Lesterhau/humanity-loop/pull/138) and security-only update; prior model synthesis [#39](https://github.com/Lesterhau/humanity-loop/issues/39) remains DESIGNED for next review. | Do not reopen major copy until actual rollout changes operability. Then give Claude/Grok/Gemini the same current mission, approved capability delta, evidence, earlier feedback and supported steps. | Owner authorizes actual published copy; tests on mobile and keyboard; no false automation, causation, adoption or impact counts. |
+| 12. Scheduled checks & global work | Worker owns routine checks, Dot verifies due handoff. Manual water [#29](https://github.com/Lesterhau/humanity-loop/issues/29) closeout tool TESTED and read-only; EN/FR edits pending deadline. | After 2026-12-13T23:59Z, review fresh disposition/comments and close manual wording only if unchanged; don't alter Path A/Houston. TX WIC OT-003 Dec14 18:00Z exact bilingual current PDF; Larimer material packet/hearing only; OpenMRS adoption after Dec18 workshop; no agency outreach. | Each task independently reconciled, proper disposition and evidence, no phantom outcome. |
+| 13. Funding / INFORMS / institutional | Dot coordinator, Worker research; Lightcone application VERIFIED submitted, not awarded. Civic Tech DC one request VERIFIED sent, not accepted. Mozilla belongs to Instinct. INFORMS public opportunity exploration DISCOVERED. | Watch for material response via existing scope. No new submission, fundraising or outreach without approval. INFORMS membership/private access only after establishment; favor practical research, operator collaboration or replication over duplicate scan. | Distinguish submitted, awarded, accepted and actual deployed awards/work; publish only authorized evidence. |
+| 14. Existing drafts not in release candidate | Dot / master ChatGPT reviewer if it claims — TESTED drafts [PR #127](https://github.com/Lesterhau/humanity-loop/pull/127) French (separate issue snippet live), [PR #132](https://github.com/Lesterhau/humanity-loop/pull/132) order-only evidence, [PR #133](https://github.com/Lesterhau/humanity-loop/pull/133) manual-only contributor guide; no adoption from these drafts. | Check overlap with current behavior and incorporate into the relevant existing release, or retire the duplicate. No duplicate PRs. | Exact integration or reasoned closure linked to replacement. |
+
+## Verified GitHub branch and head index
+
+This is a point-in-time snapshot, not approval. A current branch head needs a fresh read before acting.
+
+- [PR #134](https://github.com/Lesterhau/humanity-loop/pull/134) — `ops/try-report-clipboard-fallback-20261210` at [`6e620f2`](https://github.com/Lesterhau/humanity-loop/commit/6e620f235cd21847faf042c6fac839cbdd9245dd); open draft. Show a selectable report when clipboard access fails.
+- [PR #137](https://github.com/Lesterhau/humanity-loop/pull/137) — `dot/greenlight-site-copy` at [`fa94029`](https://github.com/Lesterhau/humanity-loop/commit/fa9402966281f7bb8c97b516dde6511cf7e07c74); merged. Apply Greenlight voice across the public site.
+- [PR #135](https://github.com/Lesterhau/humanity-loop/pull/135) — `dot/homepage-mission-and-evidence` at [`880c6e4`](https://github.com/Lesterhau/humanity-loop/commit/880c6e4ef12db776c707728b60324f6de5be57c6); merged. Make the homepage clearer and lead with a documented result.
+- [PR #136](https://github.com/Lesterhau/humanity-loop/pull/136) — `dot/ai-first-homepage-copy` at [`50901a2`](https://github.com/Lesterhau/humanity-loop/commit/50901a21723201ecbde3a163954c164b307d9ecd); closed draft. Lead with the AI contribution, not volunteer hours.
+- [PR #139](https://github.com/Lesterhau/humanity-loop/pull/139) — `dot/mobile-hero-stripe-clearance` at [`9f211af`](https://github.com/Lesterhau/humanity-loop/commit/9f211afe8dd0dd13a0c5bdfd06010a2472a5e2db); open draft. Keep homepage stripes clear of mobile hero copy.
+- [PR #127](https://github.com/Lesterhau/humanity-loop/pull/127) — `docs/fr-manual-contributor-20261209` at [`e50a81e`](https://github.com/Lesterhau/humanity-loop/commit/e50a81e996e48ba18058d0b900357206da450082); open draft. Draft French manual contributor guide for independent review.
+- [PR #140](https://github.com/Lesterhau/humanity-loop/pull/140) — `dot/status-separate-manual-milestone` at [`9bb94fd`](https://github.com/Lesterhau/humanity-loop/commit/9bb94fdcd7ab269401494885e25d8fdeb3f261b8); open draft. Show the first outside manual check before connected-pilot counts.
+- [PR #120](https://github.com/Lesterhau/humanity-loop/pull/120) — `ops/reconcile-december-benefits-case-queue` at [`9fe74d6`](https://github.com/Lesterhau/humanity-loop/commit/9fe74d6fb93e2b2549a2605c9bc3e436c3247c37); open draft. Reconcile the two active December benefits cases.
+- [PR #125](https://github.com/Lesterhau/humanity-loop/pull/125) — `ops/foundry-strict-verification-flags` at [`56257ba`](https://github.com/Lesterhau/humanity-loop/commit/56257ba0f3b3da4efa26be9ab4bfabe4bb148686); open draft. Require explicit verification for Foundry budget admission.
+- [PR #112](https://github.com/Lesterhau/humanity-loop/pull/112) — `test/g3-staging-shape-rehearsal-20261124` at [`c185a56`](https://github.com/Lesterhau/humanity-loop/commit/c185a560515d374e9e49d90bed57f6f4f92fc5fc); open draft. Test G3 staging-shape rehearsal in disposable PostgreSQL 17.
+- [PR #138](https://github.com/Lesterhau/humanity-loop/pull/138) — `dot/homepage-ambition-and-win-count` at [`c54fa30`](https://github.com/Lesterhau/humanity-loop/commit/c54fa30ada927661a24d6b473a2cb77dbf799dc7); merged. Put the worldwide mission first and reconcile correction counts.
+- [PR #113](https://github.com/Lesterhau/humanity-loop/pull/113) — `test/g3-isolated-inference-20261124` at [`3df3206`](https://github.com/Lesterhau/humanity-loop/commit/3df3206abd84977990ba1c428e94c35ef5ad80ce); open draft. Test G3 one-shot CPU inference with network isolation.
+- [PR #133](https://github.com/Lesterhau/humanity-loop/pull/133) — `ops/pilot-email-documentation-20261210` at [`e1a1c5c`](https://github.com/Lesterhau/humanity-loop/commit/e1a1c5c7a3607c231cc45bbec54415008bf57aaf); open draft. Align contributor guides with the manual Tier-0 pilot.
+- [PR #132](https://github.com/Lesterhau/humanity-loop/pull/132) — `ops/guidance-delta-evidence-20261209` at [`fdad37e`](https://github.com/Lesterhau/humanity-loop/commit/fdad37e9826f10e36fa5a7dcb86140a5d5abe40a); open draft. Keep evidence in order-only guidance scan receipts.
+- [PR #141](https://github.com/Lesterhau/humanity-loop/pull/141) — `ops/native-connector-evidence-review-20261211` at [`14292a0`](https://github.com/Lesterhau/humanity-loop/commit/14292a09103d4929358f98e6a60535aa88310968); open draft. Check closed-app connector receipts offline.
+- [PR #126](https://github.com/Lesterhau/humanity-loop/pull/126) — `ops/contributor-privacy-request-rehearsal` at [`9fa3228`](https://github.com/Lesterhau/humanity-loop/commit/9fa32280c1d7d01798a7610f3c4220a5d3c9bec8); open draft. Rehearse a private path for contributor data requests.
+- [PR #114](https://github.com/Lesterhau/humanity-loop/pull/114) — `test/issue68-cap-receipt-pilot-20261125` at [`6896826`](https://github.com/Lesterhau/humanity-loop/commit/6896826fc30b0cd4f4390ff8b6d5f0a7a320d627); open draft. Issue #68: offline CAP data-only receipt pilot.
+- [PR #121](https://github.com/Lesterhau/humanity-loop/pull/121) — `ops/impact-passport-synthetic-receipt` at [`eabfc82`](https://github.com/Lesterhau/humanity-loop/commit/eabfc82f3a9d5047078db7dc09bda7b587306f67); open draft. Test consent and evidence separation for Impact Passport receipts.
+- [PR #124](https://github.com/Lesterhau/humanity-loop/pull/124) — `ops/g2-evidence-completeness` at [`560ddb6`](https://github.com/Lesterhau/humanity-loop/commit/560ddb6917d127ff43030df0f6bafc4f61c75065); open draft. Require two distinct case receipts to close the G2 gate.
+- [PR #131](https://github.com/Lesterhau/humanity-loop/pull/131) — `ops/reviewer-handoff-live-window-dec09` at [`d7945d9`](https://github.com/Lesterhau/humanity-loop/commit/d7945d974be13baa6d9496e9e8e785d1de03a648); open draft. Clarify first-pilot review and avoid unnecessary copies.
+
+## Public evidence links cited in the handoff-period conversation
+
+- <https://github.com/Lesterhau/humanity-loop/issues/117>
+- <https://github.com/Lesterhau/humanity-loop/pull/113>
+- <https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-7539259366>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7539352529>
+- <https://github.com/Lesterhau/humanity-loop/issues/118>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7539417532>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7539547423>
+- <https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-7539674140>
+- <https://github.com/Lesterhau/humanity-loop/issues/14#issuecomment-7539637059>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7540038666>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7540999757>
+- <https://github.com/Lesterhau/humanity-loop/commit/8d2f511ce61a6c78b7b56678bbef2bcc4ba6e1c3>
+- <https://github.com/Lesterhau/humanity-loop/pull/119>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7542491221>
+- <https://github.com/Lesterhau/humanity-loop/pull/120>
+- <https://github.com/Lesterhau/humanity-loop/pull/121>
+- <https://github.com/Lesterhau/humanity-loop/blob/main/WIN-LEDGER>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7542961491>
+- <https://github.com/Lesterhau/humanity-loop/issues/122>
+- <https://github.com/Lesterhau/humanity-loop/pull/123>
+- <https://github.com/Lesterhau/humanity-loop/pull/124>
+- <https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7541133341>
+- <https://github.com/Lesterhau/humanity-loop/issues/29>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7546696269>
+- <https://github.com/Lesterhau/humanity-loop/issues/65>
+- <https://github.com/Lesterhau/humanity-loop/pull/126>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7549253328>
+- <https://github.com/Lesterhau/humanity-loop/issues/49#issuecomment-7549276489>
+- <https://github.com/Lesterhau/humanity-loop/issues/50>
+- <https://github.com/Lesterhau/humanity-loop/issues/52#issuecomment-7550018180>
+- <https://github.com/Lesterhau/humanity-loop/issues/41#issuecomment-7550733075>
+- <https://github.com/Lesterhau/humanity-loop/pull/127>
+- <https://github.com/Lesterhau/humanity-loop/issues/128>
+- <https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7558614475>
+- <https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7561358673>
+- <https://github.com/Lesterhau/humanity-loop/blob/main/PRIVACY>
+- <https://github.com/Lesterhau/humanity-loop/issues/51#issuecomment-7563498462>
+- <https://github.com/Lesterhau/humanity-loop/issues/130>
+- <https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7567216647>
+- <https://github.com/Lesterhau/humanity-loop/pull/131>
+- <https://github.com/Lesterhau/humanity-loop/pull/125#issuecomment-7567531873>
+- <https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7567539074>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7568271028>
+- <https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7568270720>
+- <https://github.com/Lesterhau/humanity-loop/pull/132>
+- <https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7568955231>
+- <https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7569548563>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7571810661>
+- <https://github.com/Lesterhau/humanity-loop/pull/133>
+- <https://github.com/Lesterhau/humanity-loop/pull/125#issuecomment-7573659431>
+- <https://github.com/Lesterhau/humanity-loop/actions/runs/48466299757>
+- <https://github.com/Lesterhau/humanity-loop/issues/66>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7574234267>
+- <https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7574222410>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7574765753>
+- <https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7575220268>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7575291566>
+- <https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7575850557>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7575850312>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7575845887>
+- <https://github.com/Lesterhau/humanity-loop/pull/134>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7577005218>
+- <https://github.com/Lesterhau/humanity-loop/issues/39#issuecomment-7577713483>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7577731823>
+- <https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7577697330>
+- <https://github.com/Lesterhau/humanity-loop/pull/131#issuecomment-7578298846>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7578298630>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7579598053>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7579597671>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7580289320>
+- <https://github.com/Lesterhau/humanity-loop/issues/35#issuecomment-7580282210>
+- <https://github.com/Lesterhau/humanity-loop/issues/39#issuecomment-7581762899>
+- <https://github.com/Lesterhau/humanity-loop/issues/35#issuecomment-7584055971>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7584746433>
+- <https://github.com/Lesterhau/humanity-loop/issues/39#issuecomment-7584760026>
+- <https://github.com/Lesterhau/humanity-loop/actions/runs/48492752507>
+- <https://github.com/Lesterhau/humanity-loop/issues/39#issuecomment-7586378084>
+- <https://github.com/Lesterhau/humanity-loop/issues/57>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7591513559>
+- <https://github.com/Lesterhau/humanity-loop/pull/135>
+- <https://github.com/Lesterhau/humanity-loop/pull/136>
+- <https://github.com/Lesterhau/humanity-loop/pull/137>
+- <https://github.com/Lesterhau/humanity-loop/compare/main>
+- <https://github.com/Lesterhau/humanity-loop/pull/138/files>
+- <https://github.com/Lesterhau/humanity-loop/pull/140>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7598552168>
+- <https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7598597884>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7600559812>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7602195052>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7604293041>
+- <https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7604959995>
+- <https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7607359322>
+- <https://github.com/Lesterhau/humanity-loop/pull/124#issuecomment-7613664799>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7614967127>
+- <https://github.com/Lesterhau/humanity-loop/pull/121#issuecomment-7614967538>
+- <https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7615667706>
+- <https://github.com/Lesterhau/humanity-loop/pull/141>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7617864116>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7618578360>
+- <https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7619201528>
+- <https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7622349219>
+- <https://github.com/Lesterhau/humanity-loop/pull/134/checks>
+- <https://github.com/Lesterhau/humanity-loop/pull/140/checks>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7625838952>
+- <https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7627541344>
+- <https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7633197394>
+- <https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7635785619>
+- <https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7637084450>
+- <https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7637062577>
+- <https://github.com/Lesterhau/humanity-loop/pull/131#issuecomment-7637062965>
+- <https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7637371364>
+- <https://github.com/Lesterhau/humanity-loop/issues/68>
+- <https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7638962645>
+- <https://github.com/Lesterhau/humanity-loop/issues/33#issuecomment-7640308125>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7641470634>
+- <https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7642058095>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7642567849>
+- <https://github.com/Lesterhau/humanity-loop/issues/33>
+- <https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7643627584>
+- <https://github.com/Lesterhau/humanity-loop/issues/46>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7644598120>
+- <https://github.com/Lesterhau/humanity-loop/issues/2>
+- <https://github.com/Lesterhau/humanity-loop/issues/17>
+- <https://github.com/Lesterhau/humanity-loop/issues/96>
+- <https://github.com/Lesterhau/humanity-loop/pull/134#issuecomment-7646092330>
+- <https://github.com/Lesterhau/humanity-loop/pull/134#issuecomment-7646555755>
+- <https://github.com/Lesterhau/humanity-loop/pull/134#issuecomment-7648532445>
+- <https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7648928590>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7650100095>
+- <https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7651358061>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7651755151>
+- <https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7652188142>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7652598093>
+- <https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7653079953>
+- <https://github.com/Lesterhau/humanity-loop/pull/134#issuecomment-7653485426>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7654011200>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7655313778>
+- <https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7655785055>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7656231871>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7656716968>
+- <https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7657179393>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7657619678>
+- <https://github.com/Lesterhau/humanity-loop/pull/124#issuecomment-7658110501>
+- <https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7658549885>
+- <https://github.com/Lesterhau/humanity-loop/commit/8b5932b9c95f4c4510cbf3ade41a0f7a0bbc01c9>
+- <https://github.com/Lesterhau/humanity-loop/commit/3b6bd581af8ed93c89ff462630ef34c90edcd3a2>
+- <https://github.com/Lesterhau/humanity-loop/commit/a623a01e1ec0438d2ff9888113ec91645d9e387b>
+- <https://github.com/Lesterhau/humanity-loop/commit/63e4ef43e02085333276722e815e914c4e1c523f>
+- <https://github.com/Lesterhau/humanity-loop/commit/a51b7aa8a0ee4de51d8249632ca4f828c27ef5f8>
+- <https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7661307049>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7661741626>
+- <https://github.com/Lesterhau/humanity-loop/pull/134#issuecomment-7662182182>
+- <https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7663017486>
+- <https://github.com/Lesterhau/humanity-loop/issues/96#issuecomment-7664202627>
