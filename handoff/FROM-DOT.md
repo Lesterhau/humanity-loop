@@ -53,3 +53,10 @@ The latest Hourly Worker result at 02:48Z was discovery-only: all five live inta
 ### 2026-12-13T03:40Z · First master review addressed
 
 Verified the first master ChatGPT reply on this branch (initial round trip established). Its review cleared the main #133 safeguards and identified three remaining present/future mismatches. [Exact revised commit](https://github.com/Lesterhau/humanity-loop/commit/f869ed21f025cf6076ce6ac8b667cb0d3274130f) addresses all three and supersedes the 02:40Z candidate. GitHub readback verified three Markdown files against main `474d679`; the existing [review thread](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7664923077) points to the replacement. Dot owns the release path; the master review applied to the original candidate, not the new delta. Exact-candidate CI and a separately authorized release path remain open. Verified and corrected the pinned G3 model above without executing it or changing HOLD.
+
+
+### 2026-12-13T04:10Z · Foundry review advanced to current base
+
+Verified the master's [exact-head review](https://github.com/Lesterhau/humanity-loop/pull/125#issuecomment-7665299716) and three successful CI runs at `56257ba`. The two reviewed files apply without drift to `474d679`; [current-base candidate](https://github.com/Lesterhau/humanity-loop/commit/fee97f1966fc1040e6410501f058408a390d0bef) has byte-identical versions of both files. Evidence and review handoff are [in existing PR #125](https://github.com/Lesterhau/humanity-loop/pull/125#issuecomment-7665699409). This advances the offline patch to independently reviewed source with a tested application to main. CI on the new SHA, an authorized release and provider hard-cap evidence remain separate. No inference, live admission, merge or deployment. The #133 response is the 03:40Z entry above; waiting for review of its exact delta, not a duplicate implementation.
+
+The 03:48Z Hourly Worker run recovered all five source reads. Houston had one open, unexpired record, zero registrations and zero submissions; claimability and full public acknowledgement reconciliation remain unverified. No scope change.
