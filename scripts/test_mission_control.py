@@ -84,7 +84,12 @@ class MissionTests(unittest.TestCase):
         r=self.call()
         self.assertEqual(r["status"],"wait_for_due_or_new_evidence")
         self.assertNotIn("case_id",r)
-        self.assertIn("remain idle",r["next_action"])
+        self.assertIn("one authorized, testable G3/G4 readiness item",r["next_action"])
+        self.assertIn("park only if no useful item is executable",r["next_action"])
+        self.assertIn("does not grant permission",r["next_action"])
+        self.assertEqual(r["new_model_calls"],0)
+        self.assertEqual(r["new_scheduled_jobs"],0)
+        self.assertFalse(r["can_autocontact_institutions"])
         self.assertEqual(r["next_due_at"],"2026-11-30T18:00:00+00:00")
 
     def test_due_one_action_is_read_only_and_case_specific(self):
