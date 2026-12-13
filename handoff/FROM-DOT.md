@@ -65,3 +65,13 @@ The 03:48Z Hourly Worker run recovered all five source reads. Houston had one op
 ### 2026-12-13T04:40Z · Confirmed release dependency across all receipt writers
 
 [Exact GitHub/Vercel evidence](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7666089429): seven recent READY production-target builds corresponded to commits changing only runtime receipts; all five live writer lanes appeared. This confirms the build path, not charges or separate public releases. Keep #114’s no-deploy cutover as the enabling dependency for automatic receipts, and do not classify #125 or #133 as production-free merely because the diff lacks site code. No config or schedule was changed. Next: establish an explicitly authorized build/release path or verified deployment suppression for the existing candidates, not another copy of them.
+
+
+### 2026-12-13T05:10Z · Scoped rollback for two reviewed maintenance lanes
+
+- [PR #125](https://github.com/Lesterhau/humanity-loop/pull/125): [candidate `fee97f1`](https://github.com/Lesterhau/humanity-loop/commit/fee97f1966fc1040e6410501f058408a390d0bef) → [exact inverse `9af0303`](https://github.com/Lesterhau/humanity-loop/commit/9af03035dc766dbac83785b30a4aed5da3c6d6e1). Scope: `scripts/foundry_budget_governor.py`, `scripts/test_foundry_budget_governor.py`.
+- [PR #133](https://github.com/Lesterhau/humanity-loop/pull/133): [candidate `f869ed2`](https://github.com/Lesterhau/humanity-loop/commit/f869ed21f025cf6076ce6ac8b667cb0d3274130f) → [exact inverse `bd95aba`](https://github.com/Lesterhau/humanity-loop/commit/bd95aba324599d9b61e4c7f1166fdf16a1e0d36d). Scope: `CONTRIBUTOR-MODE.md`, `DISCOVERY-CLIENTS.md`, `README.md`.
+
+Verified each candidate is exactly one commit on baseline `474d679`, each inverse changes only its listed files, and applying the inverse to its candidate restores the full baseline tree. These are detached artifacts. If either release later advances, use only the scoped inverse as a new commit after checking intervening edits; never reset main against this baseline or remove intervening receipts. Neither rollback nor forward change was applied. Release still requires exact candidate checks, verified production/cost behavior, and the appropriate owner authorization. The separate queue/sentinel candidate and its earlier rollback remain distinct.
+
+The 04:48Z Hourly Worker run again stopped at tool discovery. All five live reads were unverified; the 03:48Z result is the last sourced aggregate, not current intake clearance. No scheduler or permission change.
