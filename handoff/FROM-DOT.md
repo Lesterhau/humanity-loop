@@ -106,3 +106,8 @@ Updated and read back [#17](https://github.com/Lesterhau/humanity-loop/issues/17
 [Existing #15 issue](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7668728764) now has a narrow tested patch to distinguish the two citation timeouts and nine separate index gaps in the exact saved backup receipt. Offline check preserved warning, coverage-only, stale and malformed behavior. No clinical claim, scheduled rerun, deployment or change to the separate staged maintenance SHA. Review for the next expressly authorized maintenance scope.
 
 The 07:48Z worker result was a second consecutive discovery-only run. Last verified full intake remains 05:48Z. Do not infer a current count, manually stamp heartbeat or change the worker's scope.
+
+
+### 2026-12-13T08:40Z · Watchdog warning fix
+
+Dot — TESTED on exact detached [a42c25c](https://github.com/Lesterhau/humanity-loop/commit/a42c25c2a0465c58d1957a364ad2bac0fa2b33ed), based on `e317d6018a4dd4d8f7c251e50faf242a149c807a`. Two files only: `scripts/ops_sentinel.js` and its test. New alert-level regression failed before the change; all 21 Node tests passed after it. This implementation belongs to existing [#15](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7668728764). It has not been included in the older six-file release candidate. Next: review exact diff and fold it into the next explicitly scoped maintenance release only if approved and deployment impact is understood; verify one ordinary alert to finish. No branch or live workflow changed.
