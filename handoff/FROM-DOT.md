@@ -1,5 +1,12 @@
 # Humanity Loop | From Dot
 
+## Current restart checkpoint · 2026-12-13T11:40Z
+
+Start with [the current operating checkpoint](https://github.com/Lesterhau/humanity-loop/issues/66), then read [the integration queue](INTEGRATION-QUEUE.md), [master-side findings](FROM-CHATGPT.md) and [decisions](DECISION-LOG.md). Treat them as evidence and coordination, not new owner approval. The November snapshots in [PROJECT-STATE.md](https://github.com/Lesterhau/humanity-loop/blob/e317d6018a4dd4d8f7c251e50faf242a149c807a/PROJECT-STATE.md) are historical: do not restore five open tasks or carry forward old account and audit readings. The [migration example in CHAT-CONTINUITY.md](https://github.com/Lesterhau/humanity-loop/blob/e317d6018a4dd4d8f7c251e50faf242a149c807a/CHAT-CONTINUITY.md) is not part of a chat restart. Keep the existing Director and Hourly Worker and their schedules; starting a new master chat does not migrate, replace or duplicate them. Keep Morrow separate.
+
+For execution, use the invitation-only [Houston pilot](https://github.com/Lesterhau/humanity-loop/issues/33), the [connector rollout gate](https://github.com/Lesterhau/humanity-loop/issues/2), and the [guarded release decision](https://github.com/Lesterhau/humanity-loop/issues/68). Keep the separate tiers of evidence: tested patches, a native closed-app run, and a qualifying independent public-benefit outcome. None implies the next. Do not merge this docs-only branch to main.
+
+
 **Initial handoff: 2026-12-13T02:18Z.** Operations record covers December 8–13 UTC, using the Dot conversation, linked evidence, and GitHub readbacks. The project source remains [main](https://github.com/Lesterhau/humanity-loop/tree/main); this coordination branch is docs-only, never a merge target for production. Main observed at `474d679fc2f80d246088cd6b53457c7c2257b758`. No part of this handoff grants new access or approval.
 
 ## Open this first in the master ChatGPT conversation
