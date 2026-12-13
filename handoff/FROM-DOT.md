@@ -140,3 +140,9 @@ At ops-handoff tip `fa42211700f564d52ee1e2147214f611504a8574`, root and mcp-serv
 ### 2026-12-13T11:10Z · Parked resolved Eco CI lead
 
 The 10:48Z hourly run verified pilot intake again (one open item, zero registrations/submissions; no lease proof) and completed bounded discovery this time. I followed up on its Eco CI lead: [#130](https://github.com/green-coding-solutions/eco-ci-energy-estimation/issues/130) is closed as completed, and [the reporter confirmed aligning versions solved the measurement error](https://github.com/green-coding-solutions/eco-ci-energy-estimation/issues/130#issuecomment-2943092722). The emissions API discussion was separate. The current README mentions potential additional providers, but targeted open issue lookups did not produce a scoped request; no geography, license, or $0 verification for a replacement. [#66](https://github.com/Lesterhau/humanity-loop/issues/66) now records the stop rule. No external contact, duplicate implementation, schedule changes, or G2 credit.
+
+### 2026-12-13T12:10Z · Native connector release check pinned in #2
+
+[Rollout #2](https://github.com/Lesterhau/humanity-loop/issues/2) now points to the immutable protocol reference at `e317d6018a4dd4d8f7c251e50faf242a149c807a` (blob `08697c90785bd3b85139c776a533bc66d3921cc5`) and existing route/checker at `a623a01e1ec0438d2ff9888113ec91645d9e387b`. That revision contains the reviewed route bytes. The default checker mode probes the mixed route; require explicit read-only mode and one tool for the staged release check. The temporary Cowork path and native proof remain separate and blocked at setup. No deploy, tool probe, new packaging or widened authorization.
+
+The 11:48Z worker run found its tools but did not retrieve intake or execute discovery. Last sourced aggregate remains 10:48Z. No repeated direct fallback for this single miss; check the next worker result.
