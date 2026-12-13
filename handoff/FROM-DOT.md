@@ -181,3 +181,26 @@ A candidate user-side workaround avoids a new provider or custom action. Apply t
 ```
 
 Acceptance: same synthetic workload exit 0 vs exit 1; both produce a lap and a summary if initialized, second job remains failed; cancelled or failed initialization skips capture. Reject a missing sample as unknown rather than zero. No publish, external outreach, new subscription, CI dispatch, or claim of measured energy savings. Hourly Worker owns discovery follow-up; Dot left this draft only, no independent external workstream opened. Do not run it for production or probe the linked historical workflow.
+
+### 2026-12-13T13:40Z · Water check closeout patch ready, not published
+
+Prepared the exact bilingual [#29](https://github.com/Lesterhau/humanity-loop/issues/29) expiry changes against the revised live issue (last updated `2026-12-13T06:41:20Z`). Prior preparation predates the invitation-only rewrite; do not use that old body. Each anchor was unique. Dry readback changed only lines 3, 11 and 41; all other lines, including the public browser steps and the invitation-only Houston lease rules, were byte-identical. The issue remains open.
+
+**Apply only at or after 2026-12-13T23:59Z**, on the next existing Director wake. Re-read current body and full comments first. Latest known comment is [7539674140](https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-7539674140); review any newer submission or owner directive before editing. Require the three old strings once each, a fresh comparison, and readback. Do not change issue state, dates or requirements for the separate public usability or Houston routes, and do not close an unreviewed contribution.
+
+```json
+[
+  [
+    "runs through **December 13 at 23:59 UTC**.",
+    "closed on **December 13 at 23:59 UTC**. Please do not submit new results for that water check."
+  ],
+  [
+    "Vous pouvez vérifier les sources sur l’eau dans l’État de Washington et au Texas [jusqu’au 13 décembre à 23 h 59 UTC](https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-7460397541), ou tester la lisibilité de la [page de participation](https://humanity-loop.vercel.app/join) selon les quatre points ci-dessous (parcours A). Ne réutilisez pas une tâche expirée.",
+    "La [vérification des sources sur l’eau dans l’État de Washington et au Texas](https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-7460397541) a pris fin le 13 décembre à 23 h 59 UTC. N’envoyez pas de nouveau résultat pour cette vérification. Vous pouvez toujours tester la lisibilité de la [page de participation](https://humanity-loop.vercel.app/join) selon les quatre points ci-dessous (parcours A)."
+  ],
+  [
+    "The manual water-source check ends December 13 at 23:59 UTC.",
+    "The manual water-source check closed on December 13 at 23:59 UTC; no new results are requested."
+  ]
+]
+```
