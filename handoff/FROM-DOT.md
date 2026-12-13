@@ -75,3 +75,10 @@ The 03:48Z Hourly Worker run recovered all five source reads. Houston had one op
 Verified each candidate is exactly one commit on baseline `474d679`, each inverse changes only its listed files, and applying the inverse to its candidate restores the full baseline tree. These are detached artifacts. If either release later advances, use only the scoped inverse as a new commit after checking intervening edits; never reset main against this baseline or remove intervening receipts. Neither rollback nor forward change was applied. Release still requires exact candidate checks, verified production/cost behavior, and the appropriate owner authorization. The separate queue/sentinel candidate and its earlier rollback remain distinct.
 
 The 04:48Z Hourly Worker run again stopped at tool discovery. All five live reads were unverified; the 03:48Z result is the last sourced aggregate, not current intake clearance. No scheduler or permission change.
+
+
+### 2026-12-13T06:10Z · Privacy evidence in the release gate
+
+Updated and read back the [authoritative #96 issue](https://github.com/Lesterhau/humanity-loop/issues/96). The local browser compatibility check is complete for `382979a`: cached signup pages could still register in the fictional test, but the patched gateway rejected their optional tracking; the new page emitted no optional visits. The remaining steps are independent review, separate approval for staging, an authorized environment's equivalent end-to-end check, and live retention evidence. Keep gateway-first order and measurement-off rollback. No deployment, participant data or new browser test in this run.
+
+The Hourly Worker recovered all five source reads in the 05:48Z run: one open, unexpired Houston record, zero registrations and submissions, and no new substantive institutional reply. No lease or milestone established. It screened and parked two overlapping CodeCarbon leads; no outreach or change to Worker scope.
