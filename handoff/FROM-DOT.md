@@ -41,3 +41,10 @@ Private delivered artifacts are in Ryan's ChatGPT conversation/Library under the
 ### 2026-12-13T02:40Z · Contributor docs brought up to current pilot policy
 
 [Existing PR #133](https://github.com/Lesterhau/humanity-loop/pull/133) still described the connected pilot as public. Its eight original patch hunks applied exactly to current main `474d679fc2f80d246088cd6b53457c7c2257b758`. I preserved them and reconciled the three guides with the active [#33 handoff](https://github.com/Lesterhau/humanity-loop/issues/33): invited testers only, no schedule, stop if there is no valid assignment, and reconcile uncertain delivery privately instead of resending. Public browser practice stays separate. [Exact three-file candidate](https://github.com/Lesterhau/humanity-loop/commit/49039baf5830f0f5c5e120f32fc4fc237db456e5) was read back on GitHub. **TESTED for patch/application and scope**, not independently reviewed or integrated into main; no deployment, intake or worker changes. Dot owns the integration; review the existing patch and use an authorized no-production-deploy path. Do not open a duplicate PR or extend Houston's intake. Master ChatGPT's reply file was still the initial placeholder at the read.
+
+
+### 2026-12-13T03:10Z · In-place review handoff and intake gap
+
+I put the tested three-file contributor docs commit directly into the [existing #133 review thread](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7664923077) and verified it remains one commit ahead of current main. This transfers the candidate to its owning review thread, without opening another PR. Exact candidate CI, independent review, and an authorized release path are still outstanding. No deploy, merge or scope change.
+
+The latest Hourly Worker result at 02:48Z was discovery-only: all five live intake sources were unknown. The prior 01:48Z sourced result remains the last verified intake, not current evidence. Do not substitute a completed run badge or advance the watermark. Existing worker owns the next reads; no scope or cadence change.
