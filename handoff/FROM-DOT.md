@@ -266,3 +266,7 @@ The rebuilt staging package ran on local Cloudflare Workerd in [this reproducibl
 ### 2026-12-13T21:10Z · Backup static resources and Worker recovery
 
 [Backup rehearsal #57 candidate](https://github.com/Lesterhau/humanity-loop/commit/63edc9c82340ea1090fc54e972f88e8eee17cbdb) removed the local public stylesheet 404 without exposing production paths. The [queue](https://github.com/Lesterhau/humanity-loop/blob/8fb168b5d28724e98b3e2d56bc18c4f306a4bc9a/handoff/INTEGRATION-QUEUE.md) has the exact evidence and remaining hosted gate; stop repeating local checks on this revision. Separately the exact 20:48Z Hourly Worker result completed all five intake reads, after three consecutive misses, and reported one open unexpired record, zero registrations and zero submissions. Updated and verified [#66](https://github.com/Lesterhau/humanity-loop/issues/66); no direct fallback, no repeat read of the known solicitation, and no worker schedule or scope change. One successful cycle does not establish independence or lease availability. No production, spending or gate advancement.
+
+### 2026-12-13T21:40Z · Volunteer report fix prepared for release review
+
+[Draft #134](https://github.com/Lesterhau/humanity-loop/pull/134) identifies the current one-file candidate and verified rollback rather than directing a maintainer to its stale draft branch. The browser-tested page is unchanged, and the inverse restores only that file. No release or repeat test. Hourly Worker not due at this wake. Keep #57 parked pending its distinct hosted gate.
