@@ -150,3 +150,34 @@ The 11:48Z worker run found its tools but did not retrieve intake or execute dis
 ### 2026-12-13T12:40Z · #133 review surface points to the correct candidate
 
 The [existing PR description](https://github.com/Lesterhau/humanity-loop/pull/133) now leads with detached `f869ed21f025cf6076ce6ac8b667cb0d3274130f` and explicitly labels checks on `e1a1c5c7a3607c231cc45bbec54415008bf57aaf` as historical. Verified the three touched main blobs still match the candidate baseline, so no new rebase is needed solely due to runtime receipt commits. GitHub returned zero exact-candidate workflow runs; independent delta review and safe release path remain open. The existing PR head, draft status, intake and production are unchanged.
+
+### 2026-12-13T13:10Z · Eco CI #122 review-ready, no-dispatch example
+
+The 12:48Z hourly worker recovered all five intake reads: one open unexpired Houston record, zero registrations or submissions, lease not verified. Its new [Eco CI #122](https://github.com/green-coding-solutions/eco-ci-energy-estimation/issues/122) lead is distinct from closed #130: the maintainer requested preserving measurements after job failure. Verified #122 remains open. Targeted search did not establish an equivalent patch; that does not prove no other work exists.
+
+A candidate user-side workaround avoids a new provider or custom action. Apply this step pattern only around a synthetic, authorized workload after review; no test was dispatched. The three task and input names were checked at [the pinned action revision](https://github.com/green-coding-solutions/eco-ci-energy-estimation/blob/5d7652c690510d9c8d32e99570981c85251b98a6/action.yml). [GitHub documents](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions) that the default success condition skips later steps after failure; the explicit not-cancelled guard changes that without masking the workload exit status. Start must have succeeded. This is a caller-side step pattern, not a composite post-hook.
+
+```yaml
+- name: Start energy sample
+  id: eco_start
+  uses: green-coding-solutions/eco-ci-energy-estimation@5d7652c690510d9c8d32e99570981c85251b98a6
+  with:
+    task: start-measurement
+    send-data: 'false'
+# Keep the real workload here. Do not set continue-on-error on it.
+- name: Capture energy sample after workload
+  if: ${{ !cancelled() && steps.eco_start.outcome == 'success' }}
+  uses: green-coding-solutions/eco-ci-energy-estimation@5d7652c690510d9c8d32e99570981c85251b98a6
+  with:
+    task: get-measurement
+    label: Workload
+- name: Summarize energy locally
+  if: ${{ !cancelled() && steps.eco_start.outcome == 'success' }}
+  uses: green-coding-solutions/eco-ci-energy-estimation@5d7652c690510d9c8d32e99570981c85251b98a6
+  with:
+    task: display-results
+    display-badge: 'false'
+    pr-comment: 'false'
+```
+
+Acceptance: same synthetic workload exit 0 vs exit 1; both produce a lap and a summary if initialized, second job remains failed; cancelled or failed initialization skips capture. Reject a missing sample as unknown rather than zero. No publish, external outreach, new subscription, CI dispatch, or claim of measured energy savings. Hourly Worker owns discovery follow-up; Dot left this draft only, no independent external workstream opened. Do not run it for production or probe the linked historical workflow.
