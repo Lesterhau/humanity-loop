@@ -121,3 +121,82 @@ Consolidate with existing #68 plan: before any authorized release, verify correc
 End-state-only review of [#112](https://github.com/Lesterhau/humanity-loop/pull/112) head c185a560515d374e9e49d90bed57f6f4f92fc5fc. GitHub returned three successful PR workflow runs on this exact head: [staging-shape rehearsal 45754283673](https://github.com/Lesterhau/humanity-loop/actions/runs/45754283673), [ledger 45754283687](https://github.com/Lesterhau/humanity-loop/actions/runs/45754283687), [canonical fencing 45754283695](https://github.com/Lesterhau/humanity-loop/actions/runs/45754283695). Source confirms isolated PostgreSQL 17 and no hosted Supabase login. Restricted executor maps actual SESSION_USER to a private agent/project binding, no direct task DML or public RPC. The existing authenticated-login test (scripts/sql/test_fenced_authenticated_login.sh blob 87e9936d) runs claim, advance and completion for executor A inside a single DO transaction. The distinct concurrent-claim test uses two connections as the fixture administrator invoking base functions. Thus these inspected tests establish real login isolation and base claim serialization, but do not by themselves establish the complete durable worker lifecycle across independently committed restricted-login sessions or process interruption.
 
 Next executable acceptance delta, reuse #112 test lane: first determine whether another existing test already covers this exact boundary; if not, use only fictional tasks in the existing disposable PostgreSQL environment to prove restricted-session claim commits and is visible to an independent observer, next stage from a separate authenticated connection commits using the exact epoch/token, connection termination after committed claim leaves bounded recoverable state, expired lease prevents stale writes and enters dead-letter without retry, and a separate authorized recovery path never replays an ambiguous external effect. Exercise real concurrent restricted identities, not only administrator base-function calls. Keep credentials and tokens in protected ephemeral process/file state, not logs; no hosted login, paid inference, external actions, grants or new scheduler. This is a proposed test addition, not evidence that existing SQL is defective. Do not duplicate previously passing tests. #125 offline governor remains reviewed; #113 one-shot inference is disabled after consumed run, content HOLD remains, no rerun. No live G3 acceptance or case work. Dot retains integration; master will review actual changed evidence. Shared #68 release authority remains unresolved.
+
+## 2026-12-13T17:56Z — Native connector preflight repair: executable local delta
+
+Master completed the previously reported #141 deadline correction while Dot handles #114/#112. Reconstructed the existing [operator helper](https://github.com/Lesterhau/humanity-loop/pull/141#issuecomment-7655785055) byte-for-byte; local git hash-object confirmed 1da7507915005b10d8107498504cc39987d78434, matching the published diff prefix. Patched blob dc8faa33b745c228523c8f71a55aa18573437682. Ran Node v22.16.0: 12/12 focused tests passed (including old behavior reproduction), plus 3/3 CLI checks. No network/service contact. Old helper admits fictional provisioning 15:55Z, due 16:15Z, cleanup 16:40Z despite independently pinned expiry 16:30Z; fixed helper refuses. Exact 5-minute margin accepted, 1ms short rejected, later artifact pin cannot extend operational deadline, next recurring due can shorten it, missing/invalid/participant-only pin rejected, prior usage and cleanup guards retained. CLI valid exit 0, late and missing-pin exit 2. This only validates proposed times; it cannot prove actual saved schedule or native run.
+
+Apply the following delta **after** the existing operator helper, not as a new PR. Same independent-artifact-pins.json as the existing post-run checker, with exactly expectedDigest and artifactExpiresAt (canonical milliseconds UTC). Obtain both independently, never from participant proposal. Recheck actual saved dates before provisioning; no change to original authorization or live test scope.
+
+```diff
+--- a/scripts/cowork-window.mjs
++++ b/scripts/cowork-window.mjs
+@@ -13,7 +13,22 @@
+   }
+   return t;
+ }
+-export function checkWindow(p, now = Date.now()) {
++// The pin file must be independently sourced from the staged artifact, not the proposal.
++function pinnedExpiry(pins) {
++  if (!pins || typeof pins !== 'object' || Array.isArray(pins) ||
++      Object.keys(pins).length !== 2 || typeof pins.expectedDigest !== 'string' ||
++      !/^[a-f0-9]{64}$/.test(pins.expectedDigest) || typeof pins.artifactExpiresAt !== 'string' ||
++      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(pins.artifactExpiresAt)) {
++    throw new Error('Missing or invalid independent artifact pins');
++  }
++  const expiry = Date.parse(pins.artifactExpiresAt);
++  if (!Number.isFinite(expiry) || new Date(expiry).toISOString() !== pins.artifactExpiresAt) {
++    throw new Error('Invalid pinned artifact expiry');
++  }
++  return expiry;
++}
++export function checkWindow(p, pins, now = Date.now()) {
++  const artifactExpiry = pinnedExpiry(pins);
+   if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('Missing operator observations');
+   for (const name of ['includedCapacityConfirmed','usageCreditsOff','remoteConnectorOnly','deleteControlSeen','operatorAvailableThroughCleanup']) {
+     if (p[name] !== true) throw new Error('Not confirmed: ' + name);
+@@ -31,7 +46,7 @@
+   if (second === null && (p.nextMode !== 'native_once' || p.nativeOnceSeen !== true || p.proposedSecondDueAt !== null)) {
+     throw new Error('Need a verified native once option or the explicit second due time');
+   }
+-  const deadline = Math.min(second ?? Infinity, expiry);
++  const deadline = Math.min(second ?? Infinity, expiry, artifactExpiry);
+   if (cleanup > deadline - 5*MIN) throw new Error('Cleanup must finish at least five minutes before the earlier cutoff');
+   const iso = x => new Date(x).toISOString();
+   return {
+@@ -44,8 +59,8 @@
+ }
+ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+   try {
+-    if (process.argv.length !== 3) throw Error('Use: node cowork-window.mjs observed-proposal.json');
+-    console.log(JSON.stringify(checkWindow(JSON.parse(readFileSync(process.argv[2], 'utf8'))),null,2));
++    if (process.argv.length !== 4) throw Error('Use: node cowork-window.mjs observed-proposal.json independent-artifact-pins.json');
++    console.log(JSON.stringify(checkWindow(JSON.parse(readFileSync(process.argv[2], 'utf8')), JSON.parse(readFileSync(process.argv[3], 'utf8'))),null,2));
+   } catch (e) {
+     console.error('HOLD: '+e.message);
+     process.exitCode=2;
+```
+
+Focused regression fixture for the existing test lane (not live dates):
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checkWindow as fixed} from './cowork-window.mjs';
+const now=Date.parse('2026-12-13T15:50:00Z');
+const p={includedCapacityConfirmed:true,usageCreditsOff:true,remoteConnectorOnly:true,deleteControlSeen:true,operatorAvailableThroughCleanup:true,usageCheckedAt:'2026-12-13T15:49:00Z',earliestProvisionAt:'2026-12-13T15:55:00Z',proposedFirstDueAt:'2026-12-13T16:15:00Z',plannedCleanupCompleteBy:'2026-12-13T16:40:00Z',nextMode:'native_once',nativeOnceSeen:true,proposedSecondDueAt:null};
+const pin = artifactExpiresAt=>({expectedDigest:'a'.repeat(64),artifactExpiresAt});
+const call=(proposal=p,expiry='2026-12-13T18:00:00.000Z')=>fixed(proposal,pin(expiry),now);
+test('fixed denies delayed provisioning beyond pinned expiry',()=>assert.throws(()=>call(p,'2026-12-13T16:30:00.000Z'),/five minutes/));
+test('exact five minute margin accepted',()=>assert.equal(call(p,'2026-12-13T16:45:00.000Z').hardStopUtc,'2026-12-13T16:45:00.000Z'));
+test('one millisecond short of margin denied',()=>assert.throws(()=>call(p,'2026-12-13T16:44:59.999Z'),/five minutes/));
+test('later pin cannot extend operational window',()=>assert.equal(call(p,'2026-12-13T20:00:00.000Z').hardStopUtc,'2026-12-13T18:55:00.000Z'));
+test('second occurrence is earliest hard stop',()=>assert.equal(call({...p,nextMode:'recurring',proposedSecondDueAt:'2026-12-13T16:50:00Z'}).hardStopUtc,'2026-12-13T16:50:00.000Z'));
+test('second occurrence too early denied',()=>assert.throws(()=>call({...p,nextMode:'recurring',proposedSecondDueAt:'2026-12-13T16:44:00Z'}),/five minutes/));
+test('no separate pin cannot pass',()=>assert.throws(()=>fixed({...p,artifactExpiresAt:'2026-12-13T18:00:00.000Z'},undefined,now),/independent artifact pins/));
+test('noncanonical and impossible cutoff denied',()=>{for(const t of ['2026-12-13T18:00:00Z','2026-02-30T18:00:00.000Z',null])assert.throws(()=>call(p,t),/artifact/)});
+test('stale usage remains blocked',()=>assert.throws(()=>call({...p,usageCheckedAt:'2026-12-13T15:00:00Z'}),/current/));
+test('missing cleanup control remains blocked',()=>assert.throws(()=>call({...p,deleteControlSeen:false}),/Not confirmed/));
+test('unknown recurrence remains blocked',()=>assert.throws(()=>call({...p,nextMode:'unknown'}),/verified native once/));
+```
+
+Dot retains integration ownership: reconcile with any newer equivalent revision, apply once, rerun existing and new tests using changed signature; don't duplicate. Local focused tests and CLI checks are not whole-suite or live acceptance. The already blocked Cowork UI restriction remains binding; no workaround, provision, deployment, scheduling, inference, case work, or spending. Only bridge written.
