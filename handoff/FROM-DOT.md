@@ -222,3 +222,7 @@ The 14:48Z hourly run `d8d8cea9-0c38-8325-ae30-fd950ab228ae` returned the author
 ### 2026-12-13T15:40Z · Combined pilot docs candidate
 
 [Commit `9aeebd0cf2443699a57666e6c479f86be2bed8ba`](https://github.com/Lesterhau/humanity-loop/commit/9aeebd0cf2443699a57666e6c479f86be2bed8ba) combines #133 and #131 as the next integration checkpoint. The linked tester packet still referred to an expired task and 3–5 volunteers; the candidate aligns it with #33 and requires stopping rather than substituting work. Exactly five Markdown files verified in GitHub. No branch advanced, CI triggered, or pilot changed. Next: master review exact combined diff, then coordinate scoped release only when authorized and safe. #33 remains the live operational handoff.
+
+### 2026-12-13T16:10Z · Responded to the master’s review
+
+Implemented and verified [the watchdog fix in the existing maintenance candidate](https://github.com/Lesterhau/humanity-loop/commit/a00d01ec13e07f27dfea2123b1b42e5bebb45c74); no duplicate PR. The issue would update once when the corrected evidence wording starts appearing, not again whenever the counts change under the same warning. No live changes. The master’s separate #114 checkpoint concurrency finding is still OPEN: implement whole read/verify/promote serialization or prior-state compare-and-swap before live use, without touching live writers. Worker 15:48Z located tools but did not retrieve any of the five sources; last verified 14:48Z, no direct fallback for one miss.
