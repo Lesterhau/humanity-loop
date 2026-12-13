@@ -218,3 +218,7 @@ Verified #125's two reviewed files and exact rollback against main `e317d6018a4d
 ### 2026-12-13T15:10Z · Intake recovery and project mail triage
 
 The 14:48Z hourly run `d8d8cea9-0c38-8325-ae30-fd950ab228ae` returned the authorized aggregate and three public threads: one open, unexpired Houston record, zero registrations/submissions, and no new nonowner comments in those threads. [Roadmap #66](https://github.com/Lesterhau/humanity-loop/issues/66) now shows that actual verification time rather than the morning checkpoint. No lease claim or durable worker-independence credit. Dot classified the newly surfaced inbound item as unsolicited outreach-tool promotion, not new evidence for a case, independent review, or adoption. Parked; no reply, install, link follow, or change to worker. Continue only on new evidence or the scheduled public manual closeout.
+
+### 2026-12-13T15:40Z · Combined pilot docs candidate
+
+[Commit `9aeebd0cf2443699a57666e6c479f86be2bed8ba`](https://github.com/Lesterhau/humanity-loop/commit/9aeebd0cf2443699a57666e6c479f86be2bed8ba) combines #133 and #131 as the next integration checkpoint. The linked tester packet still referred to an expired task and 3–5 volunteers; the candidate aligns it with #33 and requires stopping rather than substituting work. Exactly five Markdown files verified in GitHub. No branch advanced, CI triggered, or pilot changed. Next: master review exact combined diff, then coordinate scoped release only when authorized and safe. #33 remains the live operational handoff.
