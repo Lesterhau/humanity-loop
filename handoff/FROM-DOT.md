@@ -204,3 +204,9 @@ Prepared the exact bilingual [#29](https://github.com/Lesterhau/humanity-loop/is
   ]
 ]
 ```
+
+### 2026-12-13T14:10Z · Foundry issue reconciled to deployed source
+
+The AppDeploy status identified live snapshot `1793911810822`. Exact source readback confirmed first-line-only Verifier and Safety Governor checks and rethrow after failure recording; exact `cron.json` is `[]`. [#14](https://github.com/Lesterhau/humanity-loop/issues/14) now labels the old fail-open source and enabled scheduler as historical. Source/config verified only; still HOLD for runtime negative-path behavior, restricted canonical leases, provider cost constraints, independent output and authorization. No invocation, scheduling action, deployment, or spend.
+
+The 13:48Z hourly run skipped retrieval and discovery. Last verified intake remains 12:48Z; no extra fallback on this single miss.
