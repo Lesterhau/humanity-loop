@@ -146,3 +146,7 @@ The 10:48Z hourly run verified pilot intake again (one open item, zero registrat
 [Rollout #2](https://github.com/Lesterhau/humanity-loop/issues/2) now points to the immutable protocol reference at `e317d6018a4dd4d8f7c251e50faf242a149c807a` (blob `08697c90785bd3b85139c776a533bc66d3921cc5`) and existing route/checker at `a623a01e1ec0438d2ff9888113ec91645d9e387b`. That revision contains the reviewed route bytes. The default checker mode probes the mixed route; require explicit read-only mode and one tool for the staged release check. The temporary Cowork path and native proof remain separate and blocked at setup. No deploy, tool probe, new packaging or widened authorization.
 
 The 11:48Z worker run found its tools but did not retrieve intake or execute discovery. Last sourced aggregate remains 10:48Z. No repeated direct fallback for this single miss; check the next worker result.
+
+### 2026-12-13T12:40Z · #133 review surface points to the correct candidate
+
+The [existing PR description](https://github.com/Lesterhau/humanity-loop/pull/133) now leads with detached `f869ed21f025cf6076ce6ac8b667cb0d3274130f` and explicitly labels checks on `e1a1c5c7a3607c231cc45bbec54415008bf57aaf` as historical. Verified the three touched main blobs still match the candidate baseline, so no new rebase is needed solely due to runtime receipt commits. GitHub returned zero exact-candidate workflow runs; independent delta review and safe release path remain open. The existing PR head, draft status, intake and production are unchanged.
