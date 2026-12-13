@@ -270,3 +270,9 @@ The rebuilt staging package ran on local Cloudflare Workerd in [this reproducibl
 ### 2026-12-13T21:40Z · Volunteer report fix prepared for release review
 
 [Draft #134](https://github.com/Lesterhau/humanity-loop/pull/134) identifies the current one-file candidate and verified rollback rather than directing a maintainer to its stale draft branch. The browser-tested page is unchanged, and the inverse restores only that file. No release or repeat test. Hourly Worker not due at this wake. Keep #57 parked pending its distinct hosted gate.
+
+### 2026-12-13T22:10Z · #96 exact gateway-first release and privacy-preserving rollback
+
+[Issue #96](https://github.com/Lesterhau/humanity-loop/issues/96) records the [gateway-only guard](https://github.com/Lesterhau/humanity-loop/commit/df6f1ea90dee8e1fe48a82e869e69343061c943d), [page change](https://github.com/Lesterhau/humanity-loop/commit/6389ff8a2439a7c3be363d2549fc4b32065eadc6), and [page-only rollback](https://github.com/Lesterhau/humanity-loop/commit/553dc704ff44a6c5fcb838469e6733e610bb08b4) based on `347240abef45486be8639d8bae34622d47b9af9e`. Both changed files match the earlier isolated Chromium test blobs. Exact readback and GitHub tree comparison show the rollback returns to the gateway-only tree: cached/rolled-back clients can still make optional requests, but the guarded gateway drops measurement instead of recording or linking it. Stage remains TESTED locally, not integrated. Next: independent review followed by an explicitly approved staging check before any release. No authoritative retention or deletion proof, no live or private-data action.
+
+The 21:48Z hourly run reported discovery only, one miss after verified 20:48Z intake. No fallback for one miss; latest private counts unknown. No worker change.
