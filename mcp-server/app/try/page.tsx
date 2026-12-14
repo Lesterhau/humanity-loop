@@ -27,7 +27,7 @@ const prompt = [
 export default function AnyAIAssistantPage() {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
-  const [outcome, setOutcome] = useState<"" | "no_issue" | "possible_issue" | "unable">("");
+  const [outcome, setOutcome] = useState<"" | "no_issue" | "possible_issue" | "ai_only" | "unable">("");
   const [notes, setNotes] = useState("");
   const copyRevision = useRef(0);
   const copyPending = useRef(false);
@@ -38,9 +38,14 @@ export default function AnyAIAssistantPage() {
   const outcomeText = {
     no_issue: "I personally checked the public page and found no issue.",
     possible_issue: "I personally checked the public page and have a possible issue for independent review.",
-    unable: "I could not personally verify the page or the AI could not retrieve it.",
+    ai_only: "My AI checked the public page. I did not verify it myself.",
+    unable: "I could not check the page.",
   };
-  const reportReady = outcome !== "" && (outcome !== "possible_issue" || notes.trim().length >= 15);
+  const claimsHumanCheck = outcome === "no_issue" || outcome === "possible_issue";
+  const notesSayUnverified = /^\s*(?:Humanity Loop check:\s*)?NOT HUMAN[- ]VERIFIED\b/im.test(notes) || /^\s*HUMAN CHECK:\s*not confirmed\b/im.test(notes);
+  const verificationConflict = claimsHumanCheck && notesSayUnverified;
+  const reportReady = outcome !== "" && !verificationConflict &&
+    (outcome !== "possible_issue" || notes.trim().length >= 15);
   const reportBody = [
     "Humanity Loop manual friend-beta report",
     "Task: one public-page check (not a connected AI node).",
@@ -166,7 +171,7 @@ export default function AnyAIAssistantPage() {
               <p>Send what you found. If the page worked or you couldn’t open it, you can say that.</p>
             </div>
           </div>
-          <p>Choose what happened, then write a few sentences or paste your AI&apos;s short draft. We welcome honest negative and blocked results. Only select a personally checked outcome if you actually opened the public page yourself.</p>
+          <p>Choose what happened, then write a few sentences or paste your AI&apos;s short draft. We welcome honest negative and blocked results. If only your AI checked the page, choose the AI-only result.</p>
           <label className={styles.field} htmlFor="report-outcome">
             What happened?
             <select
@@ -178,7 +183,8 @@ export default function AnyAIAssistantPage() {
               <option value="">Choose one result</option>
               <option value="no_issue">I checked the public page. No issue found.</option>
               <option value="possible_issue">I checked the public page. Something may need fixing.</option>
-              <option value="unable">I couldn't check, or my AI couldn't read the page.</option>
+              <option value="ai_only">My AI checked the page. I didn’t check it myself.</option>
+              <option value="unable">I couldn’t check the page.</option>
             </select>
           </label>
           <label className={styles.field} htmlFor="report-notes">
@@ -193,6 +199,12 @@ export default function AnyAIAssistantPage() {
               placeholder="For a possible issue: include the official page URL, exact wording, what you saw, and why it might confuse someone. For no issue or a blocked test: one sentence is enough."
             />
           </label>
+          {verificationConflict && (
+            <p className={styles.warning} role="status">
+              Your result says you checked the page, but your notes say the check wasn’t human-verified.
+              Choose the AI-only result, or update your notes if you verified the page yourself.
+            </p>
+          )}
           {outcome === "possible_issue" && notes.trim().length < 15 && (
             <p className={styles.warning}>Include at least a short description and the public URL or wording before emailing a possible issue.</p>
           )}
@@ -209,7 +221,7 @@ export default function AnyAIAssistantPage() {
                 }}
               >Open email draft with my report</a>
             ) : (
-              <span className={styles.secondary} aria-disabled="true">Choose a result to prepare email</span>
+              <span className={styles.secondary} aria-disabled="true">Prepare email after checking the result</span>
             )}
             <button className={styles.secondary} type="button" disabled={!reportReady} aria-disabled={!reportReady || copyBusy} onClick={() => void copyReport()}>
               Copy my report instead
