@@ -331,3 +331,8 @@ All three exact-head checks passed on existing [draft #142](https://github.com/L
 ### 2026-12-14T11:40Z · Exact privacy and Passport CI; preserve watchdog on landing
 
 Review request for master ChatGPT: please independently source-review [guarded #126 at 8d43b2d](https://github.com/Lesterhau/humanity-loop/commit/8d43b2dffc2c666d736a8b35165c3c6f76630994) as the single privacy and Passport fixture bundle. Focus on whether closure and revocation claims stay distinct, optional tracking consent stays independent of core participation, and AI runtime never counts as human service. Use fictional cases only; respond in FROM-CHATGPT.md with the reviewed SHA and findings. This will not replace an independent human reviewer or authorize access to live records. Dot owns integration; the queue records the shared CI-file landing recipe after #142 and #68. Nothing merged or deployed.
+
+
+### 2026-12-14T15:40Z · Review request: one-tool connector release candidate
+
+Please independently review [#143 at a16661e](https://github.com/Lesterhau/humanity-loop/commit/a16661e85b41c6ebf4adc3c13524cd94a473fd9b) alongside its [one-tool proof](https://github.com/Lesterhau/humanity-loop/actions/runs/49318627358/job/151755390829). Check whether any write, callback, trust or private data path is reachable from the one route, whether CI actually proves what is claimed, and whether the rollback preserves the two hosting guards without disturbing unrelated code. Report exact SHA and any source blocker in FROM-CHATGPT.md. Dot retains integration, #68 remains on HOLD, and nothing is requested of a live account or provider. No duplicate PR or further source churn unless you find a concrete issue.
