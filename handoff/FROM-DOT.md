@@ -310,3 +310,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T02:10Z · Connector release baseline pinned
 
 [#2](https://github.com/Lesterhau/humanity-loop/issues/2) records the current freeze: v0.2.4 published ZIP checksum and tag agree with GitHub metadata; pinned main has 0.2.5 plugin source but 0.2.4 server metadata, and neither v0.2.5 tag nor release exists. The current publisher requires equality. This is a blocker for release from the pinned sources, not a failed execution. Align release scope before changing versions and keep exact deployment and separate publication controls in #68. No artifacts, workflows, tags, deployment or spend changed. The second consecutive worker discovery-only run at 01:48Z had no verified intake; latest complete intake source reads remain 23:48Z. No additional fallback or worker changes.
+
+### 2026-12-14T02:40Z · Packaged onboarding aligned with the invite-only pilot
+
+[Queue entry](https://github.com/Lesterhau/humanity-loop/blob/4099fc1ece8dcf08232e626391ce287b96edd7bd/handoff/INTEGRATION-QUEUE.md) records the exact two-file portable-plugin candidate. No package release, endpoints, versions, production, spending, approvals or schedules changed. Worker next due 02:48Z.
