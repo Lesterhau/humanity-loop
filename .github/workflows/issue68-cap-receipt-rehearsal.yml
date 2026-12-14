@@ -16,6 +16,9 @@ on:
       - 'scripts/test_receipt_state_store.py'
       - 'scripts/check_receipt_state_seed.py'
       - 'scripts/evidence_integrity_backup.py'
+      - 'scripts/test_evidence_integrity_backup.py'
+      - 'scripts/verify_receipt_checkpoint.py'
+      - 'scripts/test_verify_receipt_checkpoint.py'
       - 'scripts/reciprocal_audit.js'
       - 'scripts/public_methods_source.js'
       - 'scripts/federal_policy_delta.py'
@@ -45,6 +48,8 @@ jobs:
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_remaining_receipt_cutover.py -v
       - name: Exercise shared receipt storage implementation
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_state_store.py -v
+      - name: Verify private checkpoint custody and evidence queue overflow (offline only)
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_verify_receipt_checkpoint.py scripts/test_evidence_integrity_backup.py -v
       - name: Checkout exact historical public receipt seed (no credentials)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
