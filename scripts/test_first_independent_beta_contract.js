@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const s=fs.readFileSync('FIRST-INDEPENDENT-BETA.md','utf8');
 
 test('beta guide never treats an expired example as a guaranteed assignment',()=>{
- assert.match(s,/Texas WIC.*expired \*\*November 6, 2026\*\*/s);
+ assert.match(s,/no matching unexpired task and lease, stop/);
+ assert.match(s,/An open record does not guarantee a claimable lease/);
  assert.match(s,/Do only the Tier-0 task actually assigned by the live tool/);
  assert.match(s,/report `idle`/);
  assert.doesNotMatch(s,/intended first useful task is the \[Texas WIC/);
@@ -19,8 +20,18 @@ test('consent, retention and safe one-off work remain explicit',()=>{
  assert.match(s,/Do not schedule anything for this one-time beta/);
 });
 
-test('no invented permanent availability or impact from extension',()=>{
- assert.match(s,/December 5, 2026/);
- assert.match(s,/This dated inventory is informational and must not be treated as real-time availability/);
- assert.match(s,/zero node submissions/);
+test('registration is limited to invited first-time testers while the window is open',()=>{
+ const registration = s.split('\n').find(line => line.startsWith('2. '));
+ assert.ok(registration, 'missing registration step');
+ assert.match(registration,/not a personal invitation/);
+ assert.match(registration,/Stop if .*the current window has closed/);
+ assert.match(registration,/Use an existing valid pass/);
+ assert.match(registration,/registration may already have succeeded, stop and ask the reviewer privately/);
+ assert.match(registration,/Only a consenting, invited first-time tester should call/);
+});
+
+test('unknown submission delivery is not a retry, acceptance or impact signal',()=>{
+ assert.match(s,/delivery is unknown\. Do not submit again or register a second node/);
+ assert.match(s,/does not mean it was accepted/);
+ assert.match(s,/beneficiary impact only after separate verification/);
 });
