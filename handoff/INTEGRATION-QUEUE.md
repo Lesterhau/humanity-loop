@@ -9,6 +9,7 @@ Use this map to choose the next existing draft and avoid duplicate merges. Exact
 | Existing draft | Verified head prefix | Next decision / dependency |
 |---|---|---|
 | [#142](https://github.com/Lesterhau/humanity-loop/pull/142) · Release isolation and watchdog | `480ff006e2ec` | First production dependency. No merge until first-main Git deployment safety and applicable hosting eligibility are verified. |
+| [#143](https://github.com/Lesterhau/humanity-loop/pull/143) · One-tool public MCP endpoint | `64e8d711f40c` | Existing reviewed route/checker assembled into one draft; exact CI and #68 open. No distribution, publication or live endpoint. |
 | [#141](https://github.com/Lesterhau/humanity-loop/pull/141) · Closed-app test kit | `97631948f65d` | [All three standard PR checks passed](https://github.com/Lesterhau/humanity-loop/actions/runs/49288371279). They do not run the 40 offline kit cases or prove an app ran. Next: allowed scheduling and deletion controls; the $0 live attempt is unused. |
 | [#126](https://github.com/Lesterhau/humanity-loop/pull/126) · Privacy and Passport fictional fixtures | `8d43b2dffc2c` | Combine only after preserving #142 checks; independent fictional review and real retention are separate. #121 is evidence history, not a second landing. |
 | [#133](https://github.com/Lesterhau/humanity-loop/pull/133) · Connected pilot guides and reviewer packet | `3ff985d5b062` | Use this exact draft for independent delta review. #131 is review history, not a second merge target. |
@@ -421,3 +422,8 @@ The 11:48Z Hourly Worker result verified all five intake reads after two discove
 ### 2026-12-14T12:40Z · Put the reviewed Cowork test kit in its actual draft
 
 [Draft #141](https://github.com/Lesterhau/humanity-loop/pull/141) now points to [guarded head 9763194](https://github.com/Lesterhau/humanity-loop/commit/97631948f65d4a0d868472978da95e2db669acf6) on `ops/native-connector-evidence-review-20261211`. All five offline script blobs match the previously reviewed `934ec87c8968e4a4c7673dd0e078e82518260f75` exactly; that candidate passed 40 local tests. The exact comparison to `01db86532e3b80aa84f87152b86bba91c92ffb30` shows only those scripts and both Vercel guards. Initial deployment count zero and exact PR runs not yet listed. This removes the need to recover or piece together detached code. Next live gate is still the supported Cowork scheduling and removal controls on included usage. The single approved $0 live attempt is unconsumed; no new rehearsal, hosted connector, schedule, or production change.
+
+
+### 2026-12-14T13:40Z · Give the read-only connector one release lane
+
+The previously detached route and probe now live in [draft #143](https://github.com/Lesterhau/humanity-loop/pull/143) at `64e8d711f40c3bc4c0d55c9d9fa8f84883e38598`. Verified the two exact code blobs from `a623a01e1ec0438d2ff9888113ec91645d9e387b`, both deployment guards, preserved domain-challenge paths, and no publisher-trigger paths. Vercel returned zero exact-SHA deployments. Exact CI pending. This is the first release lane for the one-tool endpoint; #141 remains the separate offline operator kit, and the mixed connector and public catalog were not touched. Next: verify exact build, then no activation until #68 and the ingress/rollback controls are satisfied.
