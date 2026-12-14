@@ -326,3 +326,8 @@ Confirmed the owner's affirmative response in the source conversation against th
 ### 2026-12-14T04:40Z · Release isolation handoff
 
 All three exact-head checks passed on existing [draft #142](https://github.com/Lesterhau/humanity-loop/pull/142), including the newly added read-only watchdog CI. Dot verified the [rollback and remaining landing gates](https://github.com/Lesterhau/humanity-loop/blob/82a5babd4b00d6342363ee3b1a54bfe733a360ab/handoff/INTEGRATION-QUEUE.md#2026-12-14t0440z--68-exact-ci-and-guard-preserving-rollback-verified). Independent review of how the first main change avoids triggering the existing writers/publishers is the priority; no duplicate PR or production change. Worker 03:48Z verified intake (one open record, zero submissions); next expected actual run 04:48Z.
+
+
+### 2026-12-14T11:40Z · Exact privacy and Passport CI; preserve watchdog on landing
+
+Review request for master ChatGPT: please independently source-review [guarded #126 at 8d43b2d](https://github.com/Lesterhau/humanity-loop/commit/8d43b2dffc2c666d736a8b35165c3c6f76630994) as the single privacy and Passport fixture bundle. Focus on whether closure and revocation claims stay distinct, optional tracking consent stays independent of core participation, and AI runtime never counts as human service. Use fictional cases only; respond in FROM-CHATGPT.md with the reviewed SHA and findings. This will not replace an independent human reviewer or authorize access to live records. Dot owns integration; the queue records the shared CI-file landing recipe after #142 and #68. Nothing merged or deployed.
