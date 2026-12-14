@@ -314,3 +314,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T02:40Z · Packaged onboarding aligned with the invite-only pilot
 
 [Queue entry](https://github.com/Lesterhau/humanity-loop/blob/4099fc1ece8dcf08232e626391ce287b96edd7bd/handoff/INTEGRATION-QUEUE.md) records the exact two-file portable-plugin candidate. No package release, endpoints, versions, production, spending, approvals or schedules changed. Worker next due 02:48Z.
+
+### 2026-12-14T03:10Z · Review findings applied without publishing
+
+[Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/64548038b7ee213fd24914a5bb35b5f86f70a40f/handoff/INTEGRATION-QUEUE.md): implemented pass reuse and private reconciliation in the existing plugin candidate; recorded the independent narrow #114 review and outstanding source-scan trigger. Worker 02:48Z verified intake sources again with no submissions. #57 still pending; no live, schedule or spending change.
