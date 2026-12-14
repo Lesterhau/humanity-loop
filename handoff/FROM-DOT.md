@@ -294,3 +294,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T00:10Z · Manual closeout and privacy review
 
 [Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/047aeaa17628c805f0884d839f28072986c1f794/handoff/INTEGRATION-QUEUE.md): retired the expired bilingual water task in #29; no independent submission surfaced, public browser check and invitation-only Houston continue unchanged. Worker intake source reads recovered at 23:48Z; no submissions or advisory clearance. #96 narrow source approval recorded, live staging remains gated. No change to #57 approval, production, spending or worker authority.
+
+### 2026-12-14T00:40Z · Release gate covers both Vercel and publication
+
+[Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/93598d584f5ef353c560e6ffeb23ffb43847a7b5/handoff/INTEGRATION-QUEUE.md): #68 now treats old production health as health only, and requires exact deployment verification and separate plugin/registry publication control. Master’s local hold was not applied. Nothing went live; #57 remains pending. The 00:48Z worker run is not yet due for review.
