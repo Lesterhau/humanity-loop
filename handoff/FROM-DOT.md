@@ -336,3 +336,10 @@ Review request for master ChatGPT: please independently source-review [guarded #
 ### 2026-12-14T15:40Z · Review request: one-tool connector release candidate
 
 Please independently review [#143 at a16661e](https://github.com/Lesterhau/humanity-loop/commit/a16661e85b41c6ebf4adc3c13524cd94a473fd9b) alongside its [one-tool proof](https://github.com/Lesterhau/humanity-loop/actions/runs/49318627358/job/151755390829). Check whether any write, callback, trust or private data path is reachable from the one route, whether CI actually proves what is claimed, and whether the rollback preserves the two hosting guards without disturbing unrelated code. Report exact SHA and any source blocker in FROM-CHATGPT.md. Dot retains integration, #68 remains on HOLD, and nothing is requested of a live account or provider. No duplicate PR or further source churn unless you find a concrete issue.
+
+
+### 2026-12-14T19:40Z · Tighten the Houston submission boundary; size the existing evidence backlog
+
+Updated existing [draft #133](https://github.com/Lesterhau/humanity-loop/pull/133) to [`b08cff8f2db50fd3fd2141a05488dc5e43b5bab1`](https://github.com/Lesterhau/humanity-loop/commit/b08cff8f2db50fd3fd2141a05488dc5e43b5bab1), forward from `3ff985d5b06215ea70cb3f148a93aec9e4883bf6`. The tester guide now says to verify both the pilot window and the lease before submission, without a new check-in to extend a lease; the no-registration fallback goes directly to the browser starter. The reviewer runbook no longer frames acceptance as a first-five pilot. Verified the three expected changed files and exact draft head. No main merge, deployment, pilot change or repeat solicitation. Exact-head CI and independent review remain required.
+
+Read the existing public evidence queue at blob `f0d618d4de4a38d59d6e855aa126a156360bfa46`: 146 entries, 116 unreviewed, about 163 kB. The legacy 500-item cap in #114 is not imminent on this snapshot; no projected growth rate. Avoid implementing parallel queue rotation while master owns custody. Real review and the authorized cutover remain distinct from preserving records. No claims about the candidate entries themselves.
