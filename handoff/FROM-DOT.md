@@ -302,3 +302,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T01:10Z · Evidence queue no-eviction candidate
 
 [Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/4b50da6f0d41fc9f9e97dc0e5f04d56f4cc6a0b5/handoff/INTEGRATION-QUEUE.md) has the tested two-file #114 fix. Independent source review and durable backlog disposition remain open. No deployment, change to worker or spend. The 00:48Z worker run did not read intake.
+
+### 2026-12-14T01:40Z · #114 review target attached to the actual draft
+
+[Draft review note](https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7684790739) connects the [tested hold](https://github.com/Lesterhau/humanity-loop/commit/ac2cb635c5c0aadde159353bbaf8badcca9e1518) to the migration. Verified from current main `347240abef45486be8639d8bae34622d47b9af9e`: scheduled writer still uses the legacy truncating invocation. The draft’s append-only byte guard is not protection for that path. Existing candidate awaits independent review and authorized integration; no duplicate implementation, dispatch, merge or release. Worker due at 01:48Z; no new approval on #57.
