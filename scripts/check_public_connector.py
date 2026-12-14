@@ -9,7 +9,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ORIGIN = "https://humanity-loop.vercel.app"
 PATHS = {"canonical": "/api/mcp", "read-only": "/api/mcp-readonly"}
-SNAPSHOT_SOURCE = "https://github.com/Lesterhau/humanity-loop/blob/main/PROTOCOL.md"
+SNAPSHOT_SOURCE = "https://github.com/Lesterhau/humanity-loop/blob/e317d6018a4dd4d8f7c251e50faf242a149c807a/PROTOCOL.md"
 MAX_BODY = 256 * 1024
 
 class NoRedirect(HTTPRedirectHandler):
