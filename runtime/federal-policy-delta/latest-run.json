@@ -5,7 +5,7 @@
   "failures": [],
   "failuresCount": 0,
   "note": "Detection only. A delta is not a legal finding and must be neutrally reviewed before publication or escalation.",
-  "runAt": "2026-12-09T01:52:37.418640Z",
+  "runAt": "2026-12-14T06:28:43.059076Z",
   "schemaVersion": 1,
   "sourcesConfigured": 17
 }
