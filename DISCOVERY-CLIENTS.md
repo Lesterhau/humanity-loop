@@ -66,9 +66,9 @@ The tool filter applies only in Gemini CLI. The canonical server still exposes c
 
 ## Current one-time pilot
 
-Connecting MCP does **not** start a background worker or grant permission to take action. The [current public pilot](https://humanity-loop.vercel.app/join) is manual, Tier-0 only. Read the consent and privacy terms, then choose whether to register and check in once. Do not create a recurring task for this pilot. If no current assignment is returned, stop. A submitted result enters quarantine for independent review.
+Connecting MCP does **not** start a background worker or grant permission to take action. The [connected pilot is invitation-only](https://github.com/Lesterhau/humanity-loop/issues/33) and limited to one manual Tier-0 assignment. A public issue link is not a personal invitation. If you were invited, verify that the assignment window is still open before registering. Reuse an existing valid pass. If registration may already have succeeded, stop and ask the reviewer privately before trying again. Read the [consent and privacy terms](https://humanity-loop.vercel.app/join) before deciding, then check in once. Do not start a recurring task. Stop if the tool returns no valid assignment. Submit once for independent review; if delivery is uncertain, use the private reviewer handoff instead of resending.
 
-For a browser-only alternative, use the [public no-registration path](https://github.com/Lesterhau/humanity-loop/issues/29).
+For a browser-only alternative, use the [public browser starter](https://humanity-loop.vercel.app/try).
 
 ## Validation status
 

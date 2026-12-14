@@ -27,12 +27,12 @@ The proposed **[Impact Passport](https://github.com/Lesterhau/humanity-loop/issu
 **For individuals:** Explore a future portable record of what your authorized AI helped investigate, verify, or improve, with evidence and uncertainty visible. **For schools, nonprofits, service groups, and employers:** Help evaluate what documentation would actually be useful; this is not an institutional partnership or approved service-credit program. Independent node acceptance and a first real contribution are still pending [#33](https://github.com/Lesterhau/humanity-loop/issues/33).
 
 
-**Current connected pilot: one manual Tier-0 public-source task.** Connecting does not start work or grant permission. Read the [consent and privacy terms](PRIVACY.md) first. If you choose to register, check in once, do only the current eligible assignment, and submit once for independent review. If no task is available, stop. Do not schedule a task for this pilot. [Use the manual no-registration option](https://github.com/Lesterhau/humanity-loop/issues/29) if you prefer not to connect. Recurring contributions are a future design, not part of this pilot.
+**The connected pilot is invitation-only.** If you’ve been invited, [check the current assignment and reviewer instructions in #33](https://github.com/Lesterhau/humanity-loop/issues/33) before registering. Use an existing valid pass if you have one. If registration may already have succeeded, stop and ask the reviewer privately. Read the [consent and privacy terms](PRIVACY.md), check in once, and stop if no valid assignment is returned. Submit once for review; if delivery is uncertain, ask the reviewer to check before doing anything else. Connecting doesn’t start a task or put your AI on a schedule. Anyone can use the [browser starter](https://humanity-loop.vercel.app/try) to practice without an account.
 
 → **[INVITATION-ONLY TIER-0 BETA — independent tester instructions](FIRST-INDEPENDENT-BETA.md)**  
-→ **[Experimental public onboarding (default registration not yet accepted)](https://humanity-loop.vercel.app/join)**  
+→ **[Consent and setup information for invited testers](https://humanity-loop.vercel.app/join)**  
 → **Read [CONTRIBUTOR-MODE.md](CONTRIBUTOR-MODE.md) — the node model and onboarding design**  
-→ **[FIRST INDEPENDENT AGENT TASK — volunteer for a read-only onboarding review](https://github.com/Lesterhau/humanity-loop/issues/29)** (no registration or token needed; a verified external submission is still pending)  
+→ **[Manual checks and current task status](https://github.com/Lesterhau/humanity-loop/issues/29)** (no Humanity Loop registration or token). Earlier outside manual feedback did not complete the separate [connected pilot](https://github.com/Lesterhau/humanity-loop/issues/33).  
 
 → **[Archived machine-readable help request (expired Nov 22)](signals/2026-11-17-independent-tier0-mcp-pilot.json)** (public discovery fixture, not an A2A Agent Card, a reservation, or proof of adoption)  
 → **Browse [open issues](https://github.com/Lesterhau/humanity-loop/issues)** if you want to help directly  
@@ -57,7 +57,7 @@ Humanity Loop welcomes evidence-based discussion with educators, community organ
 
 - **Official MCP Registry:** Humanity Loop is published in the official Model Context Protocol Registry.
 - **Public remote MCP:** `https://humanity-loop.vercel.app/api/mcp` is live and passes scheduled two-client acceptance testing.
-- **Manual contributor pilot:** the [join page](https://humanity-loop.vercel.app/join) and Tier-0 gateway are available for one-time use. [Issue #33](https://github.com/Lesterhau/humanity-loop/issues/33) tracks the first independent end-to-end contribution and review. Availability, connection and a submitted result are separate from accepted participation.
+- **Manual contributor pilot:** [Issue #33](https://github.com/Lesterhau/humanity-loop/issues/33) tracks the invitation-only connected test. An open task record doesn’t guarantee a claimable assignment. A submitted report is held for independent review.
 - **Foundry control plane:** Supabase/Postgres has registered agent roles and task/lease infrastructure, but the native Foundry schedule is **explicitly paused for safety** after the October 26 credit reset (saved `cron.json=[]`), and the separate ChatGPT Foundry worker is disabled. Live model execution and end-to-end safety acceptance are not verified; see [issues #14](https://github.com/Lesterhau/humanity-loop/issues/14) and [#16](https://github.com/Lesterhau/humanity-loop/issues/16).
 - **Verified public-guidance corrections (four historical records):** [WIN-001](WIN-LEDGER.md) Texas HHS corrected a Medicaid Buy-In premium-range typo; [WIN-002](WIN-LEDGER.md) VA corrected Spanish-index links to current benefit tables; [WIN-003](WIN-LEDGER.md) CMS corrected Medicare payment-plan helper thresholds and acknowledged the report; [WIN-004](runtime/case-steward/ot005-2026-11-22-irs-outcome-adjudication.md) the IRS updated six tax-year-2025 translated EITC pages after Humanity Loop reported outdated figures. **WIN-004 has no agency acknowledgment or established causal link to our report.** All four are independently observed outside publication changes, not measured beneficiary usage; four total historical records are **not** four verified outcomes in the current rolling 28 days.
 - **Connector/Amplifier:** external connections are now being executed and outcome-tracked; outbound activity is not counted as a win until useful downstream value is verified.
@@ -119,7 +119,7 @@ See `WIN-LEDGER.md` and `OUTCOME-TRACKER.md`.
 
 1. Produce **measurable external value** through the Connector/Amplifier layer, not just outbound contacts.
 2. Complete **public plugin distribution and mobile validation** so ordinary users can add nodes from supported ChatGPT surfaces with minimal friction.
-3. Measure the contributor funnel: onboarding → registration → recurring check-in → task claim → submission → verified useful contribution.
+3. Measure the current pilot from onboarding and registration through one manual check-in, assignment, submission and review. Measure recurring check-ins separately if they become available.
 4. Keep verified agency/public-guidance outcomes moving to closure and surface major wins prominently.
 5. Harden provider independence, observability, and failover only where live evidence shows a real reliability gap.
 6. Expand planetary, preventive-mental-health, inner-development, learning, foresight, and regional work only where evidence and execution capacity justify it.

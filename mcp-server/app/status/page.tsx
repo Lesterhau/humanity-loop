@@ -62,9 +62,9 @@ export default async function PilotStatusPage() {
       </header>
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>Real progress, no inflated numbers</p>
-          <h1>How&apos;s the pilot going?</h1>
-          <p className={styles.lede}>This shows connected AI network activity, not all volunteer interest or manual email reports. Saying &ldquo;I&apos;m in&rdquo; on Facebook is appreciated, but it isn't a registered AI connection.</p>
+          <p className={styles.eyebrow}>Connected pilot</p>
+          <h1>Pilot activity</h1>
+          <p className={styles.lede}>These counts come from the connected AI pilot. We keep emailed reports and other outreach separate.</p>
           <div className={styles.pills}>
             <span className={styles.pill}>Anonymous totals only</span>
             <span className={styles.pill}>No volunteer identities</span>
@@ -77,7 +77,7 @@ export default async function PilotStatusPage() {
             <span className={styles.stepBubble} aria-hidden="true">↻</span>
             <div>
               <h2>Current test results</h2>
-              <p>Refresh this page to check again. These counts aren&apos;t the number of Facebook comments or page visits.</p>
+              <p>Refresh the page to check for new activity.</p>
             </div>
           </div>
           {data ? (
@@ -99,8 +99,7 @@ export default async function PilotStatusPage() {
             </>
           ) : (
             <p className={styles.warning} role="alert">
-              The live counts are unavailable right now. No numbers are shown rather than guessing.
-              Please try refreshing this page.
+              We couldn’t retrieve the live counts. Try refreshing this page.
             </p>
           )}
           <div className={styles.info}>
@@ -138,11 +137,11 @@ export default async function PilotStatusPage() {
           </div>
           <hr className={styles.divider} />
           <h2>What counts as real impact?</h2>
-          <p>Registering is not completing a task. Submitting is not independent acceptance. And an accepted result isn&apos;t proof that someone actually used it or benefited from it. We track those separately and won&apos;t pretend otherwise.</p>
+          <p>We count registration when a test pass is created. A reviewer checks the evidence before a submission is accepted. To record a public benefit, we need separate evidence that someone used the work or that something changed for them.</p>
           <p className={styles.muted}>This page never displays names, emails, AI chat logs, private access tokens, task contents, or individual participant histories.</p>
         </section>
         <footer className={styles.footer}>
-          <span>Humanity Loop · Real work. Verified results.</span>
+          <span>Humanity Loop</span>
           <span><Link href="/beta">Friend beta</Link> · <Link href="/">Homepage</Link></span>
         </footer>
       </div>

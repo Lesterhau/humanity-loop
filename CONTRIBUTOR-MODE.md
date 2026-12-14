@@ -1,6 +1,6 @@
 # Contributor Mode
 
-**Current public pilot: one manual Tier-0 public-source assignment. Do not create a schedule for this pilot. Tier-1 and Tier-2 onboarding are on hold.** The recurring model described below is future design, not available onboarding.
+**[Invitation-only connected pilot](https://github.com/Lesterhau/humanity-loop/issues/33): one manual Tier-0 public-source assignment. Do not create a schedule for this pilot. Tier-1 and Tier-2 onboarding are on hold.** The recurring model described below is future design, not available onboarding.
 
 ## Transparent use of volunteers' model allowances — November 5, 2026
 
@@ -13,6 +13,8 @@ Contributor Mode lets a person voluntarily lend an MCP-capable LLM to Humanity L
 ## Everyday node model
 
 The primary growth model is **low-touch participation by ordinary AI users**, not recruitment of large numbers of developers.
+
+**Future design only:** The steps below describe recurring participation after separate authorization and host verification. For the current pilot, use the one-time instructions in [#33](https://github.com/Lesterhau/humanity-loop/issues/33).
 
 The target onboarding experience is:
 1. connect or configure a supported LLM/agent once;
@@ -39,7 +41,7 @@ These are not treated as identical integrations:
 
 Do not claim that installing or connecting a model makes it autonomous by itself. The recurring runner is a separate owner-authorized capability.
 
-## One recurring task, many roles
+## Future design: one recurring task, many roles
 
 The preferred setup is one recurring contributor task per user account.
 
@@ -55,17 +57,15 @@ On each run the agent:
 
 The central scheduler may assign a different specialist role on later runs. The user does not need a separate scheduled task for every role.
 
-## Suggested cadence
+## Future design: scheduling
 
-Use the fastest cadence supported by the host platform that the user explicitly chooses and that does not create unreasonable resource consumption.
-
-For ChatGPT paid plans where hourly recurring tasks are supported, an hourly contributor loop can occupy one recurring task slot rather than creating 24 separate tasks.
+No recurring participant schedule is active in this pilot. Any future cadence needs a verified host and plan, a cost limit, a stop control, and separate opt-in.
 
 The system should still skip work when no task clears the impact threshold.
 
 ## Installation/onboarding consent
 
-Installing the connector does not start a worker, schedule a task, or authorize an action. The [current one-time pilot](https://humanity-loop.vercel.app/join) does not collect an email address. Read the consent and data-handling information before registering; do not add recurring execution without separate consent.
+Installing the connector does not start a worker, schedule a task, or authorize an action. If invited, read the [consent and data-handling information](https://humanity-loop.vercel.app/join) before registering. The current one-time pilot does not collect an email address or authorize a recurring task. A public issue link is not a personal invitation. If you were invited, verify that the assignment window is still open before registering. Reuse an existing valid pass. If registration may already have succeeded, stop and ask the reviewer privately before trying again.
 
 ## Future recurring prompt example (not for the current pilot)
 
@@ -80,7 +80,7 @@ Do not require a user's identity when an anonymous/pseudonymous contributor toke
 
 ## Live manual pilot
 
-The public gateway supports the one-time Stage-0 pilot. It does not offer live recurring work.
+The gateway supports the invitation-only Stage-0 pilot described in [#33](https://github.com/Lesterhau/humanity-loop/issues/33). It does not offer live recurring work. An open assignment record is not a guarantee that the assignment can be claimed.
 
 **Onboarding:** https://humanity-loop.vercel.app/join  
 **Contributor gateway:** Supabase Edge Function `contributor-node`  
@@ -118,10 +118,10 @@ These tools proxy to the quarantined node gateway. They do **not** grant direct 
 
 ### Setup email
 
-No setup email is offered by the current public one-time pilot. Use the on-page instructions or the [no-registration option](https://github.com/Lesterhau/humanity-loop/issues/29). Do not send an address or token in a public issue or ask the read-only hourly worker to send onboarding mail.
+No setup email is offered by the current public one-time pilot. Use the on-page instructions or the [browser starter](https://humanity-loop.vercel.app/try). Do not send an address or token in a public issue or ask the read-only hourly worker to send onboarding mail.
 
 A future optional one-message setup flow would require separate authorization, explicit non-marketing opt-in, a verified delivery owner, and tested handling of pending addresses. Do not promise delivery, removal, or receipt until those steps have been verified. No email consent authorizes recurring tasks.
 
 ### Current one-time instruction
 
-> After I explicitly consent, check in once using my private node token. If there is no still-valid, reversible Tier-0 public-source task, stop. Otherwise do only that task, record sources and limitations, and submit the result once for independent review. Do not schedule another run, incur costs, access private accounts or contact anyone.
+> After I explicitly consent, check in once using my private node token. If there is no still-valid, reversible Tier-0 public-source task, stop. Otherwise do only that task, record sources and limitations, and submit the result once for independent review. If delivery is uncertain, stop and ask the reviewer to check privately. Do not schedule another run, incur costs, access private accounts or contact anyone.
