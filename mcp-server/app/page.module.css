@@ -153,3 +153,9 @@
 @media(max-width:900px){.page .heroInner{grid-template-columns:1fr;padding-top:64px;padding-bottom:122px}.page .heroVisual{min-height:270px;margin:10px auto 0}.page .orbit{height:260px;width:260px;min-width:260px;min-height:260px}.page .hero h1{font-size:clamp(3.1rem,9vw,5.7rem)}}
 @media(max-width:520px){.page .section{padding-top:70px;padding-bottom:77px}.page .heroInner{padding-top:61px;padding-bottom:100px}.page .heroVisual{min-height:225px}.page .orbit{width:205px;height:205px;min-width:205px;min-height:205px}.page .core{width:90px;height:90px;font-size:3.3rem}.page .hero h1{font-size:clamp(2.75rem,11vw,3.6rem)}.page .card,.page .panel{padding:24px;box-shadow:5px 5px 0 #0a0a0e}.page .navLinks{justify-content:space-between}.page .navLinks a{font-size:.79rem}.page .section h2{font-size:2.55rem}}
 @media(prefers-reduced-motion:reduce){.page .button:hover,.page .navJoin:hover{transform:none;transition:none}}
+
+/* Homepage evidence section. */
+.page .proofHero{grid-template-columns:1fr;padding-bottom:clamp(3rem,7vw,5rem)}
+.page .proofHero h1{max-width:20ch}
+.proofLink,.proofSources a{color:inherit;text-decoration:underline;text-underline-offset:.24em}
+.proofSources{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem}

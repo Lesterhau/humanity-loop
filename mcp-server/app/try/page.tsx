@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styles from "../pilot.module.css";
 
 const sourceUrl = "https://www.usa.gov/benefits";
@@ -29,6 +29,9 @@ export default function AnyAIAssistantPage() {
   const [copyFailed, setCopyFailed] = useState(false);
   const [outcome, setOutcome] = useState<"" | "no_issue" | "possible_issue" | "unable">("");
   const [notes, setNotes] = useState("");
+  const copyRevision = useRef(0);
+  const copyPending = useRef(false);
+  const [copyBusy, setCopyBusy] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
   const [reportCopyFailed, setReportCopyFailed] = useState(false);
   const [reportEmailSelected, setReportEmailSelected] = useState(false);
@@ -52,15 +55,23 @@ export default function AnyAIAssistantPage() {
     encodeURIComponent(reportSubject) + "&body=" + encodeURIComponent(reportBody);
 
   async function copyReport() {
-    if (!reportReady) return;
+    if (!reportReady || copyPending.current) return;
+    copyPending.current = true;
+    const revision = copyRevision.current;
+    setCopyBusy(true);
     setReportEmailSelected(false);
     try {
       await navigator.clipboard.writeText(reportBody);
+      if (revision !== copyRevision.current) return;
       setReportCopied(true);
       setReportCopyFailed(false);
     } catch {
+      if (revision !== copyRevision.current) return;
       setReportCopied(false);
       setReportCopyFailed(true);
+    } finally {
+      copyPending.current = false;
+      setCopyBusy(false);
     }
   }
 
@@ -87,12 +98,10 @@ export default function AnyAIAssistantPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>No plugins. No coding. One small task.</p>
-          <h1>Use any AI to help. Or do it yourself.</h1>
+          <p className={styles.eyebrow}>One-time browser task</p>
+          <h1>Check one link or instruction on USA.gov</h1>
           <p className={styles.lede}>
-            ChatGPT, Claude, Gemini, Copilot, Grok, Perplexity, or another AI?
-            You can use any of them for one public-page check. No plugin,
-            coding, or special setup. No AI at all? You can do the check yourself.
+            Use the assistant you already have, or open the page yourself. You won’t need a connector.
           </p>
           <div className={styles.pills}>
             <span className={styles.pill}>About 10–15 minutes</span>
@@ -112,10 +121,7 @@ export default function AnyAIAssistantPage() {
             </div>
           </div>
           <div className={styles.softNote}>
-            <strong>Not using ChatGPT?</strong> That's fine. This same prompt
-            works with other AI assistants too. <strong>Not using any AI?</strong>
-            Open the USA.gov link in step 2, pick one public link or instruction
-            to check, and email what you observed in step 3.
+            You can paste the prompt into your usual AI app. If you’d rather check the page yourself, start at step 2.
           </div>
           <div className={styles.buttonRow}>
             <button className={styles.primary} type="button" onClick={() => void copyPrompt()}>
@@ -139,7 +145,7 @@ export default function AnyAIAssistantPage() {
           </div>
           <p>
             Starting website: <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-              USA.gov — government benefits
+              Government benefits on USA.gov
             </a>. Pick one link or instruction to inspect.
             If your AI cannot browse, you can simply open
             {" "}<a href="https://www.usa.gov/help-with-utility-bills" target="_blank" rel="noopener noreferrer">USA.gov&apos;s help-with-utility-bills page</a>
@@ -157,7 +163,7 @@ export default function AnyAIAssistantPage() {
             <span className={styles.stepBubble} aria-hidden="true">3</span>
             <div>
               <h2>Send us the short report</h2>
-              <p>Report what you checked, an honest &ldquo;no problem found,&rdquo; or why you couldn&apos;t check. All three help us improve the test.</p>
+              <p>Send what you found. If the page worked or you couldn’t open it, you can say that.</p>
             </div>
           </div>
           <p>Choose what happened, then write a few sentences or paste your AI&apos;s short draft. We welcome honest negative and blocked results. Only select a personally checked outcome if you actually opened the public page yourself.</p>
@@ -167,7 +173,7 @@ export default function AnyAIAssistantPage() {
               id="report-outcome"
               className={styles.select}
               value={outcome}
-              onChange={(event) => { setOutcome(event.target.value as typeof outcome); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
+              onChange={(event) => { copyRevision.current++; setOutcome(event.target.value as typeof outcome); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
             >
               <option value="">Choose one result</option>
               <option value="no_issue">I checked the public page. No issue found.</option>
@@ -183,7 +189,7 @@ export default function AnyAIAssistantPage() {
               rows={5}
               maxLength={1200}
               value={notes}
-              onChange={(event) => { setNotes(event.target.value); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
+              onChange={(event) => { copyRevision.current++; setNotes(event.target.value); setReportCopied(false); setReportCopyFailed(false); setReportEmailSelected(false); }}
               placeholder="For a possible issue: include the official page URL, exact wording, what you saw, and why it might confuse someone. For no issue or a blocked test: one sentence is enough."
             />
           </label>
@@ -196,6 +202,7 @@ export default function AnyAIAssistantPage() {
                 className={styles.primary}
                 href={mailto}
                 onClick={() => {
+                  copyRevision.current++;
                   setReportCopied(false);
                   setReportCopyFailed(false);
                   setReportEmailSelected(true);
@@ -204,7 +211,7 @@ export default function AnyAIAssistantPage() {
             ) : (
               <span className={styles.secondary} aria-disabled="true">Choose a result to prepare email</span>
             )}
-            <button className={styles.secondary} type="button" disabled={!reportReady} onClick={() => void copyReport()}>
+            <button className={styles.secondary} type="button" disabled={!reportReady} aria-disabled={!reportReady || copyBusy} onClick={() => void copyReport()}>
               Copy my report instead
             </button>
           </div>
@@ -233,7 +240,7 @@ export default function AnyAIAssistantPage() {
               />
             </div>
           )}
-          <p className={styles.muted}>The email button opens your mail app; it does not send anything until you review and send it. If you need to stop, just choose &ldquo;couldn&apos;t check&rdquo;. No fabricated findings required.</p>
+          <p className={styles.muted}>The email button opens your mail app with the draft. You decide whether to send it. If you can’t finish, choose &ldquo;couldn’t check.&rdquo;</p>
           <p className={styles.minor}>
             Any AI app is optional. A manual check is equally welcome, and
             "nothing wrong found" is an acceptable result.
@@ -258,7 +265,7 @@ export default function AnyAIAssistantPage() {
           </div>
         </section>
         <footer className={styles.footer}>
-          <span>Humanity Loop · Real work. Verified results.</span>
+          <span>Humanity Loop</span>
           <span><Link href="/status">Live pilot status</Link> · <Link href="/">Home</Link></span>
         </footer>
       </div>

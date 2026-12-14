@@ -1,85 +1,93 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-09T16:55:47.105232Z",
-  "status": "partial",
+  "runAt": "2026-12-13T17:56:05.742037Z",
+  "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 2,
-  "citationsExamined": 6,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
-  "failuresCount": 6,
-  "failures": [
+  "newRetractionsChecked": 6,
+  "citationsExamined": 86,
+  "candidateFindingsCount": 2,
+  "candidateFindings": [
     {
-      "stage": "citation_lookup",
-      "doi": "10.1111/jocn.17393",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1002/jcp.28064",
+      "noticeDoi": "10.1002/jcp.70262",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "33685348",
+      "citingTitle": "Clinical significance of long noncoding RNA MNX1-AS1 in human cancers: a meta-analysis of cohort studies and bioinformatics analysis based on TCGA datasets.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/33685348",
+      "status": "unreviewed"
     },
     {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.ceramint.2019.12.231",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.nima.2024.169172",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.heliyon.2023.e15016",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1080/01969722.2022.2145448",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1155/2013/957078",
-      "reason": "The read operation timed out"
+      "retractedDoi": "10.1016/j.anl.2025.12.003",
+      "noticeDoi": "10.1016/j.anl.2026.08.004",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "42108628",
+      "citingTitle": "Effectiveness of Customized Oral Appliances in Mild-to-Moderate Obstructive Sleep Apnea: A Systematic Review of Randomized Controlled Trials.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/42108628",
+      "status": "unreviewed"
     }
   ],
-  "coverageGapsCount": 7,
+  "failuresCount": 0,
+  "failures": [],
+  "coverageGapsCount": 9,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1209/0295-5075/96/37003",
+      "doi": "10.1016/j.commatsci.2026.114993",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2019.12.220",
+      "doi": "10.1016/j.optmat.2023.114159",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2019.12.094",
+      "doi": "10.1016/j.cie.2024.110775",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1007/s10904-019-01238-5",
+      "doi": "10.1016/j.is.2026.102727",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1002/slct.202405653",
+      "doi": "10.1016/j.ijhydene.2024.02.125",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01969722.2022.2129373",
+      "doi": "10.1016/j.ceramint.2023.01.215",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01969722.2022.2151172",
+      "doi": "10.1016/j.ceramint.2022.05.345",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.aggp.2025.100163",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.jneuroling.2026.101346",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

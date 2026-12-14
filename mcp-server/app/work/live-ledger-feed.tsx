@@ -50,24 +50,23 @@ export default function LiveLedgerFeed() {
     return () => { cancelled = true; };
   }, []);
   return (
-    <section className={styles.panel} aria-label="Source-linked live progress register" style={{ marginTop: 24 }}>
-      <span className={styles.number}>PUBLIC RECORDS · SOURCE-LINKED FEED</span>
-      <h3>What's changed since the last website update?</h3>
-      <p>The public register is read from Humanity Loop's reviewed GitHub records when you open this page. A new verified win or tracker status can appear here without editing the website's code. This is a record of documentation, not a real-time agency monitor.</p>
+    <section id="documented-corrections" className={styles.panel} aria-labelledby="documented-corrections-title" style={{ marginTop: 24 }}>
+      <h2 id="documented-corrections-title">{wins ? `${wins.length} documented public ${wins.length === 1 ? "correction" : "corrections"}` : "Documented public corrections"}</h2>
+      <p>This total comes from the <a href={github + "WIN-LEDGER.md"}>public win ledger</a>. Agencies made the changes. The records show which ones acknowledged our report.</p>
       {wins ? (
         <details>
-          <summary>Verified win ledger — {wins.length} records currently published</summary>
+          <summary>See the corrections in the ledger</summary>
           <ul>
             {wins.map(w => <li key={w.id}><strong>{w.id}:</strong> {w.title}</li>)}
           </ul>
           <p>New wins require independent evidence before anyone adds them to the ledger. <a href={github + "WIN-LEDGER.md"} target="_blank" rel="noopener noreferrer">Read the source record</a>.</p>
         </details>
-      ) : <p>The latest public win ledger could not be refreshed in this visit. The verified S.T.A.R. case examples above remain available.</p>}
+      ) : <p>The live count is unavailable. You can read the ledger or see the documented cases below.</p>}
       {cases ? (
         <details>
-          <summary>Outcome Tracker — {cases.length} tracked cases</summary>
+          <summary>See open and resolved cases ({cases.length} tracked)</summary>
           <ul>
-            {cases.map(c => <li key={c.id}><strong>{c.id}:</strong> {c.title} — <em>{c.status}</em></li>)}
+            {cases.map(c => <li key={c.id}><strong>{c.id}:</strong> {c.title}: <em>{c.status}</em></li>)}
           </ul>
           <p>Case titles and statuses reflect the published tracker, not independently confirmed fresh agency changes. <a href={github + "OUTCOME-TRACKER.md"} target="_blank" rel="noopener noreferrer">Inspect the exact current record</a>.</p>
         </details>
