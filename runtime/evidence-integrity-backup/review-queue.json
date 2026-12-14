@@ -2451,6 +2451,66 @@
       "europePmcUrl": "https://europepmc.org/article/MED/42108628",
       "status": "unreviewed",
       "detectedAt": "2026-12-13T17:56:05.742037Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.heliyon.2022.e08940",
+      "noticeDoi": "10.1016/j.heliyon.2022.e08940",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "42100310",
+      "citingTitle": "&lt;i&gt;Rhaponticum&lt;/i&gt; genus: a systematic review on traditional uses, phytochemical profiles and pharmacological activities.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/42100310",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-14T19:30:43.575084Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.heliyon.2022.e08915",
+      "noticeDoi": "10.1016/j.heliyon.2022.e08915",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "36647361",
+      "citingTitle": "Re: Impacts of smartphone radiation on pregnancy: A systematic review. <i>Heliyon 2022</i>, p.e08915.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36647361",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-14T19:30:43.575084Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.heliyon.2022.e08915",
+      "noticeDoi": "10.1016/j.heliyon.2022.e08915",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "36590475",
+      "citingTitle": "Response to a letter to the editor, \"Impact of smartphone radiation on pregnancy: A systematic review\".",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36590475",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-14T19:30:43.575084Z"
+    },
+    {
+      "retractedDoi": "10.1111/ijcp.14640",
+      "noticeDoi": "10.1155/ijcp/9831016",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "34309989",
+      "citingTitle": "Effect of age of COVID-19 inpatient on the severity of the disease: A meta-analysis.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/34309989",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-14T19:30:43.575084Z"
     }
   ]
 }
