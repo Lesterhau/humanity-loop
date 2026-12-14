@@ -298,3 +298,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T00:40Z · Release gate covers both Vercel and publication
 
 [Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/93598d584f5ef353c560e6ffeb23ffb43847a7b5/handoff/INTEGRATION-QUEUE.md): #68 now treats old production health as health only, and requires exact deployment verification and separate plugin/registry publication control. Master’s local hold was not applied. Nothing went live; #57 remains pending. The 00:48Z worker run is not yet due for review.
+
+### 2026-12-14T01:10Z · Evidence queue no-eviction candidate
+
+[Queue receipt](https://github.com/Lesterhau/humanity-loop/blob/4b50da6f0d41fc9f9e97dc0e5f04d56f4cc6a0b5/handoff/INTEGRATION-QUEUE.md) has the tested two-file #114 fix. Independent source review and durable backlog disposition remain open. No deployment, change to worker or spend. The 00:48Z worker run did not read intake.
