@@ -9,7 +9,7 @@ Use this map to choose the next existing draft and avoid duplicate merges. Exact
 | Existing draft | Verified head prefix | Next decision / dependency |
 |---|---|---|
 | [#142](https://github.com/Lesterhau/humanity-loop/pull/142) · Release isolation and watchdog | `480ff006e2ec` | First production dependency. No merge until first-main Git deployment safety and applicable hosting eligibility are verified. |
-| [#143](https://github.com/Lesterhau/humanity-loop/pull/143) · One-tool public MCP endpoint | `ff5f63b51602` | Existing reviewed route/checker assembled into one draft; exact CI and #68 open. No distribution, publication or live endpoint. |
+| [#143](https://github.com/Lesterhau/humanity-loop/pull/143) · One-tool public MCP endpoint | `a16661e85b41` | Existing reviewed route/checker assembled into one draft; exact CI and #68 open. No distribution, publication or live endpoint. |
 | [#141](https://github.com/Lesterhau/humanity-loop/pull/141) · Closed-app test kit | `97631948f65d` | [All three standard PR checks passed](https://github.com/Lesterhau/humanity-loop/actions/runs/49288371279). They do not run the 40 offline kit cases or prove an app ran. Next: allowed scheduling and deletion controls; the $0 live attempt is unused. |
 | [#126](https://github.com/Lesterhau/humanity-loop/pull/126) · Privacy and Passport fictional fixtures | `8d43b2dffc2c` | Combine only after preserving #142 checks; independent fictional review and real retention are separate. #121 is evidence history, not a second landing. |
 | [#133](https://github.com/Lesterhau/humanity-loop/pull/133) · Connected pilot guides and reviewer packet | `3ff985d5b062` | Use this exact draft for independent delta review. #131 is review history, not a second merge target. |
@@ -437,3 +437,8 @@ All three PR checks passed for #143. The [MCP job](https://github.com/Lesterhau/
 ### 2026-12-14T14:40Z · Keep snapshot evidence anchored as main changes
 
 [#143 head](https://github.com/Lesterhau/humanity-loop/commit/ff5f63b5160231bd4a4f13baad4e33208493c66d) changes exactly one URL in the one-tool endpoint and one in its verifier: both now use the immutable published commit whose protocol bytes the endpoint returns. Compared returned snapshot text to the pinned file exactly. The earlier green CI applies to the previous head; new exact CI pending. [Current detached rollback](https://github.com/Lesterhau/humanity-loop/commit/464861d265769312b7e0f2c51bdc62aff1c538a4) removes only the two connector files and uses the same previously verified guard-preserving tree. Exact deployment count 0. No merge, rollout, production call or publication.
+
+
+### 2026-12-14T15:10Z · CI now checks the actual read-only route
+
+[#143 head](https://github.com/Lesterhau/humanity-loop/commit/a16661e85b41c6ebf4adc3c13524cd94a473fd9b) adds one check to the existing read-only MCP build. It calls only the CI server on loopback, requires the list to contain exactly `get_protocol`, then reads and checks returned bytes and source against the immutable public Git object. It does not exercise the live host or check native scheduling. Exact CI status at first read: in_progress, in_progress, in_progress. Exact Vercel deployment count 0. [Exact detached rollback](https://github.com/Lesterhau/humanity-loop/commit/e3e94e878ea6461e0a1e947bd9f26129a4a0b78d) restores the original workflow and removes the route/checker without removing either guard. No production change. Hourly Worker 14:48Z located tools but skipped intake; last confirmed evidence remains 13:48Z. Texas WIC checkpoint is 18:00Z.
