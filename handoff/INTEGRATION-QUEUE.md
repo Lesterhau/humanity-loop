@@ -2,6 +2,24 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## Active landing map — 2026-12-14T13:10Z
+
+Use this map to choose the next existing draft and avoid duplicate merges. Exact current branch wins over any detached artifact below. Re-read main and the named PR before changes. Never treat green CI or an old authorization as deployment authority.
+
+| Existing draft | Verified head prefix | Next decision / dependency |
+|---|---|---|
+| [#142](https://github.com/Lesterhau/humanity-loop/pull/142) · Release isolation and watchdog | `480ff006e2ec` | First production dependency. No merge until first-main Git deployment safety and applicable hosting eligibility are verified. |
+| [#141](https://github.com/Lesterhau/humanity-loop/pull/141) · Closed-app test kit | `97631948f65d` | [All three standard PR checks passed](https://github.com/Lesterhau/humanity-loop/actions/runs/49288371279). They do not run the 40 offline kit cases or prove an app ran. Next: allowed scheduling and deletion controls; the $0 live attempt is unused. |
+| [#126](https://github.com/Lesterhau/humanity-loop/pull/126) · Privacy and Passport fictional fixtures | `8d43b2dffc2c` | Combine only after preserving #142 checks; independent fictional review and real retention are separate. #121 is evidence history, not a second landing. |
+| [#133](https://github.com/Lesterhau/humanity-loop/pull/133) · Connected pilot guides and reviewer packet | `3ff985d5b062` | Use this exact draft for independent delta review. #131 is review history, not a second merge target. |
+| [#134](https://github.com/Lesterhau/humanity-loop/pull/134) · Report copy fallback | `3f8127c3da31` | Validated clipboard fallback; remains independent of broad website copy and cannot bypass #68. |
+| [#125](https://github.com/Lesterhau/humanity-loop/pull/125) · Foundry explicit admission checks | `0f388277df10` | Verified offline controls only; live hard spend stop and authority remain open. |
+| [#112](https://github.com/Lesterhau/humanity-loop/pull/112) · Foundry restricted lease rehearsal | `55b963d83f9a` | Disposable PostgreSQL evidence only; live executor acceptance remains HOLD. |
+
+#120 and #124 retain earlier case-queue work and evidence. Do not land them alongside #142 without checking the remaining distinct cases against the then-current main. #139 and #140 stay separate from the connector-first launch gate. Independent reviewer work on #126 has been requested through FROM-DOT.md; absence of a reply is not rejection or sign-off.
+
+## Original inventory and receipt history
+
 | Priority / deliverable | Owner & evidence-backed stage | Blocker and next executable action | Completion |
 |---|---|---|---|
 | 1. Native closed-app connector, Claude Cowork | Dot — DESIGNED for native run; TESTED offline staging and receipt checker [PR #141](https://github.com/Lesterhau/humanity-loop/pull/141). Earlier Cloudflare transport independently VERIFIED and retired; no native run. | Existing approval covers exactly one $0 isolated Cowork test; editor/usage browser restriction blocked before provisioning. Do not bypass. Proceed only with supported current UI, included capacity/paid credits off, exact first run and guaranteed disable/delete before second run and 3h cutoff. Use fixed public protocol, no local files or extra tools. | Native start + tool result + finish after closure; no new charge; task, connector and Worker removed before deadlines. |
