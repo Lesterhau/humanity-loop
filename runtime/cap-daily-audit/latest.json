@@ -1,50 +1,62 @@
 {
   "alertsChecked": 250,
   "bySeverity": {
-    "advisory": 3,
+    "advisory": 2,
     "error": 0,
-    "warning": 0
+    "warning": 2
   },
   "findings": [
     {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.001.1",
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.97c2baa3fa1a43d68d9c28b80d1f3bb795dc6cc3.001.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Flood Warning",
+      "firstSeen": "2026-12-14T05:49:07.961838Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-13T21:42:00-05:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.97c2baa3fa1a43d68d9c28b80d1f3bb795dc6cc3.001.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.363a4b6d8584018d6afebaeb9c3c95337262ca49.001.1",
+      "detail": "The separate CAP instruction field is absent. Review the full alert text and linked guidance before concluding that protective advice is missing.",
+      "event": "Flood Warning",
+      "firstSeen": "2026-12-14T05:49:07.961838Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-13T21:41:00-05:00",
+      "severity": "warning",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.363a4b6d8584018d6afebaeb9c3c95337262ca49.001.1",
+      "status": "open",
+      "title": "Immediate alert lacks separate CAP instruction field"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9c67bbc161d4822923c197749569a3cdf4a435aa.001.1",
       "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
       "event": "Rip Current Statement",
-      "firstSeen": "2026-12-13T06:01:44.329039Z",
+      "firstSeen": "2026-12-14T05:49:07.961838Z",
       "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-12T20:27:00-04:00",
+      "sent": "2026-12-13T21:40:00-04:00",
       "severity": "advisory",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.001.1",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9c67bbc161d4822923c197749569a3cdf4a435aa.001.1",
       "status": "open",
       "title": "Long sentence in instruction"
     },
     {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.003.1",
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9c67bbc161d4822923c197749569a3cdf4a435aa.002.1",
       "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
       "event": "Rip Current Statement",
-      "firstSeen": "2026-12-13T06:01:44.329039Z",
+      "firstSeen": "2026-12-14T05:49:07.961838Z",
       "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-12T20:27:00-04:00",
+      "sent": "2026-12-13T21:40:00-04:00",
       "severity": "advisory",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.003.1",
-      "status": "open",
-      "title": "Long sentence in instruction"
-    },
-    {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.002.1",
-      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
-      "event": "Rip Current Statement",
-      "firstSeen": "2026-12-13T06:01:44.329039Z",
-      "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-12T20:27:00-04:00",
-      "severity": "advisory",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c44f32f9e821f593ff56826c89dcaa73a1ceb187.002.1",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9c67bbc161d4822923c197749569a3cdf4a435aa.002.1",
       "status": "open",
       "title": "Long sentence in instruction"
     }
   ],
-  "findingsCount": 3,
-  "runAt": "2026-12-13T06:01:44.329039Z",
+  "findingsCount": 4,
+  "runAt": "2026-12-14T05:49:07.961838Z",
   "schemaVersion": 1,
   "source": "https://api.weather.gov/alerts/active"
 }
