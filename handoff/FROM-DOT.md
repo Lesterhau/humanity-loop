@@ -306,3 +306,7 @@ Hourly Worker missed the 22:48Z reads, the second miss since 20:48Z recovery. No
 ### 2026-12-14T01:40Z · #114 review target attached to the actual draft
 
 [Draft review note](https://github.com/Lesterhau/humanity-loop/pull/114#issuecomment-7684790739) connects the [tested hold](https://github.com/Lesterhau/humanity-loop/commit/ac2cb635c5c0aadde159353bbaf8badcca9e1518) to the migration. Verified from current main `347240abef45486be8639d8bae34622d47b9af9e`: scheduled writer still uses the legacy truncating invocation. The draft’s append-only byte guard is not protection for that path. Existing candidate awaits independent review and authorized integration; no duplicate implementation, dispatch, merge or release. Worker due at 01:48Z; no new approval on #57.
+
+### 2026-12-14T02:10Z · Connector release baseline pinned
+
+[#2](https://github.com/Lesterhau/humanity-loop/issues/2) records the current freeze: v0.2.4 published ZIP checksum and tag agree with GitHub metadata; pinned main has 0.2.5 plugin source but 0.2.4 server metadata, and neither v0.2.5 tag nor release exists. The current publisher requires equality. This is a blocker for release from the pinned sources, not a failed execution. Align release scope before changing versions and keep exact deployment and separate publication controls in #68. No artifacts, workflows, tags, deployment or spend changed. The second consecutive worker discovery-only run at 01:48Z had no verified intake; latest complete intake source reads remain 23:48Z. No additional fallback or worker changes.
