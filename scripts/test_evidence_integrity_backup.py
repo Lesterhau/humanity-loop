@@ -235,5 +235,47 @@ class EvidenceIntegrityBackupTests(unittest.TestCase):
         self.assertEqual(b["items"][1]["detectedAt"],"2026-10-20T22:00:00Z")
 
 
+    @staticmethod
+    def capacity_item(i):
+        return {"retractedDoi": f"fictional-{i}", "citingSource": "fixture",
+                "citingId": str(i), "status": "unreviewed"}
+
+    def test_legacy_capacity_keeps_existing_reviews_and_deduplicates_at_limit(self):
+        issues = [self.capacity_item(i) for i in range(499)]
+        issues[0]["status"] = "dismissed"
+        next_one = self.capacity_item(499)
+        at_limit = merge_review_queue({"items": issues}, [next_one], "fixture")
+        self.assertEqual(500, len(at_limit["items"]))
+        self.assertEqual(issues, at_limit["items"][:499])
+        self.assertEqual(at_limit, merge_review_queue(at_limit, [next_one], "later"))
+        with self.assertRaisesRegex(ValueError, "evidence_queue_capacity_hold"):
+            merge_review_queue(at_limit, [self.capacity_item(500)], "later")
+        self.assertEqual(500, len(at_limit["items"]))
+        self.assertEqual(501, len(merge_review_queue(
+            at_limit, [self.capacity_item(500)], "later", append_only=True)["items"]))
+
+    def test_burst_past_capacity_keeps_queue_receipt_and_dedup_state_unchanged(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from evidence_integrity_backup import main
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            original = {"review-queue.json": json.dumps({"items": [
+                self.capacity_item(i) for i in range(499)]}), "latest.json": "{}",
+                "state.json": "{}"}
+            for name, value in original.items():
+                (root / name).write_text(value, encoding="utf-8")
+            mock_report = {"candidateFindings": [self.capacity_item(499),
+                                                self.capacity_item(500)],
+                           "runAt": "fixture", "status": "ok", "newRetractionsChecked": 1,
+                           "candidateFindingsCount": 2, "failuresCount": 0, "coverageGapsCount": 0}
+            with patch("evidence_integrity_backup.scan", return_value=(mock_report, {"updatedAt": "fixture"})):
+                with self.assertRaisesRegex(ValueError, "evidence_queue_capacity_hold"):
+                    main(root=root)
+            for name, value in original.items():
+                self.assertEqual(value, (root / name).read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

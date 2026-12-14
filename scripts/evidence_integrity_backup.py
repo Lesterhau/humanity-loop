@@ -212,6 +212,9 @@ def scan(fetch=get_json, previous=None, now=None) -> tuple[dict, dict]:
     return report, state
 
 
+LEGACY_REVIEW_QUEUE_LIMIT = 500
+
+
 def merge_review_queue(existing: dict, candidates: list[dict], detected_at: str, *, append_only: bool = False) -> dict:
     items = list(existing.get("items") or [])
     keys = {(f.get("retractedDoi"), f.get("citingSource"), f.get("citingId")) for f in items}
@@ -220,13 +223,15 @@ def merge_review_queue(existing: dict, candidates: list[dict], detected_at: str,
         if key not in keys:
             items.append({**finding, "detectedAt": detected_at})
             keys.add(key)
+    if not append_only and len(items) > LEGACY_REVIEW_QUEUE_LIMIT:
+        raise ValueError("evidence_queue_capacity_hold: legacy review queue would exceed 500 items; custodian review required")
     return {"schemaVersion": 1,
             "description": "Unreviewed citation candidates, not verified clinical or misconduct findings",
-            "items": items if append_only else items[-500:]}
+            "items": items}
 
 
 def main(*, append_only: bool = False, root: Path | None = None) -> None:
-    # The existing scheduled command retains its historical behavior until cutover.
+    # Preserve the legacy ceiling until cutover without discarding existing items.
     root = ROOT if root is None else root
     root.mkdir(parents=True, exist_ok=True)
     state_path = root / "state.json"
