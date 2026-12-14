@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 MILESTONES = ("G1", "G2", "G3", "G4", "G5")
 STATES = {"active", "not_started", "blocked", "achieved"}
-CASE_STATES = {"pending_external_publication", "ready_for_review", "closed"}
+CASE_STATES = {"pending_external_publication", "ready_for_review", "closed", "parked_event_only"}
 REQUIRED_ROLES = ("source_url", "next_due_utc", "next_action", "id", "last_contact_utc")
 
 
@@ -37,6 +37,52 @@ def ledger_win_ids(text: str) -> list[str]:
     return re.findall(r"^## (WIN-\d{3,})\b", text, flags=re.MULTILINE)
 
 
+def validate_g2_receipts(stage: dict[str, Any]) -> None:
+    """Check review-record completeness, never authenticate external evidence."""
+    receipts = stage.get("case_receipts", [])
+    measured = stage.get("measured_case_completions_under_gate")
+    if not isinstance(receipts, list) or type(measured) is not int or measured != len(receipts):
+        raise ValueError("g2_receipt_count_mismatch")
+    cases, links = set(), set()
+    any_founder_independent = False
+    for receipt in receipts:
+        if not isinstance(receipt, dict):
+            raise ValueError("invalid_g2_case_receipt")
+        key = receipt.get("case_ref")
+        if not isinstance(key, str) or not re.fullmatch(
+            r"OT-\d{3}|research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md", key
+        ):
+            raise ValueError("invalid_g2_case_ref")
+        urls = [receipt.get("receipt_url"), receipt.get("verification_url")]
+        for url in urls:
+            if not isinstance(url, str):
+                raise ValueError("invalid_g2_receipt_source")
+            parsed = urlsplit(url)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("invalid_g2_receipt_source")
+        record_link, review_link = urls
+        if key in cases or any(link in links for link in urls):
+            raise ValueError("duplicate_g2_case_or_receipt")
+        if record_link == review_link:
+            raise ValueError("g2_missing_separate_verification")
+        cases.add(key)
+        links.update(urls)
+        if receipt.get("disposition") not in ("correction_verified", "adoption_verified"):
+            raise ValueError("g2_disposition_not_verified")
+        for name in ("paid_model_calls", "new_cash_spend_cents"):
+            if type(receipt.get(name)) is not int or receipt[name] != 0:
+                raise ValueError("g2_case_not_zero_cost")
+        founder = receipt.get("founder_operated_every_step")
+        if type(founder) is not bool:
+            raise ValueError("invalid_g2_founder_flag")
+        any_founder_independent |= not founder
+    if stage.get("status") == "achieved":
+        if len(receipts) < 2:
+            raise ValueError("g2_requires_two_case_receipts")
+        if not any_founder_independent:
+            raise ValueError("g2_founder_independence_not_recorded")
+
+
 def validate_and_select(config: dict[str, Any], win_ledger: str,
                         *, now: datetime) -> dict[str, Any]:
     if not isinstance(config, dict) or config.get("schema_version") != 1:
@@ -48,13 +94,18 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
     if not isinstance(end, dict) or not isinstance(end.get("acceptance"), dict):
         raise ValueError("missing_end_state")
     acceptance = end["acceptance"]
-    for attr in ("verified_outcomes_per_rolling_28_days",
-                 "independently_checked_regions", "reviewed_languages",
-                 "consecutive_days_operating_without_owner_manual_steps"):
-        if type(acceptance.get(attr)) is not int or acceptance[attr] < 1:
+    finish_line = {
+        "verified_outcomes_per_rolling_28_days": 4,
+        "independently_checked_regions": 3,
+        "reviewed_languages": 3,
+        "consecutive_days_operating_without_owner_manual_steps": 30,
+    }
+    for attr, target in finish_line.items():
+        if type(acceptance.get(attr)) is not int or acceptance[attr] != target:
             raise ValueError("invalid_finish_line")
-    if acceptance.get("unapproved_spend_usd") != 0 or acceptance.get("unapproved_high_risk_actions") != 0:
-        raise ValueError("safety_budget_floor_relaxed")
+    for attr in ("unapproved_spend_usd", "unapproved_high_risk_actions"):
+        if type(acceptance.get(attr)) is not int or acceptance[attr] != 0:
+            raise ValueError("safety_budget_floor_relaxed")
     baseline = config.get("baseline")
     if not isinstance(baseline, dict) or baseline.get("ledger") != "WIN-LEDGER.md":
         raise ValueError("missing_baseline_ledger")
@@ -78,13 +129,21 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
             raise ValueError("broken_prerequisite_chain")
         if stage.get("independent_volunteer_required") is not False:
             raise ValueError("external_volunteer_is_blocking")
+        if stage["id"] == "G2":
+            validate_g2_receipts(stage)
         if stage.get("status") == "achieved":
             if not isinstance(stage.get("proof_urls"), list) or not stage["proof_urls"]:
                 raise ValueError("achieved_gate_missing_proof")
             if set(stage["prerequisites"]) - achieved:
                 raise ValueError("achieved_without_prerequisite")
-            if stage["id"] == "G1" and len(wins) < stage.get("target_outcomes", 10**6):
-                raise ValueError("outcome_gate_without_external_win")
+            if stage["id"] == "G1":
+                if type(stage.get("target_outcomes")) is not int or stage["target_outcomes"] != 4:
+                    raise ValueError("g1_target_changed")
+                if len(wins) < stage["target_outcomes"]:
+                    raise ValueError("outcome_gate_without_external_win")
+            if stage["id"] in ("G3", "G4", "G5"):
+                # Until each gate has an explicit acceptance contract, a link cannot close it.
+                raise ValueError("later_gate_acceptance_contract_required")
             achieved.add(stage["id"])
         if stage.get("status") == "active" and set(stage["prerequisites"]) - achieved:
             raise ValueError("active_gate_before_prerequisite")
@@ -145,9 +204,20 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
     for case in cases:
         if not isinstance(case, dict) or any(k not in case for k in REQUIRED_ROLES):
             raise ValueError("case_missing_field")
-        if not isinstance(case["id"], str) or not re.fullmatch(r"OT-\d{3}",case["id"]):
+        case_id = case["id"]
+        candidate_ref = case.get("candidate_ref")
+        if case_id is None:
+            if not isinstance(candidate_ref, str) or not re.fullmatch(
+                r"research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md",
+                candidate_ref,
+            ):
+                raise ValueError("invalid_candidate_ref")
+        elif not isinstance(case_id, str) or not re.fullmatch(r"OT-\d{3}", case_id):
             raise ValueError("invalid_case_id")
-        ids.append(case["id"])
+        elif candidate_ref is not None:
+            raise ValueError("ambiguous_case_identity")
+        case_key = case_id if case_id is not None else candidate_ref
+        ids.append(case_key)
         if case.get("status") not in CASE_STATES:
             raise ValueError("invalid_case_state")
         url = urlsplit(case["source_url"])
@@ -159,16 +229,30 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
             raise ValueError("unsupervised_repeat_contact")
         if not isinstance(case["next_action"], str) or len(case["next_action"]) < 70:
             raise ValueError("unclear_action")
-        due = utc_date(case["next_due_utc"])
         last = utc_date(case["last_contact_utc"])
+        if case["status"] == "parked_event_only":
+            if case["next_due_utc"] is not None:
+                raise ValueError("parked_case_due_must_be_null")
+            if case.get("reopen_trigger") != "substantive_agency_response_or_planned_disposition":
+                raise ValueError("parked_case_reopen_trigger_invalid")
+            receipt = case.get("last_check_receipt")
+            if not isinstance(receipt, str) or not re.fullmatch(
+                r"https://github\.com/Lesterhau/humanity-loop/(?:pull|issues)/[1-9]\d*#issuecomment-[1-9]\d*",
+                receipt,
+            ):
+                raise ValueError("parked_case_receipt_invalid")
+            continue
+        if "reopen_trigger" in case or "last_check_receipt" in case:
+            raise ValueError("parked_metadata_on_dated_case")
+        due = utc_date(case["next_due_utc"])
         if last > due:
             raise ValueError("review_due_before_last_contact")
         if case["status"] != "closed":
-            (runnable if due <= now else future).append((due,case))
+            (runnable if due <= now else future).append((due,case_key,case))
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate_case")
-    runnable.sort(key=lambda item:(item[0],item[1]["id"]))
-    future.sort(key=lambda item:(item[0],item[1]["id"]))
+    runnable.sort(key=lambda item:(item[0],item[1]))
+    future.sort(key=lambda item:(item[0],item[1]))
     result = {
         "validated": True, "status": "due" if runnable else "wait_for_due_or_new_evidence",
         "end_state_target_not_claimed": True,
@@ -182,11 +266,13 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         "parallel_build_does_not_advance_release_gates": True,
     }
     if runnable:
-        case = runnable[0][1]
+        case = runnable[0][2]
         result.update({"case_id": case["id"], "due_at":case["next_due_utc"],
                        "source_url":case["source_url"],
                        "next_action":case["next_action"],"action_type":"read_only_primary_source_check",
                        "risk_tier":0})
+        if case["id"] is None:
+            result["candidate_ref"] = case["candidate_ref"]
     else:
         result["next_due_at"] = future[0][0].isoformat() if future else None
         result["next_action"] = ("No further routine email. If substantive incoming reply or independently "
