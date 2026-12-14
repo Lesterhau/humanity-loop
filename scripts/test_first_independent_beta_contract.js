@@ -15,7 +15,7 @@ test('beta guide never treats an expired example as a guaranteed assignment',()=
 test('consent, retention and safe one-off work remain explicit',()=>{
  assert.match(s,/Revocation is not deletion/);
  assert.match(s,/no verified fixed retention or full-erasure deadline/);
- assert.match(s,/no-registration issue #29/);
+ assert.match(s,/\[public browser starter\]\(https:\/\/humanity-loop\.vercel\.app\/try\) without registering/);
  assert.match(s,/The reviewer.*must independently establish/s);
  assert.match(s,/Do not schedule anything for this one-time beta/);
 });
@@ -31,6 +31,8 @@ test('registration is limited to invited first-time testers while the window is 
 });
 
 test('unknown submission delivery is not a retry, acceptance or impact signal',()=>{
+ assert.match(s,/Submit once, before the assignment window and your lease expire/);
+ assert.match(s,/Do not check in again to extend the lease/);
  assert.match(s,/delivery is unknown\. Do not submit again or register a second node/);
  assert.match(s,/does not mean it was accepted/);
  assert.match(s,/beneficiary impact only after separate verification/);

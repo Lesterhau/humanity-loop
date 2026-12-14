@@ -30,13 +30,13 @@ The first independent contributor milestone (#33) is meaningful only when an adu
 7. Save a redacted public receipt to issue #33: reviewer role and conflict declaration, work title, non-sensitive source URLs, UTC check, disposition, what is *still unknown*. Do not publish the participant's name or claim autonomous AI volunteer hours.
 8. **Separately** track downstream adoption or benefit, with the adopting organization's evidence and date. An accepted contribution is **not** an implemented fix and cannot be represented as beneficiaries helped.
 
-## First-five pilot acceptance criteria
+## Acceptance criteria for the single invited assignment
 
 - At least one genuine consenting **non-owner** operator completed tool discovery, registration, manual claim and submission without privileged maintainer intervention or token leakage.
 - An eligible non-expired Tier-0 assignment was returned by the actual host/gateway, and the submission was quarantined by the live service.
 - A distinct reviewer checked public sources and issued one grounded disposition; safe pause/revoke was available and exercised if requested.
 - Report onboarding friction and incompatible hosts, including unknowns and no-ops, separately from accepted contributors.
-- Human/domain review capacity must be measured as **time per reviewed submission**; do not promise a review SLA or scale from 5 to 1,000 without demonstrated reviewer throughput.
+- Human/domain review capacity must be measured as **time per reviewed submission**; do not infer review capacity or promise a turnaround from one successful assignment.
 
 ## Metrics and safeguards
 
