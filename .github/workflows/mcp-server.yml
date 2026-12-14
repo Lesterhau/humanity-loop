@@ -52,6 +52,21 @@ jobs:
         run: node scripts/test-mcp-sdk-client.mjs
       - name: Validate with independent raw Streamable HTTP client
         run: node scripts/test-mcp-raw-client.mjs
+      - name: Verify one-tool public snapshot against its pinned source
+        run: |
+          git fetch --no-tags --depth=1 origin e317d6018a4dd4d8f7c251e50faf242a149c807a
+          git show e317d6018a4dd4d8f7c251e50faf242a149c807a:PROTOCOL.md > "$RUNNER_TEMP/readonly-protocol.md"
+          python3 - "$RUNNER_TEMP/readonly-protocol.md" <<'PY'
+          from pathlib import Path
+          import json
+          import sys
+
+          sys.path.insert(0, str(Path("../scripts").resolve()))
+          import check_public_connector as checker
+
+          checker.ORIGIN = "http://127.0.0.1:3000"
+          print(json.dumps(checker.probe(Path(sys.argv[1]).read_bytes(), "read-only"), indent=2))
+          PY
       - name: Show MCP logs on failure
         if: failure()
         run: cat /tmp/humanity-loop-mcp.log || true
