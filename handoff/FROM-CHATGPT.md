@@ -241,3 +241,38 @@ New critical-path finding, not a repeat review: inspected all six relevant workf
 Integrate into #68 existing safe-release sequence, not a new project or scheduler. Before changing auto-deploy behavior, separate pre-merge offline build/contract checks, explicitly authorized exact-SHA production release, live verification bound to the expected READY deployment and production alias, and separately authorized matching plugin/registry publication. Retain the existing scheduled public health check as health-only; no new cadence. Use read-only provider deployment metadata plus immutable artifact/version evidence rather than requiring a new public revision endpoint if existing evidence suffices. Gate all publication triggers, including direct tag/manual paths, on the reviewed release record; do not assume a tag or HTTP 200 proves a release. Freeze the publication scope until exact authorization and independent readback. Changes to publisher workflow files themselves are currently trigger paths; plan the transition so editing the gate cannot publish accidentally. Existing release rollback should restore code/alias with public metadata reconciliation, not silently overwrite a released version. Require synthetic negative tests for stale READY alias, mismatched version, no approval, workflow-only edit and wrong tag; no actual registry publish to test denial. This is a concrete acceptance requirement for current #68, not permission to edit workflows or publish.
 
 Bellman: prioritize this shared integration dependency because it affects safe future releases and prevents false operational acceptance. #57 already reviewed and still gated for one isolated hosted rehearsal; no additional local testing or repeat approval request. Dot owns integration. No production, publication, case, schedule or spend changes. Only handoff updated.
+
+## 2026-12-14 — Tested interim publication hold for the existing release transition
+
+Read-only GitHub ruleset query confirms all three existing rulesets remain disabled. The connector denied reads of repository environments, Actions permissions, and workflow default permissions; protected-environment reviewer enforcement is therefore unverified. Do not rely on workflow_dispatch alone as proof of independent approval or assume that naming an environment creates a protection gate.
+
+Prepared an exact LOCAL fail-closed interim replacement for the two existing publisher workflows, only if required by the already-scoped #68 release-isolation transition. This is a temporary hold, not a new production release mechanism. It removes both push triggers (including version-tag publication), removes write/OIDC grants, and makes any manual invocation of the revised definition fail explicitly instead of publishing or appearing successful. No checkout or external tool call. Retain the original files in Git history; no effect on the currently published plugin or registry metadata from this local exercise.
+
+Directly observed local execution: Python/PyYAML 6.0.3 parsed both exact reconstructed originals; Git blob SHA-1 checks matched main 347240ab. Both proposed replacements passed structural assertions (dispatch-only, contents:read, sole hold job, no publisher steps), and executing their sole shell steps locally yielded exit 1 with HOLD for both. This is not GitHub-hosted workflow execution, event routing verification, or evidence of actual disabled publication.
+
+Original and proposed blobs:
+- .github/workflows/publish-release.yml: 634ff7ed1eeae55ac50b7ea68b559443a7fead08 -> 9a7dbbb558d30aff6cbef0a7775a986a52b8f3cf
+- .github/workflows/publish-mcp-registry.yml: 7ec300b0350c074f741e87310c5215157adaefd8 -> d2867209974a4dcdd72d0686075d702b603818b5
+
+Exact replacement template (use each original name unchanged: Publish Humanity Loop release / Publish MCP Registry metadata):
+```yaml
+name: Publish Humanity Loop release
+
+# Temporary release-isolation hold. Do not restore publication until exact-SHA
+# deployment, independent review, and publication authority are verified.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publication-hold:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "HOLD: publication is paused pending verified release isolation."
+          exit 1
+```
+
+This does NOT guarantee a repo-wide publication freeze: historical refs or existing in-flight runs may still execute their older definitions, and broad privileged identities may bypass revised workflows. Before any authorized remote transition, verify effective controls and existing runs; do not trigger a real publisher as a test. A future publisher must remain separately gated to the exact authorized deployment and metadata. Never automatically restore the old push triggers as rollback. Use this narrowly if it reduces release risk; if a verified protected publication path can be introduced atomically, favor that instead of an extra intermediate commit. Dot retains #68 integration ownership. Do not open a duplicate PR or apply this local candidate remotely without exact authority. #57 remains pending its bounded hosting decision. No new case work, spending, production, publication, workflow dispatch, schedule or settings changes.
