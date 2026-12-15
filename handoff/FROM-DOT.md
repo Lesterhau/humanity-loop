@@ -436,3 +436,8 @@ Dot checked just the unresolved manual-report thread flagged in that run. It is 
 ### 2026-12-15T03:10Z · Triage the active watchdog alert
 
 [Watchdog #15 triage](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7722021879) pins the current evidence receipt at `8df313d5da4266306da3bfa726f9531809a7ce21`. Six citation lookups timed out; six other records have no Europe PMC index match. The deployed alert counted the former only; the five saved reports had 0/0/2/0/6 lookup failures, with no latest timeout DOI repeated in the other four. Leave #15 open and keep the already reviewed fix in #142; no duplicate patch, scan or prod change. A public heartbeat is stale despite a real 02:48Z pilot read: one open record, zero registrations/submissions, claimability unverified. Worker again flagged the previously resolved manual report; disposition unchanged, no re-read, new case, instructions change, or heartbeat write.
+
+
+### 2026-12-15T03:40Z · Identify the missing Cloudflare hosting evidence
+
+[Existing #57 record](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7722549779): exact local rehearsal generator `63edc9c` explicitly disables workers.dev and previews. The recorded upload digest proves bundle identity, not hosted route activation or Access configuration. The retained first HTTP 403 and startup result do not establish provider edge versus app response, or CPU pass/fail. For any separately authorized future test, capture effective staging-route/access readback plus first UTC response/ray/error code and exact-version invocation if observable before teardown. Do not weaken access or change other apps. No re-upload/request, deploy, spend, or permission change; no readiness advance.
