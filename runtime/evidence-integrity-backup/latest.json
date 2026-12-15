@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-14T19:30:43.575084Z",
+  "runAt": "2026-12-15T23:20:40.973546Z",
   "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,130 +8,68 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 3,
-  "citationsExamined": 21,
-  "candidateFindingsCount": 4,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.1016/j.heliyon.2022.e08940",
-      "noticeDoi": "10.1016/j.heliyon.2022.e08940",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "42100310",
-      "citingTitle": "&lt;i&gt;Rhaponticum&lt;/i&gt; genus: a systematic review on traditional uses, phytochemical profiles and pharmacological activities.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/42100310",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.heliyon.2022.e08915",
-      "noticeDoi": "10.1016/j.heliyon.2022.e08915",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "36647361",
-      "citingTitle": "Re: Impacts of smartphone radiation on pregnancy: A systematic review. <i>Heliyon 2022</i>, p.e08915.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36647361",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.heliyon.2022.e08915",
-      "noticeDoi": "10.1016/j.heliyon.2022.e08915",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "36590475",
-      "citingTitle": "Response to a letter to the editor, \"Impact of smartphone radiation on pregnancy: A systematic review\".",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36590475",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1111/ijcp.14640",
-      "noticeDoi": "10.1155/ijcp/9831016",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "34309989",
-      "citingTitle": "Effect of age of COVID-19 inpatient on the severity of the disease: A meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/34309989",
-      "status": "unreviewed"
-    }
-  ],
+  "newRetractionsChecked": 4,
+  "citationsExamined": 50,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
   "failuresCount": 6,
   "failures": [
     {
       "stage": "citation_lookup",
-      "doi": "10.1371/journal.pone.0270657",
+      "doi": "10.1016/j.system.2021.102669",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1371/journal.pone.0302595",
+      "doi": "10.1016/j.envres.2026.126208",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1371/journal.pone.0231002",
+      "doi": "10.1016/j.archger.2026.106295",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1080/01430750.2018.1557552",
+      "doi": "10.1016/j.molstruc.2022.134187",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1080/01430750.2019.1611658",
+      "doi": "10.1016/j.molstruc.2024.139175",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1080/01430750.2019.1594378",
+      "doi": "10.1016/j.scitotenv.2020.137972",
       "reason": "The read operation timed out"
     }
   ],
-  "coverageGapsCount": 6,
+  "coverageGapsCount": 5,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.enbuild.2026.117401",
+      "doi": "10.1016/j.micrna.2025.208317",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01430750.2019.1611647",
+      "doi": "10.1016/j.gr.2026.08.006",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01430750.2018.1557547",
+      "doi": "10.1016/j.jbusres.2022.113537",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01430750.2018.1525583",
+      "doi": "10.1016/j.jbusres.2020.12.045",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1080/01430750.2018.1507944",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1159/000551831",
+      "doi": "10.1016/j.cag.2025.104170",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
