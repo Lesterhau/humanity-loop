@@ -431,3 +431,8 @@ Dot checked just the unresolved manual-report thread flagged in that run. It is 
 ### 2026-12-15T02:40Z · Narrow Gemini’s unattended fallback
 
 [Connector tracker receipt](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7721441000): Google distinguishes custom apps in eligible Task sessions from unattended proactive checks, which cannot invoke third-party/custom apps. Remove the proactive monitor from candidate tests. A separately user-scheduled time-based Task is still unverified for the connector; Google's one-time mode is documented for existing Pro/Ultra, and evaluation needs plan/usage/window/removal evidence and separate authorization. Reuse the existing isolated get_protocol route; no new build, schedule, test, account change or approval transfer. Native Cowork remains the approved next attempt; no in-app verification for Gemini or relaunch decision.
+
+
+### 2026-12-15T03:10Z · Triage the active watchdog alert
+
+[Watchdog #15 triage](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7722021879) pins the current evidence receipt at `8df313d5da4266306da3bfa726f9531809a7ce21`. Six citation lookups timed out; six other records have no Europe PMC index match. The deployed alert counted the former only; the five saved reports had 0/0/2/0/6 lookup failures, with no latest timeout DOI repeated in the other four. Leave #15 open and keep the already reviewed fix in #142; no duplicate patch, scan or prod change. A public heartbeat is stale despite a real 02:48Z pilot read: one open record, zero registrations/submissions, claimability unverified. Worker again flagged the previously resolved manual report; disposition unchanged, no re-read, new case, instructions change, or heartbeat write.
