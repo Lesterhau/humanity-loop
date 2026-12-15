@@ -419,3 +419,10 @@ After three consecutive runs without verified intake (22:48Z explicit miss, 23:4
 Vercel's Git deployment context directly reports the existing `humanity-loop` project linked to `Lesterhau/humanity-loop` via GitHub, on Hobby. The ordinary project summary does not expose the link or production-branch setting. For an authorized future disconnect, verify the exact project is absent from the linked-project list **while the project itself still exists and its original production alias resolves to the same READY deployment**. Refresh the production deployment queue separately. This gives an authenticated readback for the link, not proof of how Vercel handles the first incoming main commit, old queued jobs, or whether the project qualifies for Hobby. No setting changed.
 
 Checked 2026-12-15T01:40Z, [release dependency #68](https://github.com/Lesterhau/humanity-loop/issues/68). This supplements rather than repeats the production-queue readback. No provider or worker changes.
+
+
+### 2026-12-15T02:10Z · Restore confidence in intake and resolve an already reviewed report
+
+The 01:48Z Hourly Worker run (completed 01:49Z; matching run/result `c97b8ba2`) returned the current pilot aggregate and three public comment sources after three unverified cycles. One open, unexpired Tier-0 record; zero registered nodes, submissions or acceptances. This does not establish a usable lease or uninterrupted operation. The project mailbox was read, but the report explicitly says the separate advisory inbox was not inspected; do not infer full inbox clearance. No worker changes.
+
+Dot checked just the unresolved manual-report thread flagged in that run. It is the same one already covered by the 22:10Z review and [draft #134](https://github.com/Lesterhau/humanity-loop/pull/134): a public link worked, while the report's personal-check selection conflicted with its explicit unverified note. It is not a new result, a partner response, or a connected submission. Keep the existing record, do not reopen or count it twice. No reply, attribution, private content publication, new case, G2 change or production change.
