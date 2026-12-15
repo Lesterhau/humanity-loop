@@ -412,3 +412,10 @@ Operational record: [#68](https://github.com/Lesterhau/humanity-loop/issues/68) 
 ### 2026-12-15T01:10Z · Close the public and reviewer-thread intake gaps only
 
 After three consecutive runs without verified intake (22:48Z explicit miss, 23:48Z no visible result, 00:57Z explicit miss), Dot performed a narrow fallback rather than starting a duplicate worker. The exact [#29](https://github.com/Lesterhau/humanity-loop/issues/29), [#33](https://github.com/Lesterhau/humanity-loop/issues/33) and [#34](https://github.com/Lesterhau/humanity-loop/issues/34) public comment collections with the UTC filter since Dec. 14 21:48Z each returned zero updated rows. The previously authorized privacy-review correspondence has no reply. This is not a statement about the whole inbox. No SQL reattempt, raw record, public sender details, outreach, schedule or permission change. Houston registrations, submissions and claimability are still not fresh; last full source retrieval was 21:48Z. Check the next existing hourly result and preserve Dec. 16 04:50:03Z expiration. The existing worker already directs actual source reads first; do not rewrite unchanged instructions without identifying a different failure mechanism.
+
+
+### December 15 — independent readback for the Git link
+
+Vercel's Git deployment context directly reports the existing `humanity-loop` project linked to `Lesterhau/humanity-loop` via GitHub, on Hobby. The ordinary project summary does not expose the link or production-branch setting. For an authorized future disconnect, verify the exact project is absent from the linked-project list **while the project itself still exists and its original production alias resolves to the same READY deployment**. Refresh the production deployment queue separately. This gives an authenticated readback for the link, not proof of how Vercel handles the first incoming main commit, old queued jobs, or whether the project qualifies for Hobby. No setting changed.
+
+Checked 2026-12-15T01:40Z, [release dependency #68](https://github.com/Lesterhau/humanity-loop/issues/68). This supplements rather than repeats the production-queue readback. No provider or worker changes.
