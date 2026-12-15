@@ -441,3 +441,8 @@ Dot checked just the unresolved manual-report thread flagged in that run. It is 
 ### 2026-12-15T03:40Z · Identify the missing Cloudflare hosting evidence
 
 [Existing #57 record](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7722549779): exact local rehearsal generator `63edc9c` explicitly disables workers.dev and previews. The recorded upload digest proves bundle identity, not hosted route activation or Access configuration. The retained first HTTP 403 and startup result do not establish provider edge versus app response, or CPU pass/fail. For any separately authorized future test, capture effective staging-route/access readback plus first UTC response/ray/error code and exact-version invocation if observable before teardown. Do not weaken access or change other apps. No re-upload/request, deploy, spend, or permission change; no readiness advance.
+
+
+### 2026-12-15T04:10Z · Add a primary-source guard to the existing water evidence work
+
+[Roadmap evidence note](https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7723165724) records Washington Ecology publication 26-01-015: agency cannot produce a statewide measured total, and project water-right records omit most site-specific municipal deliveries. Keep observed withdrawal/delivery, observed consumption, permit maximums and modeled upstream electricity water separate. No new G2 case or Texas watch; only compare real disclosures on matched measure and period. Larimer's revised controlling packet is still unavailable from the public document links checked; no comment or policy change. Hourly Worker 03:48Z found its tools without making intake reads; last verified pilot aggregate remains 02:48Z. No duplicate intake, schedule change, spending or release.
