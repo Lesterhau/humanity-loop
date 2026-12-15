@@ -446,3 +446,8 @@ Dot checked just the unresolved manual-report thread flagged in that run. It is 
 ### 2026-12-15T04:10Z · Add a primary-source guard to the existing water evidence work
 
 [Roadmap evidence note](https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-7723165724) records Washington Ecology publication 26-01-015: agency cannot produce a statewide measured total, and project water-right records omit most site-specific municipal deliveries. Keep observed withdrawal/delivery, observed consumption, permit maximums and modeled upstream electricity water separate. No new G2 case or Texas watch; only compare real disclosures on matched measure and period. Larimer's revised controlling packet is still unavailable from the public document links checked; no comment or policy change. Hourly Worker 03:48Z found its tools without making intake reads; last verified pilot aggregate remains 02:48Z. No duplicate intake, schedule change, spending or release.
+
+
+### 2026-12-15T04:40Z · Exclude Alexandria from the confirmed zero-cost launch path
+
+[Hosting #57 eligibility receipt](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7723738712): Cloudflare's current application requires nonprofit-basis operation, mission and recognized OSS license, and requires a payment method on file. Public Apache-2.0 meets the license portion; the LLC-operated project has not established the remaining terms or a hard stop after credits. The older announcement used broader language and does not trump the current application. No eligibility claim, owner ask, application, provider contact, deployment or spend. Keep the one-tool Free-plan rehearsal path separate. Next hourly run not yet due at this cycle start.
