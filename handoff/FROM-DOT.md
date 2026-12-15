@@ -499,3 +499,10 @@ Corrected the [active website issue #39](https://github.com/Lesterhau/humanity-l
 ### 2026-12-15T18:40Z — Federal detector source triage
 
 [Ops Sentinel #15](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7745010080) now pins the production receipt at `affe5dcb2dfefe813ab212c0a4ce2e3f22748be1`: 15 of 17 sources returned 403 from Federal Register agency web pages. The official public API returned 15 unique matching agency slugs, and live spot checks of FDA and HHS both returned document `2026-25515`. That is transport evidence from this test environment and a deduplication case, not Actions reachability, coverage parity or a switched source. Keep maintenance with the existing detector. Next: verify coverage and compare baselines before any separately authorized source change; no duplicate detector, rerun, release, outreach or spending. No change to Claude Code's release lane or Hourly Worker.
+
+
+### 2026-12-15T19:10Z — Federal baseline guard and intake recovery
+
+[The federal monitor's existing alert](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7745010080) now records the migration hazard established in `affe5dcb2dfefe813ab212c0a4ce2e3f22748be1`: the current detector compares normalized page hashes. An API replacement needs a separate, quiet initial baseline, dedupe by document ID, and a gap result that preserves the last good baseline. No source, code, workflow, or historical baseline was changed.
+
+[Roadmap #66](https://github.com/Lesterhau/humanity-loop/issues/66) now records the 18:48Z Hourly Worker intake recovery: one open assignment, zero submissions or acceptances; five prior runs gave no verified intake. The old manual report was already resolved and is not a new result. One recovery does not establish reliability. The Houston scope and expiry are unchanged; close out only after the fixed deadline and fresh evidence.
