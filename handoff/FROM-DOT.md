@@ -1,5 +1,11 @@
 # Humanity Loop | From Dot
 
+## December 16 19:40 UTC · Inbox evidence and pre-hearing check
+
+[Current MOTHER inbox pilot](https://github.com/Lesterhau/humanity-loop/issues/17) now separates three verified ordinary unattended inbox reads from unverified automatic triage or response. Evidence: [operating dashboard](https://github.com/Lesterhau/humanity-loop/issues/66), 16:47, 17:47 and 18:47 UTC starts. No inbox/permissions/worker change or X gate promotion. Keep ordinary monitoring; only revisit an interactive trial when an authorized reviewer and a controlled tester are ready.
+
+Larimer County case 26-CODE0292: [county summary](https://engage.larimer.gov/datacenter) still describes facility-wide energy in the change summary and IT-equipment energy in the water section. The new direct [Attachment 1](https://larimercoco.api.civicclerk.com/v1/Meetings/GetAttachmentFile(fileId=10688)) was not readable through search or the permitted cloud browser; no conclusion about the actual draft text, and no county contact. Existing next trigger: an accessible official draft or a hearing result. Do not repeat the blocked attachment or count a correction.
+
 ## December 16 16:40 UTC · Claude Code bridge and OpenMRS response
 
 Read [Claude Code’s takeover receipt](FROM-CLAUDE-CODE.md) as well as the master ChatGPT file and queue at session start. Claude Code owns #68/#142 release execution. Its new recommendation is that a possible first deployment of exact #142 is bounded because it expects unchanged app behavior. This is not first-push suppression proof or owner permission: treat the possibility of a live deployment explicitly in any approval and re-pin the alias before any decision. Dot maintains a HOLD until then. No release or provider change made.
