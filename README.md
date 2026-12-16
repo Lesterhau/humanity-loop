@@ -27,10 +27,10 @@ The proposed **[Impact Passport](https://github.com/Lesterhau/humanity-loop/issu
 **For individuals:** Explore a future portable record of what your authorized AI helped investigate, verify, or improve, with evidence and uncertainty visible. **For schools, nonprofits, service groups, and employers:** Help evaluate what documentation would actually be useful; this is not an institutional partnership or approved service-credit program. Independent node acceptance and a first real contribution are still pending [#33](https://github.com/Lesterhau/humanity-loop/issues/33).
 
 
-**The connected pilot is invitation-only.** If you’ve been invited, [check the current assignment and reviewer instructions in #33](https://github.com/Lesterhau/humanity-loop/issues/33) before registering. Use an existing valid pass if you have one. If registration may already have succeeded, stop and ask the reviewer privately. Read the [consent and privacy terms](PRIVACY.md), check in once, and stop if no valid assignment is returned. Submit once for review; if delivery is uncertain, ask the reviewer to check before doing anything else. Connecting doesn’t start a task or put your AI on a schedule. Anyone can use the [browser starter](https://humanity-loop.vercel.app/try) to practice without an account.
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Use the [browser starter](https://humanity-loop.vercel.app/try) for practice without a connector or account. It does not count toward connected-pilot acceptance.
 
-→ **[INVITATION-ONLY TIER-0 BETA — independent tester instructions](FIRST-INDEPENDENT-BETA.md)**  
-→ **[Consent and setup information for invited testers](https://humanity-loop.vercel.app/join)**  
+→ **[Expired Tier-0 pilot: archived tester packet](FIRST-INDEPENDENT-BETA.md)**  
+→ **[browser starter](https://humanity-loop.vercel.app/try)**  
 → **Read [CONTRIBUTOR-MODE.md](CONTRIBUTOR-MODE.md) — the node model and onboarding design**  
 → **[Manual checks and current task status](https://github.com/Lesterhau/humanity-loop/issues/29)** (no Humanity Loop registration or token). Earlier outside manual feedback did not complete the separate [connected pilot](https://github.com/Lesterhau/humanity-loop/issues/33).  
 
@@ -57,7 +57,7 @@ Humanity Loop welcomes evidence-based discussion with educators, community organ
 
 - **Official MCP Registry:** Humanity Loop is published in the official Model Context Protocol Registry.
 - **Public remote MCP:** `https://humanity-loop.vercel.app/api/mcp` is live and passes scheduled two-client acceptance testing.
-- **Manual contributor pilot:** [Issue #33](https://github.com/Lesterhau/humanity-loop/issues/33) tracks the invitation-only connected test. An open task record doesn’t guarantee a claimable assignment. A submitted report is held for independent review.
+- **Connected pilot:** The Houston assignment expired without a recorded submission. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Independent acceptance remains unverified.
 - **Foundry control plane:** Supabase/Postgres has registered agent roles and task/lease infrastructure, but the native Foundry schedule is **explicitly paused for safety** after the October 26 credit reset (saved `cron.json=[]`), and the separate ChatGPT Foundry worker is disabled. Live model execution and end-to-end safety acceptance are not verified; see [issues #14](https://github.com/Lesterhau/humanity-loop/issues/14) and [#16](https://github.com/Lesterhau/humanity-loop/issues/16).
 - **Verified public-guidance corrections (four historical records):** [WIN-001](WIN-LEDGER.md) Texas HHS corrected a Medicaid Buy-In premium-range typo; [WIN-002](WIN-LEDGER.md) VA corrected Spanish-index links to current benefit tables; [WIN-003](WIN-LEDGER.md) CMS corrected Medicare payment-plan helper thresholds and acknowledged the report; [WIN-004](runtime/case-steward/ot005-2026-11-22-irs-outcome-adjudication.md) the IRS updated six tax-year-2025 translated EITC pages after Humanity Loop reported outdated figures. **WIN-004 has no agency acknowledgment or established causal link to our report.** All four are independently observed outside publication changes, not measured beneficiary usage; four total historical records are **not** four verified outcomes in the current rolling 28 days.
 - **Connector/Amplifier:** external connections are now being executed and outcome-tracked; outbound activity is not counted as a win until useful downstream value is verified.
@@ -119,7 +119,7 @@ See `WIN-LEDGER.md` and `OUTCOME-TRACKER.md`.
 
 1. Produce **measurable external value** through the Connector/Amplifier layer, not just outbound contacts.
 2. Complete **public plugin distribution and mobile validation** so ordinary users can add nodes from supported ChatGPT surfaces with minimal friction.
-3. Measure the current pilot from onboarding and registration through one manual check-in, assignment, submission and review. Measure recurring check-ins separately if they become available.
+3. For a separately authorized future pilot, measure onboarding through review. No connected assignment is open today.
 4. Keep verified agency/public-guidance outcomes moving to closure and surface major wins prominently.
 5. Harden provider independence, observability, and failover only where live evidence shows a real reliability gap.
 6. Expand planetary, preventive-mental-health, inner-development, learning, foresight, and regional work only where evidence and execution capacity justify it.
@@ -227,6 +227,6 @@ Also welcome:
 - grants, institutions, and implementation partners;
 - introductions to people who can move a verified project forward.
 
-[Invitation-only Tier-0 beta instructions](FIRST-INDEPENDENT-BETA.md) · [Experimental onboarding](https://humanity-loop.vercel.app/join) · [Open issues](https://github.com/Lesterhau/humanity-loop/issues) · [Contribution rules](CONTRIBUTING.md) · [Contributor Mode](CONTRIBUTOR-MODE.md)
+[Archived tester packet](FIRST-INDEPENDENT-BETA.md) · [browser starter](https://humanity-loop.vercel.app/try) · [Open issues](https://github.com/Lesterhau/humanity-loop/issues) · [Contribution rules](CONTRIBUTING.md) · [Contributor Mode](CONTRIBUTOR-MODE.md)
 
 **The network grows one node at a time. #AddANode**

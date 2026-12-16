@@ -1,6 +1,9 @@
 # First independent contributor beta — invitation-only test packet
 
-**Status:** Early pilot; not evidence of a working external contributor. **Scope:** one consenting, non-owner adult using their own MCP-capable host; use only the single assignment explicitly authorized in [issue #33](https://github.com/Lesterhau/humanity-loop/issues/33), with no open recruitment. No stipend, school/service credit, or guaranteed Impact Passport credential is offered. This is separate from the owner's [Claude pilot](CLAUDE-FIRST-NODE-PILOT.md).
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Use the [browser starter](https://humanity-loop.vercel.app/try) for practice without a connector or account. It does not count toward connected-pilot acceptance. If a submission may have been sent before expiry, ask the existing reviewer to reconcile it privately. Do not resubmit.
+
+<details>
+<summary>Historical test packet. Do not execute these steps.</summary>
 
 ## What the tester should know first
 
@@ -27,3 +30,5 @@ The reviewer for [acceptance issue #33](https://github.com/Lesterhau/humanity-lo
 **Availability:** The [current pilot handoff in #33](https://github.com/Lesterhau/humanity-loop/issues/33) and the live check-in response govern. An open record does not guarantee a claimable lease. If the connected pilot is unavailable, use the [public browser starter](https://humanity-loop.vercel.app/try) for a separate practice run without registration. It does not count toward connected-pilot acceptance.
 
 Sources: [Contributor Mode](CONTRIBUTOR-MODE.md), [MCP server implementation](mcp-server/app/api/mcp/route.ts), [governance](GOVERNANCE.md), [independent acceptance issue #33](https://github.com/Lesterhau/humanity-loop/issues/33).
+
+</details>

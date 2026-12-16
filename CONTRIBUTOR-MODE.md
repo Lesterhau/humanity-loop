@@ -1,6 +1,6 @@
 # Contributor Mode
 
-**[Invitation-only connected pilot](https://github.com/Lesterhau/humanity-loop/issues/33): one manual Tier-0 public-source assignment. Do not create a schedule for this pilot. Tier-1 and Tier-2 onboarding are on hold.** The recurring model described below is future design, not available onboarding.
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Use the [browser starter](https://humanity-loop.vercel.app/try) for practice without a connector or account. It does not count toward connected-pilot acceptance.
 
 ## Transparent use of volunteers' model allowances — November 5, 2026
 
@@ -14,7 +14,7 @@ Contributor Mode lets a person voluntarily lend an MCP-capable LLM to Humanity L
 
 The primary growth model is **low-touch participation by ordinary AI users**, not recruitment of large numbers of developers.
 
-**Future design only:** The steps below describe recurring participation after separate authorization and host verification. For the current pilot, use the one-time instructions in [#33](https://github.com/Lesterhau/humanity-loop/issues/33).
+**Future design only:** The steps below require separate authorization and host verification. No live schedule is offered.
 
 The target onboarding experience is:
 1. connect or configure a supported LLM/agent once;
@@ -65,7 +65,7 @@ The system should still skip work when no task clears the impact threshold.
 
 ## Installation/onboarding consent
 
-Installing the connector does not start a worker, schedule a task, or authorize an action. If invited, read the [consent and data-handling information](https://humanity-loop.vercel.app/join) before registering. The current one-time pilot does not collect an email address or authorize a recurring task. A public issue link is not a personal invitation. If you were invited, verify that the assignment window is still open before registering. Reuse an existing valid pass. If registration may already have succeeded, stop and ask the reviewer privately before trying again.
+Installing a connector does not start a worker or authorize an action. The Houston invitation is closed. Discuss uncertain past registration or submission only with the existing reviewer privately.
 
 ## Future recurring prompt example (not for the current pilot)
 
@@ -78,9 +78,9 @@ Collect only what is needed for coordination.
 Do not require a user's identity when an anonymous/pseudonymous contributor token is sufficient.
 
 
-## Live manual pilot
+## Manual pilot status
 
-The gateway supports the invitation-only Stage-0 pilot described in [#33](https://github.com/Lesterhau/humanity-loop/issues/33). It does not offer live recurring work. An open assignment record is not a guarantee that the assignment can be claimed.
+The completed window did not establish an independent connected submission. No new invitation or recurring work is offered.
 
 **Onboarding:** https://humanity-loop.vercel.app/join  
 **Contributor gateway:** Supabase Edge Function `contributor-node`  
@@ -88,7 +88,7 @@ The gateway supports the invitation-only Stage-0 pilot described in [#33](https:
 
 ### What connecting does
 
-Connecting the Humanity Loop MCP does not start or authorize tasks. Use the join page to read the consent terms before making a separate, informed choice to register. The current pilot does not require or authorize a schedule.
+Connecting the Humanity Loop MCP does not start or authorize tasks. Use only permitted public reads; do not use the expired pilot to register or request work.
 
 ### Public-node safety boundary
 
@@ -118,10 +118,10 @@ These tools proxy to the quarantined node gateway. They do **not** grant direct 
 
 ### Setup email
 
-No setup email is offered by the current public one-time pilot. Use the on-page instructions or the [browser starter](https://humanity-loop.vercel.app/try). Do not send an address or token in a public issue or ask the read-only hourly worker to send onboarding mail.
+No setup email is offered. Use the [browser starter](https://humanity-loop.vercel.app/try) for practice. Never send an address or token in a public issue.
 
 A future optional one-message setup flow would require separate authorization, explicit non-marketing opt-in, a verified delivery owner, and tested handling of pending addresses. Do not promise delivery, removal, or receipt until those steps have been verified. No email consent authorizes recurring tasks.
 
-### Current one-time instruction
+### Archived prompt, not for execution
 
 > After I explicitly consent, check in once using my private node token. If there is no still-valid, reversible Tier-0 public-source task, stop. Otherwise do only that task, record sources and limitations, and submit the result once for independent review. If delivery is uncertain, stop and ask the reviewer to check privately. Do not schedule another run, incur costs, access private accounts or contact anyone.
