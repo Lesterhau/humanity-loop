@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## Current pilot disposition — 2026-12-16T05:40Z
+
+- **Houston invitation: EXPIRED, no recorded contribution.** The 05:10 UTC post-expiry public count was zero submissions and zero open assignments. This supersedes any “wait for expiry” steps below. Keep [#33](https://github.com/Lesterhau/humanity-loop/issues/33) open for the unmet connected-pilot acceptance criteria; do not renew or replace the assignment. Continue only ordinary intake reconciliation for new evidence.
+- **[#133](https://github.com/Lesterhau/humanity-loop/pull/133): REVIEWED for the exact prior context, not ready to land.** The draft description now requires expired-pilot wording before landing. Preserve browser practice, private receipt reconciliation, and the [#68](https://github.com/Lesterhau/humanity-loop/issues/68) release guard. The draft head and previous CI are unchanged. [#34](https://github.com/Lesterhau/humanity-loop/issues/34) records the expired invitation and keeps recruitment on hold. Dot owns this documentation lane; no conflicting rollout or new worker.
+
 ## Active landing map — 2026-12-14T13:10Z
 
 Use this map to choose the next existing draft and avoid duplicate merges. Exact current branch wins over any detached artifact below. Re-read main and the named PR before changes. Never treat green CI or an old authorization as deployment authority.
