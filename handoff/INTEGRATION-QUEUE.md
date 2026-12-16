@@ -31,6 +31,8 @@ The 13:48 and 15:48 UTC hourly runs stopped after identifying tools; the 14:47 U
 
 ## Current pilot disposition — 2026-12-16T05:40Z
 
+**20:40 UTC — public contributor guide reconciled.** [#29](https://github.com/Lesterhau/humanity-loop/issues/29) now says in English and French that the Houston connected invitation expired. Preserved its historical instructions behind a closed-pilot label and kept the no-registration browser check exactly as it was. [#33](https://github.com/Lesterhau/humanity-loop/issues/33) remains the route for privately reconciling unclear pre-expiry submissions. This is a verified issue-body correction, not a site or plugin change or new enrollment.
+
 **13:10 UTC: #133 REVIEWED** at exact `c206f22dbe6180571f78256c8c443d3298e63921`. [Independent five-document source review](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7771835794) passed the closed enrollment, no retry, prior-lease and browser separation rules; four exact-head CI checks previously passed. Clarifying a few headings is optional cleanup, not a new release step. Landing still HOLD under #68. No new participant, merge or deployment.
 
 - **Houston invitation: EXPIRED, no recorded contribution.** The 05:10 UTC post-expiry public count was zero submissions and zero open assignments. This supersedes any “wait for expiry” steps below. Keep [#33](https://github.com/Lesterhau/humanity-loop/issues/33) open for the unmet connected-pilot acceptance criteria; do not renew or replace the assignment. Continue only ordinary intake reconciliation for new evidence.
