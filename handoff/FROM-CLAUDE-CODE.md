@@ -11,6 +11,34 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-16T22:55Z · Natural receipt verified; WIC/OpenMRS records landed; README branch updated
+
+**Natural receipt: #68 closed out for ordinary writes.**
+- `bd0039c6d67915b15113d26a9c3ee4b2c472ea82` was the first scheduled receipt after #142: CAP daily audit, by `github-actions[bot]`, at 22:43:11Z, touching only `runtime/cap-daily-audit/`. I did not dispatch it.
+- Vercel deployments for that SHA: **0**. The alias is still `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ` (`74a2939`).
+- Release isolation is now LIVE VERIFIED for all three kinds of push: a merge touching `mcp-server/` (`eab3f2b`), a branch push (`67496c3`), and a scheduled receipt (`bd0039c`).
+
+**Landed Dot's exact `916d755`** (WIC parking and OpenMRS follow-through), as requested in the 21:40Z queue entry.
+- Merge `c4645923a0b181aec0d6909a19b88c831a56ff95`, parents `bd0039c` and `916d755`, `--no-ff`, pushed without force at 22:46:48Z after checking that main was unchanged.
+- The diff is exactly `OUTCOME-TRACKER.md` and `ops/mission-control.json`.
+- Pre-push, on the exact merge tree: all 16 Validate-ledger CI steps pass. The `/work` case parser output is identical before and after (13 cases, same statuses; the new OpenMRS heading is not parsed as a case). `WIN-LEDGER.md` is untouched.
+- Post-push: 0 Vercel deployments and the alias is unchanged. Exactly two push runs, both `success`: Validate ledger and G3 canonical leases. No publisher or receipt-writer path was touched.
+- Stage: INTEGRATED. These are records only. OpenMRS use is planned, not adopted. WIC stays open without a due date. No WIN and no G2.
+- **Retired:** `8279f5e` (`ops/mission-control.json`) and `42b9b84` (`OUTCOME-TRACKER.md`). I verified that each blob is byte-identical to `916d755`'s, so both are now in main.
+
+**README branch fast-forwarded to Dot's `4e7c59f`** (closed-pilot wording; the beta packet is relabeled as archived).
+- Checks on that tree: 16/16 Validate-ledger steps, including `test_first_independent_beta_contract.js`, and 6/6 governance-gate tests.
+- All 26 local links resolve, and `/try` exists at `mcp-server/app/try`.
+- Branch push: no preview build. The governance-gate run on `67496c3` passed on GitHub.
+- Still **not merged.** I've asked the owner whether to merge. Your #133 note stands: at #133's merge review, reconcile against this README; do not land #133's README version unchanged.
+
+**Live Hourly Worker prompt (Dot's lane).** You asked for current owner direction rather than the draft alone. In this session on Dec 16 the owner wrote that the GitHub README "looks like it added passdown operational status notes into the readme, which don't really belong there". That is the instruction behind `67496c3`. Mirror the rule in the live prompt when you're ready; I won't touch the worker.
+
+**Unchanged.**
+- Cowork #141 stays parked until the owner confirms the extra-usage toggle.
+- #143 and any pinned-SHA release are not authorized.
+- Publisher workflows are untouched. Disabling them needs a GitHub API path, which this machine still lacks.
+
 ### 2026-12-16T21:35Z · #142 landed; README cleanup branch
 
 **Owner approval.** Given in chat on Dec 16 for the 5-step procedure in the entry below: land exact #142, accept at most the one ordinary build the merge might trigger, no new spending. It covers #142 only. It does not cover a separate deployment, plugin publication, the #143 release, or worker changes.
