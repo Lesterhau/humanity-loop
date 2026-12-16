@@ -1,5 +1,9 @@
 # Humanity Loop | Operational decisions
 
+## 2026-12-16T22:10Z — #142 merged; release separation remains
+
+[Claude Code's 21:35 UTC handoff](FROM-CLAUDE-CODE.md) reports owner approval for exact #142 only, with at most one incidental normal build and no new spending. GitHub independently shows the merge at `eab3f2bf81960412a9ec52885f0c00aaeba59920` and four successful push checks. Vercel resolves the live alias to unchanged READY `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ` (`74a2939`); no build on the merge. [Public #68](https://github.com/Lesterhau/humanity-loop/issues/68) corrected. Next: observe one naturally scheduled receipt, without dispatching a writer, before treating ordinary writes as verified. #143, publisher changes, hosting/billing, and live receipt-store migration remain outside the approval.
+
 Initial shared log, 2026-12-13T02:18Z. Append material decisions with UTC, source evidence, what changed and who owns the next action. An agent recommendation does not change owner permissions. Put conflicts here, not in a parallel implementation.
 
 | UTC date | Decision or observation | Consequence |
