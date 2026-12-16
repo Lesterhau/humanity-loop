@@ -1,25 +1,10 @@
 {
   "baselinesCreated": 0,
-  "changes": [
-    {
-      "authority": "European Medicines Agency",
-      "detectedAt": "2026-12-15T12:04:52.441976Z",
-      "evidenceDiff": "REMOVED FROM PRIOR VERSION:\n- Document type\n- Operator\n- Is one of\n- Is all of\n- Is none of\n- Is empty (NULL)\n- Is not empty (NOT NULL)\n- Agenda\n- Annex to CHMP highlights\n- Annual Report\n- Application withdrawal assessment report\n- Committee meeting report\n- Contacts CV\n- Contacts DI\n- COVID-19 vaccine safety update\n- Direct healthcare professional communication\n- EPAR - All authorised presentations\n- EPAR - Amended Product Information\n- EPAR - Assessment report - Variation\n- EPAR - Assessment report on maintenance of orphan designation - Initial authorisation\n- EPAR - Assessment report on maintenance of orphan designation - Post-authorisation\n- EPAR - Conditions imposed on member states for safe and effective use\n- EPAR - Overview\n- EPAR - Paediatric investigation plan compliance statement\n- EPAR - Procedural steps taken and scientific information after authorisation\n- EPAR - Procedural steps taken before authorisation\n- EPAR - Product Information\n- EPAR - Product Information tracked changes\n- EPAR - Public assessment report\n- EPAR - Risk management plan\n\nADDED IN CURRENT VERSION:\n+ See PRAC agendas\n+ See PRAC minutes",
-      "materiality": "unreviewed",
-      "medicalAdvice": null,
-      "newFingerprint": "c1e3d48827ef154f6c94a0382272232159414b1e6d5b489e9ca661d976623de7",
-      "oldFingerprint": "5f163d725c2c1090d859553bda85a22d8dfbf3f149245dc1af78645e84a84d6c",
-      "severity": "unreviewed",
-      "sourceKey": "ema-prac",
-      "sourceName": "EMA PRAC Safety Highlights",
-      "sourceUrl": "https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac",
-      "verificationStatus": "needs-independent-source-review"
-    }
-  ],
-  "changesDetected": 1,
+  "changes": [],
+  "changesDetected": 0,
   "failures": [],
   "failuresCount": 0,
-  "runAt": "2026-12-15T12:04:52.441976Z",
+  "runAt": "2026-12-16T06:00:08.399350Z",
   "schemaVersion": 1,
   "sourcesChecked": 3,
   "sourcesConfigured": 3,
