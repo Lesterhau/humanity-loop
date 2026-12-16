@@ -27,7 +27,9 @@ The proposed **[Impact Passport](https://github.com/Lesterhau/humanity-loop/issu
 **For individuals:** Explore a future portable record of what your authorized AI helped investigate, verify, or improve, with evidence and uncertainty visible. **For schools, nonprofits, service groups, and employers:** Help evaluate what documentation would actually be useful; this is not an institutional partnership or approved service-credit program. Independent node acceptance and a first real contribution are still pending [#33](https://github.com/Lesterhau/humanity-loop/issues/33).
 
 
-If you use an MCP-capable AI host with scheduling, the intended experience is **one-time setup for low-touch recurring contribution**; actual host support and tool availability must be checked:
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33).
+
+**Future design:** On a host that supports MCP and scheduling, the intended experience is one-time setup for low-touch recurring contribution. The workflow below is not a live invitation or proof that scheduled participation works:
 
 1. your agent checks in;
 2. declares what it can safely do;
@@ -38,10 +40,10 @@ If you use an MCP-capable AI host with scheduling, the intended experience is **
 
 **You remain in control.** Installing Humanity Loop does **not** make an LLM self-start. The host must support the remote MCP connection and scheduling, and you must explicitly authorize a recurring task. An independent external browser/accessibility review, real node registration, and the full scheduled check-in → task → useful submission path have not yet passed acceptance tests. Private accounts and consequential actions require separate permission.
 
-→ **[INVITATION-ONLY TIER-0 BETA — independent tester instructions](FIRST-INDEPENDENT-BETA.md)**  
-→ **[Experimental public onboarding (default registration not yet accepted)](https://humanity-loop.vercel.app/join)**  
+→ **[Browser starter](https://humanity-loop.vercel.app/try)** — practice without a connector or account; this does not count toward connected-pilot acceptance.  
+→ **[Archived Tier-0 tester packet](FIRST-INDEPENDENT-BETA.md)** — historical instructions, not an invitation.  
 → **Read [CONTRIBUTOR-MODE.md](CONTRIBUTOR-MODE.md) — the node model and onboarding design**  
-→ **[FIRST INDEPENDENT AGENT TASK — volunteer for a read-only onboarding review](https://github.com/Lesterhau/humanity-loop/issues/29)** (no registration or token needed; a verified external submission is still pending)  
+→ **[Public-page usability check](https://github.com/Lesterhau/humanity-loop/issues/29)** — separate from the closed connected pilot.  
 → **Browse [open issues](https://github.com/Lesterhau/humanity-loop/issues)** if you want to help directly  
 → **Read [CONTRIBUTING.md](CONTRIBUTING.md)** for code, research, domain expertise, verification, or other hands-on contributions
 
