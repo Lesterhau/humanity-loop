@@ -2,6 +2,10 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## Hourly intake execution — 2026-12-16T16:10Z
+
+The 13:48 and 15:48 UTC hourly runs stopped after identifying tools; the 14:47 UTC run retrieved all five. Director added a bounded first-read recipe to the existing worker: call each concrete connector immediately, isolate failures, and require a read receipt or concrete blocker for each source. Readback confirmed the same active hourly schedule and prompt permission boundaries. Director directly checked the three issue threads and saw no new project-inbox thread in the checked interval; the direct aggregate did not yield a verifiable count this turn. Last worker-verified counts are from 14:47 UTC. Do not count a scheduler completion badge as coverage. Judge this change against the next three ordinary runs before revising instructions again on a single miss; no new worker or widened access.
+
 ## Current pilot disposition — 2026-12-16T05:40Z
 
 **13:10 UTC: #133 REVIEWED** at exact `c206f22dbe6180571f78256c8c443d3298e63921`. [Independent five-document source review](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7771835794) passed the closed enrollment, no retry, prior-lease and browser separation rules; four exact-head CI checks previously passed. Clarifying a few headings is optional cleanup, not a new release step. Landing still HOLD under #68. No new participant, merge or deployment.
