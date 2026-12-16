@@ -11,6 +11,10 @@ As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → 
 
 [#2 package source candidate](https://github.com/Lesterhau/humanity-loop/commit/b2a0d6fc084398d427effe1a8bb7bd0e471dafb1), detached on reviewed prior source `5c1567d40b3757df95f290290217e13998deda56`. **BUILT:** exact two-file delta changes only the unpublished manifest copy and skill. It withdraws expired connected enrollment, refers users to account-free browser practice, and directs ambiguous earlier receipts to private review without resubmission. Mixed endpoint, version and published asset/registry untouched. This supersedes invitation-active wording in earlier candidates; it is not a read-only server, publish approval, or host-behavior proof. Dot owns source; test an installable package only after review and safe publisher controls under #68. No tag, branch push or deployment.
 
+## Citation lookup maintenance — 2026-12-16T09:40Z
+
+[Tested retry fix](https://github.com/Lesterhau/humanity-loop/commit/a9bff2afb48aed92cb938911120f9a9c55878d40) for [Ops Sentinel #15](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7722021879), exact two-file detached change. Failed and deferred lookups persist independently of the latest Crossref page, up to three saved entries are retried within the existing 15-item run budget, and overflow is reported rather than called checked. Nineteen fixture tests passed, including a DOI vanishing from the next feed and a retry budget/rotation case. Separate from #114's completed-candidate queue. Next: independent review of state compatibility and overflow, then existing release safeguards. No live scanner invocation, source requests, clinical conclusion, or deployment.
+
 ## Active landing map — 2026-12-14T13:10Z
 
 Use this map to choose the next existing draft and avoid duplicate merges. Exact current branch wins over any detached artifact below. Re-read main and the named PR before changes. Never treat green CI or an old authorization as deployment authority.
