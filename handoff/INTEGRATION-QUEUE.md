@@ -23,6 +23,10 @@ As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → 
 
 [Tested retry fix](https://github.com/Lesterhau/humanity-loop/commit/a9bff2afb48aed92cb938911120f9a9c55878d40) for [Ops Sentinel #15](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7722021879), exact two-file detached change. Failed and deferred lookups persist independently of the latest Crossref page, up to three saved entries are retried within the existing 15-item run budget, and overflow is reported rather than called checked. Nineteen fixture tests passed, including a DOI vanishing from the next feed and a retry budget/rotation case. Separate from #114's completed-candidate queue. Next: independent review of state compatibility and overflow, then existing release safeguards. No live scanner invocation, source requests, clinical conclusion, or deployment.
 
+## Federal detector fallback — 2026-12-16T12:40Z
+
+[Recovery receipt and disposition](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7770978913): 17 configured, zero failures, after the prior 15 agency-page 403s. Park API cutover until fresh failures recur; retain the previous baseline. Two additions and two items aging off the visible White House list are a positive regression fixture distinct from the earlier navigation-only diff. No legal conclusion or production change.
+
 ## Active landing map — 2026-12-14T13:10Z
 
 Use this map to choose the next existing draft and avoid duplicate merges. Exact current branch wins over any detached artifact below. Re-read main and the named PR before changes. Never treat green CI or an old authorization as deployment authority.
