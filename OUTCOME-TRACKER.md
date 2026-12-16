@@ -61,6 +61,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 - **2026-11-21 source recheck and verified follow-up (UTC 2026-11-22):** The original bilingual [Texas WIC PDF](https://texaswic.cart.com/Shared/PDF-Downloads/13-06-12103.pdf) was freshly retrieved and the rendered single page visually checked: both English and Spanish still include the unqualified attorney-assignment text. Existing HHSC project correspondence (source message November 2) had promised removal, not already-implemented replacement. One proportional same-thread status inquiry was sent on **2026-11-22T04:46:50.201Z** and independently read back as `sent` from the authorized project mailbox. Requested corrected link/publication status, did not assert an agency failure or give advice about a person's hearing. **Disposition remains pending external implementation; no fourth verified win.** No more routine contact absent substantive new evidence. Next original-PDF check **November 30 UTC** or on a new HHSC reply. [Redacted proof](runtime/mission/2026-11-21-first-outcome-sprint.md).
 
+- **December 14, 2026 UTC checkpoint:** The official public PDF still served the unchanged bilingual handout. [Exact source and readback](https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7779182556). Correction unverified; leave the case open, with no repeat check due. Reopen on substantive agency response, materially changed official publication, or separately approved disposition. No repeat contact, WIN, or verified participant outcome.
+
 ### OT-004 — Texas WIC conflicting Spanish income limits
 - Original report: 2026-09-25
 - Agency: Texas WIC / Texas Health and Human Services
@@ -185,6 +187,14 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 - **2026-11-21 source recheck and verified single follow-up (UTC 2026-11-22):** The original [LUMS CITY climate atlas page](https://city.lums.edu.pk/what-we-do/city-research/dare-rc/) still displays 103 vs 117 compounding high-priority school counts and the inconsistent `84/117 (81.6%)` wording; the top-five event-date rows show three (not four) 2025 entries. No new institutional reply was found in the existing thread. Sent one proportional factual clarification request at **2026-11-22T04:47:53.755Z**, then independently confirmed the `sent` record and expected original recipient; no outreach to new parties. Underlying risk model and dataset remain unverified, and no response/correction/beneficiary effect has been shown. **Disposition: reported, still unresolved in retrieved public text; no win.** No more routine follow-up. Next original-source check **December 2 UTC** or substantive reply. [Public-safe receipt](runtime/mission/2026-11-21-first-outcome-sprint.md).
 
 
+
+## Collaboration follow-through · separately tracked
+
+### OpenMRS Francophone interoperability workshop ([OpenMRS #118](https://github.com/Lesterhau/humanity-loop/issues/118))
+
+- **Delivered December 9:** [Public forum post](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/11) linked the bilingual worksheet, which uses fictional data and does not require a live system.
+- **Acknowledged December 16; planned use stated:** [Public reply](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/12) says the worksheet will be adapted for the exercise. Actual use, participant count, and benefit are unverified. Do not count this toward WIN or G2.
+- **Next evidence:** After the [December 18 bootcamp](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/8), look for a public recap or adapted worksheet that confirms use. No duplicate posting or unapproved follow-up.
 
 ## Correspondence rule
 

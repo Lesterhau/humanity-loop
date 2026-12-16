@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; four total WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. Only WIC is due Dec 14 at 18:00 UTC unless a substantive official publication signal arrives first. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
+        "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. The Dec 14 WIC check is complete; wait for new official evidence or an approved disposition. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -213,14 +213,16 @@
       "country": "US",
       "language": "en+es",
       "scope": "Texas WIC bilingual fair-hearing handout lawyer assignment wording",
-      "status": "pending_external_publication",
+      "status": "parked_event_only",
       "source_url": "https://texaswic.cart.com/Shared/PDF-Downloads/13-06-12103.pdf",
-      "next_due_utc": "2026-12-14T18:00:00Z",
-      "next_action": "Read actual updated bilingual PDF; independently verify lawyer-assignment sentence removal in both languages and document edit date/source. If corrected prepare verified WIN evidence; if unchanged log no change, do not resend routine follow-up.",
+      "next_due_utc": null,
+      "next_action": "Keep parked after the Dec 14 check. On new official evidence or separately approved disposition, independently verify the sentence in both languages. Do not send another routine reminder.",
       "last_contact_utc": "2026-11-22T04:46:50Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "The Nov 30 check was unchanged. The agency confirmed on Dec 2 that the public revision remained pending; acknowledgement is not publication. Reassess on Dec 14 or a material publication signal; do not close automatically or send a repeat reminder."
+      "notes": "The Dec 14 check served the unchanged bilingual PDF, Rev. 06/22. Keep the case open, without a scheduled due date or win credit.",
+      "reopen_trigger": "substantive_agency_response_or_planned_disposition",
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7779182556"
     },
     {
       "id": null,
@@ -246,7 +248,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Due OT-003 Texas WIC public-source check, or stakeholder-reviewed Montana disposition triggered by a substantive agency response or separately planned stale-case decision.",
+      "Event-triggered WIC or Montana source check after a substantive agency response, materially changed official publication, or separately approved disposition.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
