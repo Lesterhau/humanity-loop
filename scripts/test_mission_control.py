@@ -10,8 +10,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from mission_control import validate_and_select
 
 ROOT=Path(__file__).resolve().parent.parent
-CONFIG=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))
-WINS=(ROOT/"WIN-LEDGER.md").read_text(encoding="utf-8")
+# Pinned regression inputs, never a live status source.
+FIXTURES=ROOT/"scripts/fixtures"
+CONFIG=json.loads((FIXTURES/"mission-control-g2-regression.json").read_text(encoding="utf-8"))
+WINS="""## WIN-001 — Fixture win
+## WIN-002 — Fixture win
+## WIN-003 — Fixture win
+## WIN-004 — IRS corrected tax-year-2025 EITC
+"""
 
 def at(s): return datetime.fromisoformat(s.replace("Z","+00:00"))
 
@@ -19,7 +25,17 @@ class MissionTests(unittest.TestCase):
     def call(self,cfg=None,wins=WINS,at_time="2026-11-22T05:00:00Z"):
         return validate_and_select(deepcopy(CONFIG if cfg is None else cfg),wins,now=at(at_time))
 
-    def test_current_canonical_file_valid_and_wins_ledger_consistent(self):
+    def test_live_canonical_file_valid_without_freezing_progress(self):
+        cfg=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))
+        ledger=(ROOT/"WIN-LEDGER.md").read_text(encoding="utf-8")
+        r=self.call(cfg,wins=ledger)
+        self.assertTrue(r["validated"])
+        self.assertTrue(r["end_state_target_not_claimed"])
+        self.assertFalse(r["can_autocontact_institutions"])
+        self.assertEqual(r["new_model_calls"],0)
+        self.assertEqual(r["new_scheduled_jobs"],0)
+
+    def test_pinned_g2_regression_snapshot(self):
         r=self.call()
         self.assertTrue(r["validated"])
         self.assertEqual(r["active_gate"],"G2")
@@ -85,16 +101,190 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(r["status"],"wait_for_due_or_new_evidence")
         self.assertNotIn("case_id",r)
         self.assertIn("remain idle",r["next_action"])
-        self.assertEqual(r["next_due_at"],"2026-11-30T18:00:00+00:00")
+        self.assertEqual(r["next_due_at"],"2026-12-14T18:00:00+00:00")
 
     def test_due_one_action_is_read_only_and_case_specific(self):
-        r=self.call(at_time="2026-12-01T00:00:00Z")
+        r=self.call(at_time="2026-12-14T18:00:00Z")
         self.assertEqual(r["status"],"due")
         self.assertEqual(r["case_id"],"OT-003")
         self.assertEqual(r["action_type"],"read_only_primary_source_check")
         self.assertEqual(r["risk_tier"],0)
         self.assertTrue(r["source_url"].startswith("https://"))
         self.assertFalse(r["can_autocontact_institutions"])
+
+    def test_legacy_dated_candidate_without_ot_id_still_runs(self):
+        cfg=deepcopy(CONFIG)
+        row=cfg["focus_cases"][1]
+        row.update(status="pending_external_publication",next_due_utc="2026-12-09T18:00:00Z")
+        del row["reopen_trigger"], row["last_check_receipt"]
+        early=self.call(cfg,at_time="2026-12-09T17:59:59Z")
+        self.assertEqual(early["status"],"wait_for_due_or_new_evidence")
+        due=self.call(cfg,at_time="2026-12-09T18:00:00Z")
+        self.assertEqual(due["status"],"due")
+        self.assertIsNone(due["case_id"])
+        self.assertEqual(due["candidate_ref"],CONFIG["focus_cases"][1]["candidate_ref"])
+        self.assertEqual(due["source_url"],"https://dphhs.mt.gov/hcsd/SNAP/")
+        self.assertTrue((ROOT/due["candidate_ref"]).is_file())
+        self.assertEqual(due["action_type"],"read_only_primary_source_check")
+        self.assertFalse(due["can_autocontact_institutions"])
+
+    def test_parked_montana_does_not_repeat_or_create_due_work(self):
+        for when in ("2026-12-09T18:00:00Z", "2026-12-10T03:40:00Z", "2026-12-14T17:59:59Z"):
+            with self.subTest(when=when):
+                r=self.call(at_time=when)
+                self.assertEqual(r["next_due_at"], "2026-12-14T18:00:00+00:00")
+                self.assertNotIn("action_type",r)
+                self.assertEqual(r["new_scheduled_jobs"],0)
+        only_parked=deepcopy(CONFIG)
+        only_parked["focus_cases"].pop(0)
+        r=self.call(only_parked,at_time="2027-01-01T00:00:00Z")
+        self.assertIsNone(r["next_due_at"])
+        self.assertNotIn("action_type",r)
+
+    def test_invalid_parked_due_or_trigger_fails_closed(self):
+        for key,val,error in (
+            ("next_due_utc","2026-12-09T18:00:00Z","parked_case_due_must_be_null"),
+            ("reopen_trigger","repeat tomorrow","parked_case_reopen_trigger_invalid"),
+            ("last_check_receipt","https://example.com/fake","parked_case_receipt_invalid"),
+            ("status","pending_external_publication","parked_metadata_on_dated_case"),
+        ):
+            cfg=deepcopy(CONFIG)
+            cfg["focus_cases"][1][key]=val
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,error):
+                self.call(cfg)
+        cfg=deepcopy(CONFIG)
+        del cfg["focus_cases"][1]["next_due_utc"]
+        with self.assertRaisesRegex(ValueError,"case_missing_field"):
+            self.call(cfg)
+
+    def test_active_slots_only_montana_and_wic_and_no_gate_promotion(self):
+        self.assertEqual([c["id"] for c in CONFIG["focus_cases"]],["OT-003",None])
+        r=self.call(at_time="2026-12-08T18:00:00Z")
+        self.assertEqual(r["active_gate"],"G2")
+        self.assertEqual(r["verified_win_records"],4)
+        self.assertEqual(CONFIG["milestones"][1]["measured_case_completions_under_gate"],0)
+        self.assertEqual(r["status"],"wait_for_due_or_new_evidence")
+
+    def test_uncoded_candidate_requires_safe_public_record_reference(self):
+        for reference in (None,"../private.md","https://example.com/candidate.md","research/../notes.md"):
+            cfg=deepcopy(CONFIG)
+            cfg["focus_cases"][1]["candidate_ref"]=reference
+            with self.subTest(reference=reference), self.assertRaisesRegex(ValueError,"invalid_candidate_ref"):
+                self.call(cfg)
+
+    def test_candidate_record_is_unique_and_not_a_second_identity_for_ot_case(self):
+        cfg=deepcopy(CONFIG)
+        cfg["focus_cases"][0]=deepcopy(cfg["focus_cases"][1])
+        with self.assertRaisesRegex(ValueError,"duplicate_case"):
+            self.call(cfg)
+        cfg=deepcopy(CONFIG)
+        cfg["focus_cases"][1]["id"]="OT-009"
+        with self.assertRaisesRegex(ValueError,"ambiguous_case_identity"):
+            self.call(cfg)
+
+    def achieved_g2(self, receipts):
+        cfg=deepcopy(CONFIG)
+        g2,g3=cfg["milestones"][1:3]
+        g2.update(status="achieved", proof_urls=["https://example.org/overview"],
+                  measured_case_completions_under_gate=len(receipts), case_receipts=receipts)
+        g3["status"]="active"
+        return cfg
+
+    def receipt(self, number, **changes):
+        return {
+            "case_ref": f"OT-{number:03}",
+            "receipt_url": f"https://example.org/receipts/{number}",
+            "verification_url": f"https://example.org/verification/{number}",
+            "disposition": "correction_verified",
+            "paid_model_calls": 0,
+            "new_cash_spend_cents": 0,
+            "founder_operated_every_step": False,
+            **changes,
+        }
+
+    def test_g2_cannot_advance_with_a_general_proof_link_and_no_receipts(self):
+        with self.assertRaisesRegex(ValueError,"g2_requires_two_case_receipts"):
+            self.call(self.achieved_g2([]))
+
+    def test_g2_rejects_duplicate_receipt_or_case(self):
+        for second in (self.receipt(1), self.receipt(2, receipt_url="https://example.org/receipts/1")):
+            with self.subTest(second=second), self.assertRaisesRegex(ValueError,"duplicate_g2_case_or_receipt"):
+                self.call(self.achieved_g2([self.receipt(1),second]))
+
+    def test_g2_rejects_pending_or_paid_or_same_link_receipts(self):
+        for change, error in [
+            ({"disposition":"pending"}, "g2_disposition_not_verified"),
+            ({"paid_model_calls":1}, "g2_case_not_zero_cost"),
+            ({"new_cash_spend_cents":1}, "g2_case_not_zero_cost"),
+            ({"verification_url":"https://example.org/receipts/2"}, "g2_missing_separate_verification"),
+        ]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError,error):
+                self.call(self.achieved_g2([self.receipt(1),self.receipt(2,**change)]))
+
+    def test_g2_rejects_reused_evidence_across_cases(self):
+        for second in (
+            self.receipt(2, verification_url="https://example.org/verification/1"),
+            self.receipt(2, verification_url="https://example.org/receipts/1"),
+            self.receipt(2, receipt_url="https://example.org/verification/1"),
+        ):
+            with self.subTest(second=second), self.assertRaisesRegex(
+                ValueError, "duplicate_g2_case_or_receipt"
+            ):
+                self.call(self.achieved_g2([self.receipt(1),second]))
+
+    def test_g2_requires_one_case_not_founder_operated_at_every_step(self):
+        with self.assertRaisesRegex(ValueError,"g2_founder_independence_not_recorded"):
+            self.call(self.achieved_g2([
+                self.receipt(1,founder_operated_every_step=True),
+                self.receipt(2,founder_operated_every_step=True),
+            ]))
+
+    def test_g2_does_not_take_a_reported_number_without_receipts(self):
+        cfg=deepcopy(CONFIG)
+        cfg["milestones"][1]["measured_case_completions_under_gate"]=2
+        with self.assertRaisesRegex(ValueError,"g2_receipt_count_mismatch"):
+            self.call(cfg)
+
+    def test_g2_receipt_structure_is_not_external_verification(self):
+        cfg=self.achieved_g2([self.receipt(1),self.receipt(2)])
+        result=self.call(cfg)
+        self.assertEqual(result["active_gate"],"G3")
+        self.assertTrue(result["end_state_target_not_claimed"])
+        self.assertEqual(result["verified_win_records"],4)
+
+    def test_progress_and_additional_ledger_record_are_not_frozen(self):
+        cfg=self.achieved_g2([self.receipt(1),self.receipt(2)])
+        cfg["baseline"]["verified_outcomes"]=5
+        result=self.call(cfg,wins=WINS+"\n## WIN-005 — Synthetic fixture only\n")
+        self.assertEqual((result["active_gate"],result["verified_win_records"]),("G3",5))
+        self.assertTrue(result["end_state_target_not_claimed"])
+
+    def test_false_later_gate_completion_and_terminal_state_are_blocked(self):
+        cfg=self.achieved_g2([self.receipt(1),self.receipt(2)])
+        cfg["milestones"][2].update(status="achieved",proof_urls=["https://example.org/weak-proof"])
+        cfg["milestones"][3]["status"]="active"
+        with self.assertRaisesRegex(ValueError,"later_gate_acceptance_contract_required"):
+            self.call(cfg)
+        for stage in cfg["milestones"]:
+            stage["status"]="achieved"
+        with self.assertRaisesRegex(ValueError,"require_one_active_gate"):
+            self.call(cfg)
+
+    def test_finish_line_cannot_be_lowered_or_boolean(self):
+        for attr in ("verified_outcomes_per_rolling_28_days","independently_checked_regions",
+                     "reviewed_languages","consecutive_days_operating_without_owner_manual_steps"):
+            cfg=deepcopy(CONFIG)
+            cfg["end_state"]["acceptance"][attr]=1
+            with self.subTest(attr=attr),self.assertRaisesRegex(ValueError,"invalid_finish_line"):
+                self.call(cfg)
+        cfg=deepcopy(CONFIG)
+        cfg["end_state"]["acceptance"]["unapproved_spend_usd"]=False
+        with self.assertRaisesRegex(ValueError,"safety_budget_floor_relaxed"):
+            self.call(cfg)
+        cfg=deepcopy(CONFIG)
+        cfg["milestones"][0]["target_outcomes"]=1
+        with self.assertRaisesRegex(ValueError,"g1_target_changed"):
+            self.call(cfg)
 
     def test_unverified_win_count_is_rejected(self):
         cfg=deepcopy(CONFIG)

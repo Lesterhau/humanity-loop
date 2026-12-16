@@ -4,17 +4,7 @@ on:
   schedule:
     - cron: '41 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/ops_sentinel.js'
-      - 'scripts/test_ops_sentinel.js'
-      - 'scripts/reciprocal_audit.js'
-      - 'scripts/test_reciprocal_audit.js'
-      - 'scripts/public_methods_source.js'
-      - 'scripts/test_public_methods_source.js'
-      - 'CROSS-PROJECT-RECIPROCITY.md'
-      - '.github/workflows/ops-sentinel.yml'
+  # Code pushes run read-only checks in validate-ledger and public-methods-source-tests.
 
 permissions:
   contents: write
