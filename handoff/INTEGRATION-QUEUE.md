@@ -19,6 +19,10 @@ As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → 
 
 ## Hourly intake execution — 2026-12-16T16:10Z
 
+**19:10 UTC: recovery check complete.** All three ordinary runs starting 16:47, 17:47 and 18:47 UTC returned five concrete intake receipts; last result finished 18:49 UTC with zero submissions and zero available Tier-0 assignments. [Roadmap #66](https://github.com/Lesterhau/humanity-loop/issues/66) records the bounded pass. End special follow-up, retain ordinary checks with no prompt, access or schedule change. Do not count this as thirty independent cycles.
+
+**Humanitarian discovery disposition:** [UNDP GeoHub #3732](https://github.com/UNDP-Data/geohub/issues/3732) remains a 2024 request with no comments; it does not identify a dataset. [GeoHub already has a designated STAC ingestion pipeline](https://github.com/UNDP-Data/geo-undpstac-pipeline) and [UNDP RAPIDA already consumes OCHA admin boundaries](https://github.com/UNDP-Data/rapida/blob/main/README.md). That is overlap, not proof of full HDX catalog integration. Park the broad importer; reopen on a specific permitted public dataset and an unmet maintainer-backed requirement for the existing pipeline. No fixture, dataset transfer, issue comment, or new case.
+
 The 13:48 and 15:48 UTC hourly runs stopped after identifying tools; the 14:47 UTC run retrieved all five. Director added a bounded first-read recipe to the existing worker: call each concrete connector immediately, isolate failures, and require a read receipt or concrete blocker for each source. Readback confirmed the same active hourly schedule and prompt permission boundaries. Director directly checked the three issue threads and saw no new project-inbox thread in the checked interval; the direct aggregate did not yield a verifiable count this turn. Last worker-verified counts are from 14:47 UTC. Do not count a scheduler completion badge as coverage. Judge this change against the next three ordinary runs before revising instructions again on a single miss; no new worker or widened access.
 
 ## Current pilot disposition — 2026-12-16T05:40Z
