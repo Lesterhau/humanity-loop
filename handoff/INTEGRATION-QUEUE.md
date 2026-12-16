@@ -13,6 +13,8 @@ As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → 
 
 ## Citation lookup maintenance — 2026-12-16T10:40Z
 
+**11:40 UTC integration review:** [#142 fixture and acceptance case](https://github.com/Lesterhau/humanity-loop/pull/142#issuecomment-7769395760). The exact draft treated a newly possible queue overflow as an ordinary index miss and kept health at OK. The cited in-memory check verified separate loss reporting and warning, backward compatibility, and unchanged stale-receipt severity. This does not hold #142 with the old producer. Before the retry producer lands, verify the Sentinel handles overflow-only and mixed cases; leave raw counts out of its fingerprint. Dot owns producer, Claude Code owns #142; do not fork the release draft.
+
 [Revised retry fix](https://github.com/Lesterhau/humanity-loop/commit/d01aab8f19a00568dfac3ba154ef6da03b3f3467) supersedes the initial candidate below. Regression failed before the patch: incoming overflow could displace already-saved failures. The revised order keeps previously retained inputs, rotates their retries, and reports overflow from new arrivals rather than marking them completed. All 20 tests passed with fixtures. Independent review and ordinary release safeguards remain; no live execution, source requests, or deployment.
 
 ### Initial candidate — 09:40 UTC
