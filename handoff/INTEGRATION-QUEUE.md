@@ -5,7 +5,7 @@ As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → 
 ## Current pilot disposition — 2026-12-16T05:40Z
 
 - **Houston invitation: EXPIRED, no recorded contribution.** The 05:10 UTC post-expiry public count was zero submissions and zero open assignments. This supersedes any “wait for expiry” steps below. Keep [#33](https://github.com/Lesterhau/humanity-loop/issues/33) open for the unmet connected-pilot acceptance criteria; do not renew or replace the assignment. Continue only ordinary intake reconciliation for new evidence.
-- **[#133](https://github.com/Lesterhau/humanity-loop/pull/133): REVIEWED for the exact prior context, not ready to land.** The draft description now requires expired-pilot wording before landing. Preserve browser practice, private receipt reconciliation, and the [#68](https://github.com/Lesterhau/humanity-loop/issues/68) release guard. The draft head and previous CI are unchanged. [#34](https://github.com/Lesterhau/humanity-loop/issues/34) records the expired invitation and keeps recruitment on hold. Dot owns this documentation lane; no conflicting rollout or new worker.
+- **[#133](https://github.com/Lesterhau/humanity-loop/pull/133): TESTED locally; new review pending.** At 2026-12-16T07:10Z the existing guarded draft advanced to `c206f22dbe6180571f78256c8c443d3298e63921`. Both guards unchanged; exact delta is five documents. Four local contract tests passed; GitHub checks queued. Preserves browser practice, archived instructions and private receipt reconciliation. Older review/CI applies only to the prior head. Next read exact-head CI and independent delta review; #68 remains a release hold. No new assignment, merge or production deployment.
 
 ## Active landing map — 2026-12-14T13:10Z
 
