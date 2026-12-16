@@ -2511,6 +2511,21 @@
       "europePmcUrl": "https://europepmc.org/article/MED/34309989",
       "status": "unreviewed",
       "detectedAt": "2026-12-14T19:30:43.575084Z"
+    },
+    {
+      "retractedDoi": "10.1111/jcmm.13350",
+      "noticeDoi": "10.1111/jcmm.18313",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "36034851",
+      "citingTitle": "Efficacy of terpenoids in attenuating pulmonary edema in acute lung injury: A meta-analysis of animal studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36034851",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-16T14:31:36.731826Z"
     }
   ]
 }

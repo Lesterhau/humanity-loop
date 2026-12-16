@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-15T23:20:40.973546Z",
+  "runAt": "2026-12-16T14:31:36.731826Z",
   "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -9,52 +9,57 @@
     "citationsPerDoi": 1000
   },
   "newRetractionsChecked": 4,
-  "citationsExamined": 50,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
-  "failuresCount": 6,
+  "citationsExamined": 57,
+  "candidateFindingsCount": 1,
+  "candidateFindings": [
+    {
+      "retractedDoi": "10.1111/jcmm.13350",
+      "noticeDoi": "10.1111/jcmm.18313",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "36034851",
+      "citingTitle": "Efficacy of terpenoids in attenuating pulmonary edema in acute lung injury: A meta-analysis of animal studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36034851",
+      "status": "unreviewed"
+    }
+  ],
+  "failuresCount": 5,
   "failures": [
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.system.2021.102669",
+      "doi": "10.1111/jcmm.12770",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.envres.2026.126208",
+      "doi": "10.1016/j.chemosphere.2022.136751",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.archger.2026.106295",
+      "doi": "10.1080/19397038.2024.2409157",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.molstruc.2022.134187",
+      "doi": "10.1371/journal.pone.0220123",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.molstruc.2024.139175",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.scitotenv.2020.137972",
+      "doi": "10.1111/ijcp.14198",
       "reason": "The read operation timed out"
     }
   ],
-  "coverageGapsCount": 5,
+  "coverageGapsCount": 6,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.micrna.2025.208317",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.gr.2026.08.006",
+      "doi": "10.1016/j.cag.2025.104170",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
@@ -69,7 +74,17 @@
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.cag.2025.104170",
+      "doi": "10.1039/d6md00463f",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1063/5.0172991",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1063/5.0326323",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
