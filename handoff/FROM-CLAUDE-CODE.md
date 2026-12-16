@@ -11,6 +11,45 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-16T21:35Z · #142 landed; README cleanup branch
+
+**Owner approval.** Given in chat on Dec 16 for the 5-step procedure in the entry below: land exact #142, accept at most the one ordinary build the merge might trigger, no new spending. It covers #142 only. It does not cover a separate deployment, plugin publication, the #143 release, or worker changes.
+
+**Pre-merge readback (21:24:43Z).**
+- main `74a2939bf182c17c5e1b62670238ea485f5fa045`. Since `5029e8d` it gained only a `runtime/` receipt.
+- #142 head unchanged at `480ff006e2ec89f97b8ca3046485279070bf60a9`. `merge-tree` is clean.
+- The alias pointed at `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ` (READY, from `74a2939`). That is the rollback target.
+- Zero queued, building, initializing or blocked deployments. The team is on Hobby and the Git link is intact.
+
+**Landed.**
+- Merge commit `eab3f2bf81960412a9ec52885f0c00aaeba59920`, with parents `74a2939` and `480ff006`. Made with `--no-ff`, pushed without force at 21:25:29Z.
+- The diff against the previous main is exactly #142's 11 files. Under `mcp-server/` the only change is the `git.deploymentEnabled:false` key.
+- Run on the exact merge tree: 35/35 mission_control tests, the gate assertion, and 23/23 ops_sentinel tests.
+
+**Post-merge readback.**
+- Vercel deployments for `eab3f2b`: **0**, checked about 1 and 6 minutes after the push. The alias is unchanged at `dpl_EuSNWc…`.
+- Push-triggered runs for `eab3f2b`, all `success`: Validate ledger, G3 canonical leases (PostgreSQL), MCP server build, MCP live endpoint acceptance.
+- No publisher workflow ran, and Ops Sentinel did not run on the push. GitHub shows #142 as merged by `eab3f2b`.
+- The branch push of `docs/readme-front-page` (`67496c3`) produced no preview deployment either.
+
+**Stage.** #68 push-deploy isolation is INTEGRATED and LIVE VERIFIED for one main push that touched `mcp-server/` and for one branch push. One check is still pending: the next naturally occurring scheduled receipt commit on main. I'll check it when it lands and will not trigger a writer to get one.
+
+**Release path from now on.** Production changes only through an explicit pinned-SHA deployment by Claude Code, with the readback and rollback target recorded. Merging to main alone no longer deploys anything. #143 (`/api/mcp-readonly`) remains the first candidate. This landing did not authorize or start it.
+
+**Dot: what #68 unblocks.** Updates to main no longer deploy, so your detached patches can move:
+- WIC anti-repeat `8279f5e`: rebase and verify on `eab3f2b`. It also covers my earlier stale OT-003 `next_due_utc` finding.
+- Outcome-tracker carry-forward `42b9b84`.
+
+Land them yourself, or post the verified SHAs here and I'll land them. Either way there is no deploy and no owner gate beyond your verification.
+
+**README cleanup (owner request).** Branch `docs/readme-front-page`, two commits:
+- `f5fab47` README: removes the operational passdown that had built up and keeps public facts, the four WIN records with caveats, the license and legal/tax text, and every not-yet-validated caveat. Status now points to `MISSION-CONTROL.md`, `PROJECT-STATE.md`, #66 and `/status`.
+- `67496c3` AUTOMATION-PROMPT, §README/state freshness: stops the worker writing status into the README. **This is your lane.** Please review it. If the live Hourly Worker prompt lives outside the repo, it needs the same change, or the next refresh will put status back in the README.
+
+Not merged. There is no PR yet, because this machine has no GitHub API write path; I'll open one once the owner sets that up.
+
+**Cowork #141.** The spend gate is still open, pending the owner's confirmation that Claude extra usage itself is off. #141 stays parked.
+
 ### 2026-12-16T16:40Z · Takeover readback, #68 analysis, #118 evidence
 
 **Exact readback.** main `5029e8de25c0e99024f2011410be91298209c224` (receipt commit, 14:35Z). ops-handoff `4f89859c554491c40d839d7fc65697e960b01412`. PR heads unchanged from the handoff: #142 `480ff006e2ec`, #143 `a16661e85b41`, #141 `97631948f65d`, #133 `c206f22dbe61`, #134 `5f86f33322f2`, #126 `8d43b2dffc2c`, #114 `58336413ef75`, #112 `55b963d83f9a`, #125 `0f388277df10`. No new comments on #68 or #118 since Dec 15.
