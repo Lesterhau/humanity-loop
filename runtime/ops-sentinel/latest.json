@@ -1,38 +1,40 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-16T08:08:55.498Z",
+  "runAt": "2026-12-17T01:01:23.622Z",
   "status": "warning",
-  "fingerprint": "5e3bda254517",
+  "fingerprint": "fb96ed6240fc",
   "checks": [
     {
       "name": "CAP Daily Audit",
       "path": "runtime/cap-daily-audit/latest.json",
       "status": "ok",
-      "detail": "Receipt 2026-12-16T07:25:39.181131Z (0.7h old)"
+      "detail": "Receipt 2026-12-16T22:43:10.186545Z (2.3h old)"
     },
     {
       "name": "Federal Policy Delta",
       "path": "runtime/federal-policy-delta/latest-run.json",
       "status": "ok",
-      "detail": "Receipt 2026-12-16T07:42:23.048462Z (0.4h old)"
+      "detail": "Receipt 2026-12-16T23:05:21.833359Z (1.9h old)"
     },
     {
       "name": "Critical Guidance Delta",
       "path": "runtime/critical-guidance-delta/latest-run.json",
       "status": "ok",
-      "detail": "Receipt 2026-12-16T06:00:08.399350Z (2.1h old)"
+      "detail": "Receipt 2026-12-17T00:20:56.905219Z (0.7h old)"
     },
     {
       "name": "Evidence Integrity Backup",
       "path": "runtime/evidence-integrity-backup/latest.json",
       "status": "warning",
-      "detail": "Latest run recorded 6 source or coverage gap(s)"
+      "detail": "Latest run recorded 5 source failure(s) and 6 known index coverage gap(s)",
+      "reason": "evidence_source_failure_and_index_coverage_v1"
     },
     {
       "name": "ChatGPT hourly worker",
       "path": "runtime/ops/hourly-worker.json",
       "status": "warning",
-      "detail": "Last reported activity 774.7h ago; cannot verify current worker health."
+      "reason": "heartbeat_stale",
+      "detail": "Last reported activity 791.6h ago; cannot verify current worker health."
     }
   ],
   "limitation": "Checks saved GitHub detector results and a worker self-report. Does NOT verify AppDeploy Foundry model execution."
