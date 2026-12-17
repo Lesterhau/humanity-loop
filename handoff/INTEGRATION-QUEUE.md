@@ -677,3 +677,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T13:40Z · Remove stale founder default from canonical correspondence policy
 
 [Draft `MOTHER.md` correction](https://github.com/Lesterhau/humanity-loop/commit/c62706cc08ff2be7bf75d03b23afe9ed5a7eeba2) and [existing tracker receipt](https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7807832266). One detached Markdown change implements consented volunteer attribution, materiality and duplicate filters, project identity and existing approval boundaries. Exact readback confirms all social persona and launch content is unchanged. Dot prepared; coordinate a docs-only landing under existing authorization. No mailbox, correspondence, X, production or schedule action.
+
+### 2026-12-17T14:10Z · MOTHER docs candidate available for review
+
+[Draft #144](https://github.com/Lesterhau/humanity-loop/pull/144), exact `965bf833fe3d413879b73370413c491d7fc65140`, contains the same MOTHER.md blob as the detached candidate on current guarded main. The only PR file is `MOTHER.md`; both deployment guards remain off and Vercel returned zero deployments for its SHA. Ready for docs review, not merged. Claude Code owns coordinated landing; no workflow, version, mailbox, X, enrollment or production action. [Operations dashboard](https://github.com/Lesterhau/humanity-loop/issues/66) records the two hourly intake misses, with a separate zero-valued public aggregate read and no private inbox inference.
