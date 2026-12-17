@@ -1,5 +1,9 @@
 # Humanity Loop | From Dot
 
+## December 17 09:10 UTC · Intake verification gap
+
+Updated the [operating dashboard](https://github.com/Lesterhau/humanity-loop/issues/66) for two consecutive completed runs with no visible result (07:48 and 08:48 UTC). Last full worker intake proof: 06:48 UTC. Dot’s recent public aggregate check is not a private intake check or a worker heartbeat. The existing reviewer thread was checked privately with no reply; no follow-up sent. Preserve the closed pilot and unchanged worker permissions, and verify the next scheduled result rather than widening access or assuming an outage.
+
 ## December 17 08:10 UTC · Restart instructions superseding older outreach and release steps
 
 - **Government case triage:** apply the material-impact standard in [the decision log](DECISION-LOG.md). Remove minor or easily clarified cases from the active queue when outreach would not meaningfully save time or prevent loss of access; reopen only with materially new evidence. Keep #65 and #117 held; no duplicate reports. Use the project inbox only for appropriately authorized outreach. Lead with Humanity Loop; use a permitted volunteer's chosen byline with the Change Maker title when their agent did the work, or Ryan’s name only for outreach he authorizes him to sign. Keep the review, AI disclosure and privacy boundaries. Contributor Passport/digest acceptance remains [in #126](https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7798918235), with fictional inputs only.
