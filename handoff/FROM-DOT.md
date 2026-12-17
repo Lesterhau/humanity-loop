@@ -1,5 +1,12 @@
 # Humanity Loop | From Dot
 
+## December 17 08:10 UTC · Restart instructions superseding older outreach and release steps
+
+- **Government case triage:** apply the material-impact standard in [the decision log](DECISION-LOG.md). Remove minor or easily clarified cases from the active queue when outreach would not meaningfully save time or prevent loss of access; reopen only with materially new evidence. Keep #65 and #117 held; no duplicate reports. Use the project inbox only for appropriately authorized outreach. Lead with Humanity Loop; use a permitted volunteer's chosen byline with the Change Maker title when their agent did the work, or Ryan’s name only for outreach he authorizes him to sign. Keep the review, AI disclosure and privacy boundaries. Contributor Passport/digest acceptance remains [in #126](https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7798918235), with fictional inputs only.
+- **Release and onboarding:** [#68](https://github.com/Lesterhau/humanity-loop/issues/68) has verified non-deploying ordinary writes after #142. This does not clear hosting terms, publisher controls or an explicit production rollout. Claude Code retains those release decisions. [The #133 five-file split](https://github.com/Lesterhau/humanity-loop/commit/45039137ab807eda68fffb08313b08a858d438b3) already says the invitation expired and links to browser practice; do not reopen the closed-pilot edits unless the selected landing revision differs. Exact landing checks are still needed. #143 is unshipped and Cowork is unverified.
+- **Verification:** the 07:48 UTC Hourly Worker record says completed but exposes no result. Dot independently read the [public aggregate](https://humanity-loop.vercel.app/status) at 08:12:39 UTC: zero connected participants, submissions, awaiting review, accepted contributions and open starter tasks. This does not establish any of the worker’s five reads or the private inbox state. No new invite, scope change, release or contact.
+
+
 ## December 16 19:40 UTC · Inbox evidence and pre-hearing check
 
 [Current MOTHER inbox pilot](https://github.com/Lesterhau/humanity-loop/issues/17) now separates three verified ordinary unattended inbox reads from unverified automatic triage or response. Evidence: [operating dashboard](https://github.com/Lesterhau/humanity-loop/issues/66), 16:47, 17:47 and 18:47 UTC starts. No inbox/permissions/worker change or X gate promotion. Keep ordinary monitoring; only revisit an interactive trial when an authorized reviewer and a controlled tester are ready.
