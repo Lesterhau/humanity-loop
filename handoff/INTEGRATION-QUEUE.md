@@ -661,3 +661,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T09:40Z · Reviewed publisher hold on guarded main
 
 [Detached candidate `08b4628`](https://github.com/Lesterhau/humanity-loop/commit/08b46287cb2a99eef3c3ebc2d10b341f6b1d66b0) stages the two exact workflow blobs independently reviewed in `d519498` on `9e52b0c`, with identical preimages and exact two-file readback. [Release tracker receipt](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7801793459). No dispatch, ref update, publishing or settings change. Claude Code retains release ownership; earlier refs and active jobs remain separate, and no provider or publication approval is implied.
+
+### 2026-12-17T10:40Z · Evidence scan triage
+
+[Ops Sentinel receipt](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7803259386): the 09:59 UTC evidence scan has five newly observed Europe PMC HTTP 500s, three timeouts and three no-index-match gaps. The candidate notice could not be verified against an accessible publisher source. Keep the row unverified, avoid clinical claims, and do not repeat without new primary evidence. If endpoint-specific failure diagnostics are needed, use the existing #114 lane; it already touches the scanner and receipt schema. No rerun, migration, provider request or outreach.
