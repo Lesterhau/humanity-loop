@@ -18,6 +18,33 @@ class CriticalGuidanceDeltaTests(unittest.TestCase):
         self.assertIn("- old warning", diff)
         self.assertIn("+ new warning", diff)
 
+    def test_diff_excerpt_explains_reordered_lines(self):
+        diff = diff_excerpt("heading\nEurope\nEastern Mediterranean", "heading\nEastern Mediterranean\nEurope")
+        self.assertIn("first positional difference at line 2", diff)
+        self.assertIn("- Europe\n+ Eastern Mediterranean", diff)
+
+    def test_diff_excerpt_explains_repeated_lines_at_end(self):
+        diff = diff_excerpt("heading\nitem", "heading\nitem\nitem")
+        self.assertIn("first positional difference at line 3", diff)
+        self.assertIn("- (end of page)\n+ item", diff)
+
+    def test_run_keeps_a_reordered_receipt_unreviewed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("critical_guidance_delta.fetch_text", return_value="heading\nA\nB"):
+                run(root)
+
+            def updated(url):
+                return "heading\nB\nA" if url == SOURCES[0]["url"] else "heading\nA\nB"
+
+            with patch("critical_guidance_delta.fetch_text", side_effect=updated):
+                receipt = run(root)
+        self.assertEqual(receipt["changesDetected"], 1)
+        event = receipt["changes"][0]
+        self.assertIn("- A\n+ B", event["evidenceDiff"])
+        self.assertEqual(event["materiality"], "unreviewed")
+        self.assertIsNone(event["medicalAdvice"])
+
     def test_comparable_text_ignores_only_standalone_who_headers(self):
         old = "Alert 3/2026\nProduct name, lot number, and date"
         new = "World Health Organization\n" + old + "\nWorld Health Organization"
