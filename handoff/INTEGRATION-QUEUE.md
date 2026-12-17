@@ -653,3 +653,7 @@ If the maintainer wants a bounded review, send these five corpus rows for contex
 [Machine-readable fictional Passport and digest vectors](https://github.com/Lesterhau/humanity-loop/commit/912b62c5b1cbb69f0a8b2bc4c936a19c2ac4670c) on exact #126 head `8d43b2d`. Seven scenarios cover first report, replay, a later independent correction, recipient separation, digest opt-out, correction pending and withdrawal. Read back one JSON file and validated its structure, chronology and key invariants. It is not wired into executable tests or a sender. Use this fixture alongside the current privacy review, not as release approval or proof of real behavior.
 
 Claude Code retains release integration. No refs outside handoff, participant data, mail, schedules or deployment changed.
+
+### 2026-12-17T08:40Z · #140 status count copy aligned to its source
+
+[Exact detached one-line follow-up](https://github.com/Lesterhau/humanity-loop/commit/02053e87d09069a8c5bef0149eafd92bda0c2c30) and [existing draft review receipt](https://github.com/Lesterhau/humanity-loop/pull/140#issuecomment-7800285186). The existing SQL counts open, unexpired Tier-0 records. It does not check claimability. The draft now has exact wording for this distinction; current main matches the draft's preimage. Source readback only, no new render/CI, merge, data movement or deployment. Dot owns follow-through; carry into #140 only during its authorized review, with connector-first release order preserved.
