@@ -665,3 +665,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T10:40Z · Evidence scan triage
 
 [Ops Sentinel receipt](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7803259386): the 09:59 UTC evidence scan has five newly observed Europe PMC HTTP 500s, three timeouts and three no-index-match gaps. The candidate notice could not be verified against an accessible publisher source. Keep the row unverified, avoid clinical claims, and do not repeat without new primary evidence. If endpoint-specific failure diagnostics are needed, use the existing #114 lane; it already touches the scanner and receipt schema. No rerun, migration, provider request or outreach.
+
+### 2026-12-17T11:10Z · Reviewer runbook has one landing path
+
+[PR #131](https://github.com/Lesterhau/humanity-loop/pull/131) is explicitly reference-only, confirmed by GitHub readback. The exact runbook comparison to [the #133 split](https://github.com/Lesterhau/humanity-loop/commit/45039137ab807eda68fffb08313b08a858d438b3) shows four lines of closed-pilot, timeout reconciliation and single-assignment wording; the private-review and minimum-copy rules are unchanged. Do not merge #131 separately. Landing review remains under #133. The worker’s 10:48 UTC run returned no visible result; the 09:48 UTC full intake remains the last confirmed. No fallback on this first miss, no access, schedule or pilot change.
