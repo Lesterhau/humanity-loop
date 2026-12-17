@@ -669,3 +669,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T11:10Z · Reviewer runbook has one landing path
 
 [PR #131](https://github.com/Lesterhau/humanity-loop/pull/131) is explicitly reference-only, confirmed by GitHub readback. The exact runbook comparison to [the #133 split](https://github.com/Lesterhau/humanity-loop/commit/45039137ab807eda68fffb08313b08a858d438b3) shows four lines of closed-pilot, timeout reconciliation and single-assignment wording; the private-review and minimum-copy rules are unchanged. Do not merge #131 separately. Landing review remains under #133. The worker’s 10:48 UTC run returned no visible result; the 09:48 UTC full intake remains the last confirmed. No fallback on this first miss, no access, schedule or pilot change.
+
+### 2026-12-17T11:40Z · Exact #141 branch checks verified
+
+[Draft #141](https://github.com/Lesterhau/humanity-loop/pull/141) now records the three successful GitHub jobs at exact head `97631948f65d4a0d868472978da95e2db669acf6`: MCP build, fenced leases and ledger validation. Job steps did not run the five operator-kit scripts or any native Cowork test; the 40 offline checks are previous local evidence for identical script bytes. Do not repeat on unchanged head. The approved native test remains parked until supported schedule/removal controls and included usage can actually be verified. No provisioning, publication, schedule, or live test.
