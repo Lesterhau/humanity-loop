@@ -2526,6 +2526,21 @@
       "europePmcUrl": "https://europepmc.org/article/MED/36034851",
       "status": "unreviewed",
       "detectedAt": "2026-12-16T14:31:36.731826Z"
+    },
+    {
+      "retractedDoi": "10.1038/sj.bjp.0704720",
+      "noticeDoi": "10.1111/bph.70795",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39008886",
+      "citingTitle": "Caffeic acid and its derivative caffeic acid phenethyl ester as potential therapeutic compounds for cardiovascular diseases: A systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39008886",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-17T09:59:33.950318Z"
     }
   ]
 }

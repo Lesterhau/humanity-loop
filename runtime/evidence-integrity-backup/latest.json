@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-16T14:31:36.731826Z",
+  "runAt": "2026-12-17T09:59:33.950318Z",
   "status": "partial",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -9,82 +9,82 @@
     "citationsPerDoi": 1000
   },
   "newRetractionsChecked": 4,
-  "citationsExamined": 57,
+  "citationsExamined": 55,
   "candidateFindingsCount": 1,
   "candidateFindings": [
     {
-      "retractedDoi": "10.1111/jcmm.13350",
-      "noticeDoi": "10.1111/jcmm.18313",
+      "retractedDoi": "10.1038/sj.bjp.0704720",
+      "noticeDoi": "10.1111/bph.70795",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "36034851",
-      "citingTitle": "Efficacy of terpenoids in attenuating pulmonary edema in acute lung injury: A meta-analysis of animal studies.",
-      "candidateType": "Possible meta-analysis",
+      "citingId": "39008886",
+      "citingTitle": "Caffeic acid and its derivative caffeic acid phenethyl ester as potential therapeutic compounds for cardiovascular diseases: A systematic review.",
+      "candidateType": "Possible systematic review",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36034851",
+      "europePmcUrl": "https://europepmc.org/article/MED/39008886",
       "status": "unreviewed"
     }
   ],
-  "failuresCount": 5,
+  "failuresCount": 8,
   "failures": [
     {
+      "stage": "europepmc_http",
+      "doi": "10.1038/bjp.2008.338",
+      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
+    },
+    {
+      "stage": "europepmc_http",
+      "doi": "10.1007/978-3-658-51637-6_2",
+      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
+    },
+    {
+      "stage": "europepmc_http",
+      "doi": "10.1016/j.measen.2022.100404",
+      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
+    },
+    {
+      "stage": "europepmc_http",
+      "doi": "10.1016/j.optmat.2025.116846",
+      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
+    },
+    {
+      "stage": "europepmc_http",
+      "doi": "10.1016/j.envres.2021.111576",
+      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
+    },
+    {
       "stage": "citation_lookup",
-      "doi": "10.1111/jcmm.12770",
+      "doi": "10.1016/j.revmat.2026.100328",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1016/j.chemosphere.2022.136751",
+      "doi": "10.1016/j.revmat.2026.100348",
       "reason": "The read operation timed out"
     },
     {
       "stage": "citation_lookup",
-      "doi": "10.1080/19397038.2024.2409157",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1371/journal.pone.0220123",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1111/ijcp.14198",
+      "doi": "10.1016/j.biosx.2025.100710",
       "reason": "The read operation timed out"
     }
   ],
-  "coverageGapsCount": 6,
+  "coverageGapsCount": 3,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.cag.2025.104170",
+      "doi": "10.1007/s12633-023-02516-1",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jbusres.2022.113537",
+      "doi": "10.1016/j.ecss.2026.110087",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jbusres.2020.12.045",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1039/d6md00463f",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1063/5.0172991",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1063/5.0326323",
+      "doi": "10.1016/j.ijhydene.2024.12.181",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
