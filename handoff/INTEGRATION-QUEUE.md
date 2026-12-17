@@ -673,3 +673,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T11:40Z · Exact #141 branch checks verified
 
 [Draft #141](https://github.com/Lesterhau/humanity-loop/pull/141) now records the three successful GitHub jobs at exact head `97631948f65d4a0d868472978da95e2db669acf6`: MCP build, fenced leases and ledger validation. Job steps did not run the five operator-kit scripts or any native Cowork test; the 40 offline checks are previous local evidence for identical script bytes. Do not repeat on unchanged head. The approved native test remains parked until supported schedule/removal controls and included usage can actually be verified. No provisioning, publication, schedule, or live test.
+
+### 2026-12-17T13:40Z · Remove stale founder default from canonical correspondence policy
+
+[Draft `MOTHER.md` correction](https://github.com/Lesterhau/humanity-loop/commit/c62706cc08ff2be7bf75d03b23afe9ed5a7eeba2) and [existing tracker receipt](https://github.com/Lesterhau/humanity-loop/issues/17#issuecomment-7807832266). One detached Markdown change implements consented volunteer attribution, materiality and duplicate filters, project identity and existing approval boundaries. Exact readback confirms all social persona and launch content is unchanged. Dot prepared; coordinate a docs-only landing under existing authorization. No mailbox, correspondence, X, production or schedule action.
