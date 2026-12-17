@@ -657,3 +657,7 @@ Claude Code retains release integration. No refs outside handoff, participant da
 ### 2026-12-17T08:40Z · #140 status count copy aligned to its source
 
 [Exact detached one-line follow-up](https://github.com/Lesterhau/humanity-loop/commit/02053e87d09069a8c5bef0149eafd92bda0c2c30) and [existing draft review receipt](https://github.com/Lesterhau/humanity-loop/pull/140#issuecomment-7800285186). The existing SQL counts open, unexpired Tier-0 records. It does not check claimability. The draft now has exact wording for this distinction; current main matches the draft's preimage. Source readback only, no new render/CI, merge, data movement or deployment. Dot owns follow-through; carry into #140 only during its authorized review, with connector-first release order preserved.
+
+### 2026-12-17T09:40Z · Reviewed publisher hold on guarded main
+
+[Detached candidate `08b4628`](https://github.com/Lesterhau/humanity-loop/commit/08b46287cb2a99eef3c3ebc2d10b341f6b1d66b0) stages the two exact workflow blobs independently reviewed in `d519498` on `9e52b0c`, with identical preimages and exact two-file readback. [Release tracker receipt](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7801793459). No dispatch, ref update, publishing or settings change. Claude Code retains release ownership; earlier refs and active jobs remain separate, and no provider or publication approval is implied.
