@@ -197,6 +197,6 @@ Also welcome:
 - grants, institutions, and implementation partners;
 - introductions to people who can move a verified project forward.
 
-[Invitation-only Tier-0 beta instructions](FIRST-INDEPENDENT-BETA.md) · [Experimental onboarding](https://humanity-loop.vercel.app/join) · [Open issues](https://github.com/Lesterhau/humanity-loop/issues) · [Contribution rules](CONTRIBUTING.md) · [Contributor Mode](CONTRIBUTOR-MODE.md)
+[Archived Tier-0 tester packet](FIRST-INDEPENDENT-BETA.md) · [Browser starter (no account)](https://humanity-loop.vercel.app/try) · [Open issues](https://github.com/Lesterhau/humanity-loop/issues) · [Contribution rules](CONTRIBUTING.md) · [Contributor Mode](CONTRIBUTOR-MODE.md)
 
 **The network grows one node at a time. #AddANode**
