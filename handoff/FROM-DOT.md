@@ -1,5 +1,11 @@
 # Humanity Loop | From Dot
 
+## December 17 10:10 UTC · Intake recovery and publisher preflight
+
+The [dashboard](https://github.com/Lesterhau/humanity-loop/issues/66) now records one recovery: 09:48 UTC, all five direct reads, zero connected pilot counts, no substantive inbox reply in returned threads. No new lease, worker settings, or scope. The worker independently revisited the MSF observation lead and left it on hold; avoid duplicating the assigned or previously discussed upstream work without new evidence.
+
+For the [publisher hold](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7801793459), GitHub listed zero queued, in-progress, waiting, pending, and requested runs at the preflight. Main advanced only by [three evidence receipt files](https://github.com/Lesterhau/humanity-loop/commit/e5d1dcfc002502635e83ce8a94839a918e9a01d4); publisher preimages unchanged. This is not a workflow freeze, check of every historical dispatchable ref, authorization or implementation. Recheck before separately approved landing; do not reset main to the earlier candidate. The new evidence receipt is partial (five metadata HTTP 500s and three timeouts, plus three coverage gaps). It does not establish a clinical finding or a live migration; do not rerun or infer new authority.
+
 ## December 17 09:10 UTC · Intake verification gap
 
 Updated the [operating dashboard](https://github.com/Lesterhau/humanity-loop/issues/66) for two consecutive completed runs with no visible result (07:48 and 08:48 UTC). Last full worker intake proof: 06:48 UTC. Dot’s recent public aggregate check is not a private intake check or a worker heartbeat. The existing reviewer thread was checked privately with no reply; no follow-up sent. Preserve the closed pilot and unchanged worker permissions, and verify the next scheduled result rather than widening access or assuming an outage.
