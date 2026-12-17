@@ -1,5 +1,9 @@
 # Humanity Loop | From Dot
 
+## December 17 13:10 UTC · MOTHER byline guidance aligned
+
+[Issue #17](https://github.com/Lesterhau/humanity-loop/issues/17) no longer defaults to the founder’s name in the response instructions. Government corrections lead with the project; credit the contributor’s chosen name in the introduction and byline only with permission, then Change Maker and Humanity Loop, with project/privacy links and AI assistance disclosure. The existing materiality, approval and consent rules stand. No email, automated reply or X action enabled. The publisher workflow change is still awaiting owner approval; no merge or publication. The 12:48 UTC worker record has no visible result; 11:48 UTC is the last confirmed cycle.
+
 ## December 17 10:10 UTC · Intake recovery and publisher preflight
 
 The [dashboard](https://github.com/Lesterhau/humanity-loop/issues/66) now records one recovery: 09:48 UTC, all five direct reads, zero connected pilot counts, no substantive inbox reply in returned threads. No new lease, worker settings, or scope. The worker independently revisited the MSF observation lead and left it on hold; avoid duplicating the assigned or previously discussed upstream work without new evidence.
