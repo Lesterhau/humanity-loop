@@ -23,7 +23,7 @@ Hourly Worker located [DHIS2 UI #1447](https://github.com/dhis2/ui/issues/1447).
 
 ## Scholarship access — 2026-12-16T16:40Z
 
-[Issue #65](https://github.com/Lesterhau/humanity-loop/issues/65) now records partial correction: the official [announcements](https://scholarships.gov.in/ViewMoreAnnouncement) clarify December 31 for fresh CSSS applications and renewals for both named schemes; the [student entry page](https://scholarships.gov.in/Students) still shows the older October renewal cutoff. Editor fix narrowed to linking the same current notice from Students and removing the stale duplicate. Main case remains open; no known attribution, outreach, application test or G2 advance.
+[Issue #65](https://github.com/Lesterhau/humanity-loop/issues/65) now records partial correction: the official [announcements](https://scholarships.gov.in/ViewMoreAnnouncement) clarify December 31 for fresh CSSS applications and renewals for both named schemes; the [student entry page](https://scholarships.gov.in/Students) still shows the older October renewal cutoff. Editor fix narrowed to linking the same current notice from Students and removing the stale duplicate. Historical finding only. **PARKED for outreach by the owner (2026-12-17T05:17Z); no routine rechecks.** The same hold applies to [Houston cooling-center guidance #117](https://github.com/Lesterhau/humanity-loop/issues/117). Neither report was sent. Reopen only on owner direction or new verified evidence of a material barrier, missed benefit, or safety risk. See [decision log](DECISION-LOG.md#2026-12-17t0517z--two-government-outreach-drafts-declined). No attribution, application test, or G2 advance.
 
 ## Hourly intake execution — 2026-12-16T16:10Z
 
