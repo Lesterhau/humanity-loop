@@ -580,3 +580,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T06:40Z · #143 release preflight
 
 [Exact scope and rollback receipt](https://github.com/Lesterhau/humanity-loop/pull/143#issuecomment-7828290283). Current main `5da209b` still has the same three-path change boundary. Production `18640dad` is the latest known-good rollback reference to revalidate just before any authorized release, preserving the closed-pilot pages. The natural receipt-only `5da209b` push produced zero Vercel deployments; public read-only connector still 404. Claude Code retains release ownership. No approval, deployment, host test or new spend.
+
+### 2026-12-18T07:10Z · Passport and privacy integration checkpoint
+
+[Exact #126 readback](https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7821971849): newer main `5da209b` does not overlap the ten-path detached candidate `8c74fb5`. PR head `8d43b2d` passed checks without the executable digest test and its fixture; the detached candidate passed 42 local checks but has zero GitHub checks. Do not treat the legacy PR as complete. Claude Code owns carrying the existing patch forward and running exact-head CI; no new candidate, real records, email or deploy. The 06:48 worker run had no visible receipt. Public intake threads unchanged since 05:48; private intake not independently confirmed.
