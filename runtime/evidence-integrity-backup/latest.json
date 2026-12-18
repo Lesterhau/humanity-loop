@@ -1,93 +1,27 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-17T09:59:33.950318Z",
-  "status": "partial",
+  "runAt": "2026-12-18T09:46:31.156208Z",
+  "status": "failed",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 4,
-  "citationsExamined": 55,
-  "candidateFindingsCount": 1,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.1038/sj.bjp.0704720",
-      "noticeDoi": "10.1111/bph.70795",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "39008886",
-      "citingTitle": "Caffeic acid and its derivative caffeic acid phenethyl ester as potential therapeutic compounds for cardiovascular diseases: A systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/39008886",
-      "status": "unreviewed"
-    }
-  ],
-  "failuresCount": 8,
+  "newRetractionsChecked": 0,
+  "citationsExamined": 0,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
+  "failuresCount": 1,
   "failures": [
     {
       "stage": "europepmc_http",
-      "doi": "10.1038/bjp.2008.338",
-      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
-    },
-    {
-      "stage": "europepmc_http",
-      "doi": "10.1007/978-3-658-51637-6_2",
-      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
-    },
-    {
-      "stage": "europepmc_http",
-      "doi": "10.1016/j.measen.2022.100404",
-      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
-    },
-    {
-      "stage": "europepmc_http",
-      "doi": "10.1016/j.optmat.2025.116846",
-      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
-    },
-    {
-      "stage": "europepmc_http",
-      "doi": "10.1016/j.envres.2021.111576",
-      "reason": "HTTP 500: Europe PMC metadata lookup unavailable"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.revmat.2026.100328",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.revmat.2026.100348",
-      "reason": "The read operation timed out"
-    },
-    {
-      "stage": "citation_lookup",
-      "doi": "10.1016/j.biosx.2025.100710",
-      "reason": "The read operation timed out"
+      "doi": "10.12694/scpe.v22i1.1808",
+      "reason": "HTTP 503: Europe PMC metadata lookup unavailable"
     }
   ],
-  "coverageGapsCount": 3,
-  "coverageGaps": [
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/s12633-023-02516-1",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ecss.2026.110087",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2024.12.181",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    }
-  ],
+  "coverageGapsCount": 0,
+  "coverageGaps": [],
   "clinicalConclusions": null,
   "notice": "Triage only. Incomplete citation coverage is possible. Candidate citations are not proof that any guideline or review relies on invalid evidence. Crossref update-type metadata, especially self-referential notice DOIs, does not independently establish a formal retraction. Human source-level validation required.",
   "nativeAppDeployStateSynced": false
