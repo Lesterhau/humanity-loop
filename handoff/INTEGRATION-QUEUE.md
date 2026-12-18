@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## Volunteer email sender: controlled test destination confirmed · 2026-12-18T17:40Z
+
+Read-only mailbox settings show the project From label still includes Ryan’s name. A separate, existing project-controlled synthetic test inbox from the [October supervised round-trip](https://github.com/Lesterhau/humanity-loop/blob/main/runtime/mother-pilot/2026-10-21-supervised-email.json) is still present. No new inbox needed. Next, only with Ryan’s specific approval: change the project inbox display label to Humanity Loop without changing its address, send exactly one approved test message to that existing test inbox, and verify the received From label and address. No agency contact, live account changes or test send occurred. Even a pass would not substitute for the volunteer’s consent or a material verified finding.
+
+
 ## Closed pilot: retire duplicate review drafts · 2026-12-18T16:40Z
 
 [#133](https://github.com/Lesterhau/humanity-loop/pull/133) now points explicitly to landed split [`7c45fd4`](https://github.com/Lesterhau/humanity-loop/commit/7c45fd4). All five introduced blobs match main `bdb5b448`. [#131](https://github.com/Lesterhau/humanity-loop/pull/131) now states that its useful reviewer safeguards are already on main, through the split. Do not merge or replay either original draft. Neither metadata update moved code or opened intake. The separately released closed-pilot pages remain distinct from connector rollout. The next executable integration is in the release/review lanes below, not more pilot-guide work.
