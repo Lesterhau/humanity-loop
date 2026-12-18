@@ -823,3 +823,7 @@ Updated the active rows in place without removing historical receipts. On `5da20
 ### 2026-12-18T10:40Z · Volunteer sender correction scoped, awaiting approval
 
 [#144 sender gate](https://github.com/Lesterhau/humanity-loop/pull/144#issuecomment-7824813627): actual prior sent metadata corroborates the founder display name. The supported narrow action can change display name to Humanity Loop without changing address, routing, records, or credentials. No changes now. Owner must specifically authorize the display-name change and any controlled project-only recipient/test. Validate delivered header before agency mail with a volunteer byline; until then hold. No external send, no X or worker changes.
+
+### 2026-12-18T11:10Z · Exact current-main connector patch TESTED locally
+
+[Detached candidate `1dd3488409ffffba42e2d1933fa13a19a0961804`](https://github.com/Lesterhau/humanity-loop/commit/1dd3488409ffffba42e2d1933fa13a19a0961804) carries just the three reviewed #143 blobs onto `bdb5b448`. Production build, TypeScript and exact one-tool public protocol probe passed on loopback; /join remains closed. [Exact receipt](https://github.com/Lesterhau/humanity-loop/pull/143#issuecomment-7828290283). No new branch, live release, native-app proof, or GitHub CI. Claude Code retains release ownership; hosting and release decision remain separate. Hourly Worker 10:48 UTC passed five reads and again repeated the older OpenMRS agenda; use only final organizer timing and wait for post-event proof, not more agenda scans.
