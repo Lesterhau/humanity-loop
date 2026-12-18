@@ -819,3 +819,7 @@ Updated the active rows in place without removing historical receipts. On `5da20
 ### 2026-12-18T10:10Z · Five existing receipt lanes VERIFIED deployment-free for observed pushes
 
 [#68 exact five-SHA readback](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7666089429) supersedes pre-#142 observations for the sampled natural pushes: each had zero Vercel deployments; alias remains READY on `18640dad`. Do not repeat this baseline or count it as live #114 migration, branch-protection enforcement, approval, or host eligibility. #143 still needs a separate pinned release decision. Hourly Worker 09:48 UTC verified all five intake reads; no new contributor activity or institutional reply. OpenMRS remains parked until after the organizer’s published end time.
+
+### 2026-12-18T10:40Z · Volunteer sender correction scoped, awaiting approval
+
+[#144 sender gate](https://github.com/Lesterhau/humanity-loop/pull/144#issuecomment-7824813627): actual prior sent metadata corroborates the founder display name. The supported narrow action can change display name to Humanity Loop without changing address, routing, records, or credentials. No changes now. Owner must specifically authorize the display-name change and any controlled project-only recipient/test. Validate delivered header before agency mail with a volunteer byline; until then hold. No external send, no X or worker changes.
