@@ -588,3 +588,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T07:40Z · Closed-pilot practice path VERIFIED by keyboard
 
 [Live browser receipt](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7830966246). Tab and Enter opened /try from the /join closure notice. Copy then Ctrl+V pasted the full 2,140-character public prompt into the local notes box; cleared without selecting an outcome, submitting, opening email or registering. Manual instructions also opened by keyboard and exposed the full prompt. This closes the pending desktop path check, not mobile, gateway enforcement or participant adoption. No production change.
+
+### 2026-12-18T08:10Z · OpenMRS organizer and workshop window confirmed
+
+[#118 evidence](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): public organizer notice gives core 13:00–14:55 UTC and optional hard stop 15:30 UTC Dec 18; explicitly includes the interoperability lab. The same thread identifies the acknowledgment author as EMR4All lead and speaking for the organizers. At the first existing Director wake after 15:30 UTC, check once for public evidence of actual worksheet use; park again if not found. No outreach, adoption claim, new worker or G2 credit. Hourly worker 07:48 UTC database and GitHub confirmed; inbox incomplete, reconciled by one Director metadata-only query with zero project threads since 05:48 UTC. LIME remains parked without a new maintainer request or specific uncovered implementation gap.
