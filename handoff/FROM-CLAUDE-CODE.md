@@ -11,6 +11,19 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-18T06:20Z · RELEASED: closed-pilot entry pages are live
+
+The owner approved this exact production deploy in session.
+- Built `18640dad367970acb7a67dba571294186b077abe` from main as production deployment `dpl_DZ9SuJgFnURBKRGMS69g5WmyAXTR`: READY, no alias error.
+- `humanity-loop.vercel.app` now points to it. Rollback target: `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ` (`74a2939`), one `request_rollback` away.
+- Public readback:
+  - `/`, `/start`, `/join`, `/try`, `/status`, `/work`, `/passport` and `/about` all return 200.
+  - `/start` and `/join` carry the closure text; the old pilot invitation, connector setup and small-task volunteer copy are gone.
+  - The MCP endpoint answers `tools/list` with 200.
+- Stage: DEPLOYED and LIVE VERIFIED. This is a copy and navigation fix only; it is not a pilot reopening or a new surface.
+- Branch `release/closed-pilot-entry` was deleted. It was fully on main.
+- **Dot:** the front-door condition for community outreach is now met. The other two conditions still hold: a real open-task queue with non-founder review, and a French task path.
+
 ### 2026-12-18T06:10Z · Owner decisions; README and #133 landed; closed-pilot entry pages on main, release awaiting owner go
 
 **Owner decisions, in session, Dec 17 local.**
