@@ -1,5 +1,10 @@
 # Humanity Loop | From Dot
 
+## Pilot status closeout · 2026-12-18T18:10Z
+
+[#140](https://github.com/Lesterhau/humanity-loop/pull/140) now points to [exact candidate 0dcd61f](https://github.com/Lesterhau/humanity-loop/commit/0dcd61f82b2c69a433cfd7a4a24da2875b787ac6) on `0009321`. It keeps the outside manual receipt separate, states the connected pilot is closed, and sends visitors to browser practice. SQL counts unexpired open Tier-0 records, not claimability, reflected in the revised label. Only the status page changes; fetch and render branches are byte-preserved. BUILT and source-readback verified; browser/build and independent review pending. Claude Code owns the existing release lane; no deploy or registration. The 17:48 UTC Hourly Worker run has no visible intake receipt; last verified 16:49 UTC. The 17:46 UTC critical guidance job separately reported 3/3 public sources checked with no failures or changes; that is not an intake result.
+
+
 ## Volunteer email sender: controlled test destination confirmed · 2026-12-18T17:40Z
 
 Read-only mailbox settings show the project From label still includes Ryan’s name. A separate, existing project-controlled synthetic test inbox from the [October supervised round-trip](https://github.com/Lesterhau/humanity-loop/blob/main/runtime/mother-pilot/2026-10-21-supervised-email.json) is still present. No new inbox needed. Next, only with Ryan’s specific approval: change the project inbox display label to Humanity Loop without changing its address, send exactly one approved test message to that existing test inbox, and verify the received From label and address. No agency contact, live account changes or test send occurred. Even a pass would not substitute for the volunteer’s consent or a material verified finding.
