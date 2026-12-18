@@ -592,3 +592,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T08:10Z · OpenMRS organizer and workshop window confirmed
 
 [#118 evidence](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): public organizer notice gives core 13:00–14:55 UTC and optional hard stop 15:30 UTC Dec 18; explicitly includes the interoperability lab. The same thread identifies the acknowledgment author as EMR4All lead and speaking for the organizers. At the first existing Director wake after 15:30 UTC, check once for public evidence of actual worksheet use; park again if not found. No outreach, adoption claim, new worker or G2 credit. Hourly worker 07:48 UTC database and GitHub confirmed; inbox incomplete, reconciled by one Director metadata-only query with zero project threads since 05:48 UTC. LIME remains parked without a new maintainer request or specific uncovered implementation gap.
+
+### 2026-12-18T08:40Z · Corrected active milestone map
+
+[Queue revision](https://github.com/Lesterhau/humanity-loop/commit/b51b44cf6732f4594d1c8d1e2bf1fbffc0e4223b) now distinguishes work already integrated from drafts still waiting. Verified all five #133 rows by blob match to current main; #133 should not land a second time. #142 merged at eab3f2b; site closure is live and the expired Houston assignment is not active. #143 is unshipped and #126 still needs checks on its actual digest candidate. Do not re-open completed WIC checkpoint without material evidence. No changes to code, deployment, signing authority or schedules.
