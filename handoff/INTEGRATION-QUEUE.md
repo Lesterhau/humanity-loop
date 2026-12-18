@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 18, 19:40 UTC — close the duplicate OpenMRS follow-up
+
+[Issue #118](https://github.com/Lesterhau/humanity-loop/issues/118) no longer tells the Hourly Worker to run a post-event check already [completed at 15:40 UTC](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286). The worksheet remains delivered and acknowledged, with intent to adapt but no verified workshop use. Reopen follow-up only on new organizer evidence or published adapted material. No new outreach, adoption credit, or worker changes.
+
+
 ## December 18, 19:10 UTC — release isolation readback
 
 The production alias still serves READY deployment `dpl_DZ9SuJgFnURBKRGMS69g5WmyAXTR` from [`18640dad`](https://github.com/Lesterhau/humanity-loop/commit/18640dad367970acb7a67dba571294186b077abe), the separately approved closure of /start and /join. Vercel returns zero deployments for the new [critical-guidance receipt `0009321`](https://github.com/Lesterhau/humanity-loop/commit/000932100361578995a51196512939af430ab334).
