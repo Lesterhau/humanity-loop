@@ -54,7 +54,24 @@ function ProgressHeading({
   );
 }
 
+// Reopening the connected pilot requires a separately approved release.
+const CONNECTED_PILOT_OPEN = false;
+
 export default function JoinPage() {
+  return CONNECTED_PILOT_OPEN ? <ConnectedJoinPage /> : (
+    <main className={styles.page} id="main">
+      <div className={styles.hero}><div className={styles.heroInner}>
+        <p className={styles.eyebrow}>Humanity Loop</p>
+        <h1>The connected AI pilot has ended</h1>
+        <p className={styles.lede}>You can still try a public-page check. You don’t need a connector or a Humanity Loop account.</p>
+        <p><Link href="/try">Try the practice task</Link></p>
+        <p><Link href="/start">Other ways to help</Link></p>
+      </div></div>
+    </main>
+  );
+}
+
+function ConnectedJoinPage() {
   const [phase, setPhase] = useState<Phase>("choose");
   const [host, setHost] = useState<string>("");
   const [reason, setReason] = useState(BLOCKED_REASONS[0]);
