@@ -596,3 +596,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T08:40Z · Corrected active milestone map
 
 [Queue revision](https://github.com/Lesterhau/humanity-loop/commit/b51b44cf6732f4594d1c8d1e2bf1fbffc0e4223b) now distinguishes work already integrated from drafts still waiting. Verified all five #133 rows by blob match to current main; #133 should not land a second time. #142 merged at eab3f2b; site closure is live and the expired Houston assignment is not active. #143 is unshipped and #126 still needs checks on its actual digest candidate. Do not re-open completed WIC checkpoint without material evidence. No changes to code, deployment, signing authority or schedules.
+
+### 2026-12-18T09:10Z · Remaining practice-overview closure copy BUILT (detached)
+
+[Exact candidate `11ebf1401f39df01df04abc124eb217020b0d97a`](https://github.com/Lesterhau/humanity-loop/commit/11ebf1401f39df01df04abc124eb217020b0d97a) changes only the /beta page, whose live connection CTAs still advertised a closed assignment. Existing practice, sections on privacy, pilot status and historical issue remain. Exact source/diff checks passed; build and browser review pending. Claude Code retains release ownership; no production change, authorization, branch push to main, intake or broader redesign. Hourly Worker at 08:48 UTC verified all five reads: zero intake and no new institutional response. OpenMRS use check stays after the workshop.
