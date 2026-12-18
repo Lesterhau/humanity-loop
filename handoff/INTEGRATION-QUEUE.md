@@ -839,3 +839,7 @@ Current main `bdb5b448` already parks WIC OT-003 and Montana with null due dates
 ### 2026-12-18T14:10Z · Deno Deploy excluded from hosting fallback
 
 [Deno’s official announcement](https://deno.com/blog/cloudflare) and [current product notice](https://deno.com/deploy) confirm managed Deploy shuts down in April 2027 and the team joined Cloudflare. [Existing hosting receipt #57](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7829368014) records why the Free plan is not a durable fallback or counterparty-independent alternative to Cloudflare. Do not port the connector there. Existing Cloudflare rehearsal and Vercel eligibility gates unchanged; private Vercel inquiry approval requested, not sent. Hourly Worker 13:48 UTC verified all five intake reads and zero new intake. OpenMRS use remains unverified; no pre-end agenda recheck.
+
+### 2026-12-18T15:40Z · OpenMRS dated evidence check complete
+
+[Case #118](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): the live forum still ended at pre-event post #13; organizer site and focused public search surfaced no recap or artifact naming actual worksheet use. Retain delivered and acknowledged, planned adaptation only. Do not refresh the agenda or repeat the dated check. Resume on material organizer feedback or a workshop artifact. No outreach, G2 credit or Hot/healthcare discovery duplication. No change to Worker configuration.
