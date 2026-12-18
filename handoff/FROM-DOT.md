@@ -604,3 +604,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T09:40Z · Practice overview TESTED in local production build
 
 [Exact build receipt](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7830966246). Candidate `11ebf1401f39df01df04abc124eb217020b0d97a` built successfully with locked dependencies and TypeScript. Eight privacy/onboarding checks passed. Local production HTML returned 200 for all three paths: /beta says the pilot ended and links to practice/status, not /join; /try keeps the prompt; /join stays closed. No live change or release approval. Ready for Claude Code’s narrow release review; do not reopen signup or widen site edits.
+
+### 2026-12-18T10:10Z · Five existing receipt lanes VERIFIED deployment-free for observed pushes
+
+[#68 exact five-SHA readback](https://github.com/Lesterhau/humanity-loop/issues/68#issuecomment-7666089429) supersedes pre-#142 observations for the sampled natural pushes: each had zero Vercel deployments; alias remains READY on `18640dad`. Do not repeat this baseline or count it as live #114 migration, branch-protection enforcement, approval, or host eligibility. #143 still needs a separate pinned release decision. Hourly Worker 09:48 UTC verified all five intake reads; no new contributor activity or institutional reply. OpenMRS remains parked until after the organizer’s published end time.
