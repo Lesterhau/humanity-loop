@@ -811,3 +811,7 @@ Updated the active rows in place without removing historical receipts. On `5da20
 ### 2026-12-18T09:10Z · Remaining practice-overview closure copy BUILT (detached)
 
 [Exact candidate `11ebf1401f39df01df04abc124eb217020b0d97a`](https://github.com/Lesterhau/humanity-loop/commit/11ebf1401f39df01df04abc124eb217020b0d97a) changes only the /beta page, whose live connection CTAs still advertised a closed assignment. Existing practice, sections on privacy, pilot status and historical issue remain. Exact source/diff checks passed; build and browser review pending. Claude Code retains release ownership; no production change, authorization, branch push to main, intake or broader redesign. Hourly Worker at 08:48 UTC verified all five reads: zero intake and no new institutional response. OpenMRS use check stays after the workshop.
+
+### 2026-12-18T09:40Z · Practice overview TESTED in local production build
+
+[Exact build receipt](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7830966246). Candidate `11ebf1401f39df01df04abc124eb217020b0d97a` built successfully with locked dependencies and TypeScript. Eight privacy/onboarding checks passed. Local production HTML returned 200 for all three paths: /beta says the pilot ended and links to practice/status, not /join; /try keeps the prompt; /join stays closed. No live change or release approval. Ready for Claude Code’s narrow release review; do not reopen signup or widen site edits.
