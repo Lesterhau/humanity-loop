@@ -200,5 +200,97 @@ SELECT public.assert_true(
   'authenticated_login_never_authorized_paid_model');
 SQL
 
+# A second fixture verifies durability between separate authenticated sessions.
+# The lease token is held only in test process state; never print it.
+fixture_id='fenced_password_login_durable'
+fixture_key='login-durable-20261213-task-key'
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO hl_control.tasks
+  (task_id,project_id,payload,risk_tier,status,stages,current_stage,max_attempts)
+VALUES ('fenced_password_login_durable','humanity-loop',
+  '{"fencing_required":"true","idempotency_key":"login-durable-20261213-task-key",
+    "execution_mode":"deterministic_only","external_actions":false,
+    "model_calls":0,"max_provider_credits":0}'::jsonb,
+  0,'held','["scout","outcome"]','scout',3);
+SQL
+lease="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  psql -X -v ON_ERROR_STOP=1 -Atq -v fixture_id="$fixture_id" -v fixture_key="$fixture_key" <<'SQL'
+SELECT lease_epoch, lease_token
+FROM hl_control.fenced_executor_claim_v1(:'fixture_id', :'fixture_key', 60);
+SQL
+)"
+IFS='|' read -r epoch token <<< "$lease"
+[[ "$epoch" == 1 && "$token" =~ ^[0-9a-f-]{36}$ ]]
+unset lease
+
+# Session A exited normally immediately after committing the claim, without
+# finishing the action. A separate connection must see the bounded lease.
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT public.assert_true(
+  (SELECT status='leased' AND fenced_epoch=1 AND fenced_token IS NOT NULL
+          AND current_stage='scout' AND lease_expires_at>clock_timestamp()
+   FROM hl_control.tasks WHERE task_id='fenced_password_login_durable'),
+  'restricted_claim_is_durable_after_disconnect');
+SQL
+
+# Even possession of the current test token cannot cross the project boundary.
+if error="$(PGUSER=hl_test_executor_b PGPASSWORD="$password_b" \
+  HL_TEST_TOKEN="$token" psql -X -q -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+\getenv lease_token HL_TEST_TOKEN
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_login_durable',1,:'lease_token'::uuid,
+ 'scout','{"review_plan_only":true}'::jsonb,'outcome',false);
+SQL
+)"; then
+  echo "FAIL: second executor could use another project's token" >&2
+  exit 1
+fi
+case "$error" in
+  *fenced_executor_task_out_of_scope*|*fenced_stage_stale_or_unauthorized*) ;;
+  *) echo "FAIL: cross-project rejection had an unexpected cause" >&2; exit 1 ;;
+esac
+unset error
+
+PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  HL_TEST_TOKEN="$token" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+\getenv lease_token HL_TEST_TOKEN
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_login_durable',1,:'lease_token'::uuid,
+ 'scout','{"review_plan_only":true,"external_actions":0}'::jsonb,'outcome',false);
+SQL
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT public.assert_true(
+  (SELECT status='leased' AND current_stage='outcome'
+   FROM hl_control.tasks WHERE task_id='fenced_password_login_durable'),
+  'restricted_advance_committed_in_separate_login');
+-- Deterministic time control, isolated fixture only.
+UPDATE hl_control.tasks SET lease_expires_at=clock_timestamp()-interval '1 second'
+WHERE task_id='fenced_password_login_durable';
+SQL
+if error="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  HL_TEST_TOKEN="$token" psql -X -q -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+\getenv lease_token HL_TEST_TOKEN
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_login_durable',1,:'lease_token'::uuid,
+ 'outcome','{"must_not_commit":true}'::jsonb,NULL,true);
+SQL
+)"; then
+  echo "FAIL: expired token advanced after a committed disconnect" >&2
+  exit 1
+fi
+case "$error" in
+  *fenced_stage_stale_or_unauthorized*) ;;
+  *) echo "FAIL: expired-token rejection had an unexpected cause" >&2; exit 1 ;;
+esac
+unset error token epoch
+
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT hl_control.expire_fenced_task_v1('fenced_password_login_durable');
+SELECT public.assert_true(
+  (SELECT status='dead_letter' AND lease_owner IS NULL AND fenced_token IS NULL
+   FROM hl_control.tasks WHERE task_id='fenced_password_login_durable'),
+  'expired_committed_work_dead_letters_without_requeue');
+SQL
+
 unset password_a password_b password_unbound admin_password
 echo "G3_REAL_PASSWORD_AUTHENTICATED_RESTRICTED_LOGIN_PASSED"
