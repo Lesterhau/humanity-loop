@@ -807,3 +807,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T08:40Z · Current work map reconciled
 
 Updated the active rows in place without removing historical receipts. On `5da209b`, all five reviewed #133 file blobs exactly match the old PR head, despite the original PR still showing open. No repeat merge. #142 is integrated; #143 and the current #126 candidate are not. No expired Houston assignment or WIC checkpoint remains active. No production change.
+
+### 2026-12-18T09:10Z · Remaining practice-overview closure copy BUILT (detached)
+
+[Exact candidate `11ebf1401f39df01df04abc124eb217020b0d97a`](https://github.com/Lesterhau/humanity-loop/commit/11ebf1401f39df01df04abc124eb217020b0d97a) changes only the /beta page, whose live connection CTAs still advertised a closed assignment. Existing practice, sections on privacy, pilot status and historical issue remain. Exact source/diff checks passed; build and browser review pending. Claude Code retains release ownership; no production change, authorization, branch push to main, intake or broader redesign. Hourly Worker at 08:48 UTC verified all five reads: zero intake and no new institutional response. OpenMRS use check stays after the workshop.
