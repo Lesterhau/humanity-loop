@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 18, 20:40 UTC — watchdog cadence verified, not hourly
+
+[Existing Sentinel issue #15](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7852742826) now records actual GitHub Actions starts at 05:52, 13:19 and 18:21 UTC (gaps of about 7h 27m and 5h 02m). The latest successful run includes public response checks. Canonical reports persist daily or at state change, so saved report age is not scheduler evidence. The Sentinel does not cover private intake or prove continuous founder independence. No schedule change, dispatch, additional worker or heartbeat write.
+
+
 ## December 18, 19:40 UTC — close the duplicate OpenMRS follow-up
 
 [Issue #118](https://github.com/Lesterhau/humanity-loop/issues/118) no longer tells the Hourly Worker to run a post-event check already [completed at 15:40 UTC](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286). The worksheet remains delivered and acknowledged, with intent to adapt but no verified workshop use. Reopen follow-up only on new organizer evidence or published adapted material. No new outreach, adoption credit, or worker changes.
