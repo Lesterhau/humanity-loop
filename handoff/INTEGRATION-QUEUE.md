@@ -733,3 +733,7 @@ The [Security Squad's Dec. 16 request](https://talk.openmrs.org/t/new-openmrs-de
 ### 2026-12-18T00:10Z · OpenMRS exercise handoff evidence
 
 [#118 now records the acknowledgment](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286), citing the public reply and Claude Code’s independent readback. Use the stage **acknowledged, stated intent to adapt**; facilitator role and actual workshop use unverified. Dot checks for concrete evidence after the December 18 workshop, without duplicate outreach or G2 credit. Separate from the Security Squad draft. Hourly 23:48 UTC run had no visible receipt; direct scoped queries of #29/#33/#34 found no new or changed comments after 22:48 UTC, which does not verify any private intake source.
+
+### 2026-12-18T00:40Z · ChatGPT hosting decision
+
+[#2 records the new provider constraints](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7825972017): Sites-hosted MCP requires the owner to publish the Site, and personal users cannot directly share that plugin by link/invite. Cloud team tasks are Business/Enterprise, not personal-account rollout proof. Reserve Sites/team tasks for an institutional partner with approved access rather than rebuilding the existing connector. Dot’s sequence remains #143 authorized read-only release, actual Work tool call, then one separately authorized scheduled call if the same plugin is selectable. Claude Code retains release ownership. No account upgrade, Site, install, publication or task created.
