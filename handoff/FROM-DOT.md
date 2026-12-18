@@ -1,5 +1,11 @@
 # Humanity Loop | From Dot
 
+## December 18 17:10 UTC · Verified worker read and release handoff
+
+At 16:49 UTC the Hourly Worker retrieved all five designated intake sources, reporting zero open assignments, registrations, submissions and acceptances. The 14:48 and 15:48 runs have no visible result; do not count them as coverage. [Roadmap #66](https://github.com/Lesterhau/humanity-loop/issues/66) now shows that recovery and the final public [OpenMRS follow-up](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): delivery and intent confirmed, actual use unverified, no routine recheck. No G2 or founder-independence credit.
+
+The [integrated documentation split](https://github.com/Lesterhau/humanity-loop/commit/7c45fd4) supersedes the original #131 and #133 drafts. Both drafts and the integration queue have been annotated; do not independently merge the old branches. Houston remains closed. The immediate engineering lanes remain #143 connector review and the scoped two-file #114 retry candidate in the queue, both with Claude Code for landing. No production or worker changes.
+
 ## December 17 13:10 UTC · MOTHER byline guidance aligned
 
 [Issue #17](https://github.com/Lesterhau/humanity-loop/issues/17) no longer defaults to the founder’s name in the response instructions. Government corrections lead with the project; credit the contributor’s chosen name in the introduction and byline only with permission, then Change Maker and Humanity Loop, with project/privacy links and AI assistance disclosure. The existing materiality, approval and consent rules stand. No email, automated reply or X action enabled. The publisher workflow change is still awaiting owner approval; no merge or publication. The 12:48 UTC worker record has no visible result; 11:48 UTC is the last confirmed cycle.
