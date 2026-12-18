@@ -729,3 +729,7 @@ The [Security Squad's Dec. 16 request](https://talk.openmrs.org/t/new-openmrs-de
 ### 2026-12-17T23:40Z · MOTHER volunteer mail identity gate
 
 [#144 delivery finding](https://github.com/Lesterhau/humanity-loop/pull/144#issuecomment-7824813627): read-only provider metadata confirms the outbound project inbox display name includes the founder’s name. A volunteer-consented body/signature alone therefore does not fix attribution. Hold volunteer-signed sends until an authorized neutral Humanity Loop display name is set and a controlled project-only delivery verifies the actual From header. This is a separate mail configuration gate, not a requirement to rewrite or delay the documentation candidate. Dot owns readback and consent checks; no settings change, send, X change, or automated reply authorized by this finding.
+
+### 2026-12-18T00:10Z · OpenMRS exercise handoff evidence
+
+[#118 now records the acknowledgment](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286), citing the public reply and Claude Code’s independent readback. Use the stage **acknowledged, stated intent to adapt**; facilitator role and actual workshop use unverified. Dot checks for concrete evidence after the December 18 workshop, without duplicate outreach or G2 credit. Separate from the Security Squad draft. Hourly 23:48 UTC run had no visible receipt; direct scoped queries of #29/#33/#34 found no new or changed comments after 22:48 UTC, which does not verify any private intake source.
