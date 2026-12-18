@@ -1,5 +1,10 @@
 # Humanity Loop | From Dot
 
+## Volunteer email sender: controlled test destination confirmed · 2026-12-18T17:40Z
+
+Read-only mailbox settings show the project From label still includes Ryan’s name. A separate, existing project-controlled synthetic test inbox from the [October supervised round-trip](https://github.com/Lesterhau/humanity-loop/blob/main/runtime/mother-pilot/2026-10-21-supervised-email.json) is still present. No new inbox needed. Next, only with Ryan’s specific approval: change the project inbox display label to Humanity Loop without changing its address, send exactly one approved test message to that existing test inbox, and verify the received From label and address. No agency contact, live account changes or test send occurred. Even a pass would not substitute for the volunteer’s consent or a material verified finding.
+
+
 ## December 18 17:10 UTC · Verified worker read and release handoff
 
 At 16:49 UTC the Hourly Worker retrieved all five designated intake sources, reporting zero open assignments, registrations, submissions and acceptances. The 14:48 and 15:48 runs have no visible result; do not count them as coverage. [Roadmap #66](https://github.com/Lesterhau/humanity-loop/issues/66) now shows that recovery and the final public [OpenMRS follow-up](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): delivery and intent confirmed, actual use unverified, no routine recheck. No G2 or founder-independence credit.
