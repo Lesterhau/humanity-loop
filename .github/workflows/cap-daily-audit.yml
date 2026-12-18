@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   audit:
+    if: "!(github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha)"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -95,6 +96,31 @@ jobs:
           )
           PY
 
+      # Manual one-run preflight only; legacy persistence still executes on HOLD.
+      - name: Prepare CAP receipt shadow candidate (verify only)
+        id: receipt_shadow
+        continue-on-error: true
+        if: steps.gate.outputs.should_run == 'true' && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_SHADOW_MODE == 'verify-only'
+        env:
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
+          canonical=$(git rev-parse HEAD)
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-cap-shadow.XXXXXXXX")
+          trap 'rm -rf -- "$shadow"' EXIT
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer cap --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          echo 'Shadow candidate verified locally; no remote promotion attempted.'
+
       - name: Commit durable run receipts
         if: steps.gate.outputs.should_run == 'true'
         run: |
@@ -109,3 +135,106 @@ jobs:
           git commit -m "runtime: record CAP daily audit"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Surface receipt shadow HOLD after legacy persistence
+        if: always() && steps.receipt_shadow.outcome == 'failure'
+        run: |
+          echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
+          exit 1
+
+  # Draft manual cutover route. A separate, explicit owner authorization,
+  # protected environment, full production permission readback and verified
+  # reader transition are required before enabling. No schedule is added.
+  receipt-only:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment: hl-cap-protected-promotion
+    steps:
+      - name: Checkout exact approved canonical commit without stored credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify anchor and prepare receipt candidate before token issuance
+        id: candidate
+        env:
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned CAP anchor required'; exit 1; }
+          # Public effective branch rules are a necessary check, not proof of
+          # actor-wide isolation. Owner review must cover bypasses, other refs,
+          # tags/releases and every workflow entrypoint before approval.
+          python3 - <<'PY'
+          import json,urllib.request
+          base='https://api.github.com/repos/Lesterhau/humanity-loop/rules/branches/'
+          for branch,needed in [('main',{'pull_request','required_status_checks','deletion','non_fast_forward'}),('receipts%2Fcap',{'creation','update','deletion','required_linear_history','non_fast_forward'})]:
+              req=urllib.request.Request(base+branch,headers={'Accept':'application/vnd.github+json','User-Agent':'HL-CAP-cutover'})
+              with urllib.request.urlopen(req,timeout=15) as response:
+                  rules=json.loads(response.read(1000001))
+              if not isinstance(rules,list) or not needed <= {r.get('type') for r in rules}:
+                  raise SystemExit('HOLD: required effective branch rules not observed')
+          PY
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-cap-cutover.XXXXXXXX")
+          echo "shadow=$shadow" >> "$GITHUB_OUTPUT"
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$shadow/workspace"
+          PYTHONPATH=scripts python3 -m unittest scripts/test_cap_daily_audit.py scripts/test_cap_receipt_pilot.py
+          python3 scripts/cap_daily_audit.py --output-dir "$shadow/workspace/runtime/cap-daily-audit"
+          candidate=$(python3 scripts/receipt_state_store.py candidate --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$shadow/workspace")
+          [[ "$candidate" =~ ^[a-f0-9]{40}$ ]]
+          python3 scripts/receipt_state_store.py verify --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --head "$candidate"
+          printf 'prior=%s\ncandidate=%s\n' "$prior" "$candidate" >> "$GITHUB_OUTPUT"
+      - name: Issue short-lived CAP installation token
+        id: app_token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+        with:
+          app-id: '5945626'
+          private-key: ${{ secrets.HL_CAP_APP_PRIVATE_KEY }}
+          owner: Lesterhau
+          repositories: humanity-loop
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Verify token scope and promote exact candidate
+        env:
+          CAP_TOKEN: ${{ steps.app_token.outputs.token }}
+          APP_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
+          APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
+          SHADOW: ${{ steps.candidate.outputs.shadow }}
+          PRIOR: ${{ steps.candidate.outputs.prior }}
+          CANDIDATE: ${{ steps.candidate.outputs.candidate }}
+          ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          from receipt_promotion import promote_live
+          from cap_receipt_pilot import require
+          require(os.environ['APP_INSTALLATION']=='186378327' and os.environ['APP_SLUG']=='humanity-loop-cap-writer','cap_app_identity_mismatch')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+          request=urllib.request.Request('https://api.github.com/installation/repositories?per_page=100',headers={'Authorization':'Bearer '+os.environ['CAP_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'HL-CAP-promotion'})
+          with opener.open(request,timeout=15) as response:
+              scope=json.loads(response.read(1000001))
+          require(scope.get('total_count')==1 and [(r.get('id'),r.get('full_name')) for r in scope.get('repositories',[])]==[(1392281143,'Lesterhau/humanity-loop')],'cap_token_repository_mismatch')
+          print(json.dumps(promote_live(os.environ['SHADOW'],'cap',os.environ['ANCHOR'],os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['CAP_TOKEN'])))
+          PY
+      - name: Remove local candidate objects
+        if: always()
+        env:
+          SHADOW: ${{ steps.candidate.outputs.shadow }}
+        shell: bash
+        run: |
+          if [[ "$SHADOW" == "$RUNNER_TEMP"/hl-cap-cutover.* ]]; then rm -rf -- "$SHADOW"; fi
