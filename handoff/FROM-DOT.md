@@ -632,3 +632,7 @@ Current main `bdb5b448` already parks WIC OT-003 and Montana with null due dates
 ### 2026-12-18T15:10Z · Evidence watchdog retry gap observed on a real run
 
 [#15 receipt](https://github.com/Lesterhau/humanity-loop/issues/15#issuecomment-7803259386): live 09:46 UTC scan failed on one Europe PMC 503, with no completed citation checks. Paired production state did not mark the input done but has no persistent pending queue. Existing #114 candidate `1a4f049a` has durable retry state; seek scoped review without the five-lane cutover. No live replay or release. Hourly Worker 14:48 UTC run had no visible result; bounded catch-up found no public intake comments or inbox replies since 13:48 UTC, later database activity not confirmed. No change to worker. OpenMRS use still parked until after its scheduled end.
+
+### 2026-12-18T15:40Z · OpenMRS dated evidence check complete
+
+[Case #118](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286): the live forum still ended at pre-event post #13; organizer site and focused public search surfaced no recap or artifact naming actual worksheet use. Retain delivered and acknowledged, planned adaptation only. Do not refresh the agenda or repeat the dated check. Resume on material organizer feedback or a workshop artifact. No outreach, G2 credit or Hot/healthcare discovery duplication. No change to Worker configuration.
