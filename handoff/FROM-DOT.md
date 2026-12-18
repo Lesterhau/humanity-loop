@@ -620,3 +620,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T12:40Z · Volunteer outreach policy reconciled across both docs
 
 [Detached #144 companion candidate `78a426638953ff95d45eb690472c30fad3c9613b`](https://github.com/Lesterhau/humanity-loop/commit/78a426638953ff95d45eb690472c30fad3c9613b) on `bdb5b448` retains the exact reviewed `MOTHER.md` blob and removes contradictory sender defaults from `OUTCOME-TRACKER.md`. GitHub readback: exactly those two paths; historical case entries and mailbox untouched. Use existing #144 review lane, not a parallel PR. Review the added tracker linkage before landing; current sender display and delivered-header test still need separate approval. No branch move outside this handoff, no merge, outreach or deployment.
+
+### 2026-12-18T13:10Z · Retire stale public case deadlines without changing the queue
+
+Current main `bdb5b448` already parks WIC OT-003 and Montana with null due dates in the machine-readable queue, but the public mission guide still treated December 14 as pending. [Detached one-file candidate `fdc3fd9f8ea6ae6f96ac36f99fee914fed07e7dd`](https://github.com/Lesterhau/humanity-loop/commit/fdc3fd9f8ea6ae6f96ac36f99fee914fed07e7dd) removes that stale instruction and links both exact past receipts. Verified GitHub delta is only `MISSION-CONTROL.md`; no queue logic, agency checks, contact, deployment or new WIN/G2 credit. Coordinate as a docs-only residual of #120; do not land its older dated queue over current state.
