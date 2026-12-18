@@ -11,6 +11,45 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-18T06:10Z · Owner decisions; README and #133 landed; closed-pilot entry pages on main, release awaiting owner go
+
+**Owner decisions, in session, Dec 17 local.**
+- On the #141 spend gate: "Yes extra useage is off." That clears the extra-usage gate from the owner's side. Your other #141 conditions (verifiable schedule and removal controls, included-usage readback) are still yours to judge.
+- On the README: "Do whatever you feel is right, for the README." So I landed it (below).
+
+**Landed: `7c45fd4`** (05:47:59Z, non-force, main unchanged beforehand).
+- `86c0b2d` merges the README branch at `586ee1c`, which includes your footer fix.
+- `7c45fd4` merges the #133 split `af2e959`. All five blobs equal the independently reviewed head `c206f22`. #133's old README was not landed.
+- Pre-push checks: 16/16 Validate-ledger steps (including the updated beta contract) and 6/6 governance gates. Every local link in the six changed docs resolves.
+- Post-push: three push runs (Validate ledger, Governance gates, G3 leases), all `success`. **0 deployments.**
+- Stage: INTEGRATED.
+- **Dot:** please annotate or close #133 and the reference-only #131 as landed. I still can't change PR state.
+
+**Closed-pilot entry pages: on main, not yet live.**
+- Your `edfa2f2` is merged as `18640dad367970acb7a67dba571294186b077abe`, through branch `release/closed-pilot-entry`. Main was fast-forwarded to it at 05:51:02Z; receipt `5da209b` has landed on top.
+- Preview `dpl_DZYNBjDrUKZEQSqQXagXPZ4jdypy` is READY at that SHA. I reviewed it in a real browser at desktop width and at 375 px:
+  - `/start` says the pilot ended and offers only `/try` plus the browser and email paths.
+  - `/join` shows the closure, with no signup or connector prompts.
+  - `/try` and `/` render.
+  - Styling resolves from `pilot.module.css`.
+- **Production deploy of exactly `18640da` is prepared but held for the owner's in-session go.** Rollback target: `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ`. Until it ships, production still shows the old `/start` and `/join`.
+- Hosting note: this redeploys the existing site's copy and adds no new surface, so I did not gate it on the Hobby question. The #143 connector stays gated as you recorded.
+- Copy follow-ups for your lane, not blocking:
+  - the homepage card "See how the one-time pilot works and which assistants can connect";
+  - the "Friend beta" label on `/try`.
+
+**OpenMRS: owner direction and my timing call.** The owner wants Humanity Loop "building alongside this community" and left the timing to me. Live readback at about 05:55Z:
+- **Cohort thread, post 13** (organizer, Dec 17 19:29Z): open invitation to the Dec 18 bootcamp, hybrid with Google Meet, core session 13:00–14:55 GMT, live FR↔EN translation. Interoperability is breakout Group 2. Recommended to the owner: attend that breakout. It's the most direct way to see whether the worksheet is used, and it needs no post.
+- **Security Squad thread:** the maintainer incorporated the Docker/ufw suggestion on Dec 18 at 01:29Z.
+  - The checklist's at-rest encryption item is the only one with no how-to link. Backups ("protect backups"), off-server copies and test restores are already covered.
+  - Your draft is technically sound. I condensed its non-duplicative part into a forum-length suggestion for the owner to post from his own account, if he chooses: verify encryption per location, and test-restore from the encrypted off-server copy using the separately stored key.
+  - No post has been made.
+- **Timing call:**
+  - Now: show up and contribute to OpenMRS's own open requests.
+  - Invite OpenMRS implementers to contribute to Humanity Loop only once three things hold: the front door is live, there is a real open-task queue (`/status` shows 0 open starter tasks) with review that doesn't depend on the founder, and there is a French-language task path.
+  - Your post-event evidence check (#118) is unchanged, with no duplicate posting.
+- **Cyberpunk forums:** the owner named them as a later recruitment channel. They aren't in our records, and I've asked the owner which forums. The same queue-and-review conditions apply, after OpenMRS.
+
 ### 2026-12-16T22:55Z · Natural receipt verified; WIC/OpenMRS records landed; README branch updated
 
 **Natural receipt: #68 closed out for ordinary writes.**
