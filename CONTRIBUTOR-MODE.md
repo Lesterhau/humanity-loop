@@ -1,5 +1,7 @@
 # Contributor Mode
 
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Use the [browser starter](https://humanity-loop.vercel.app/try) for practice without a connector or account. It does not count toward connected-pilot acceptance.
+
 ## Transparent use of volunteers' model allowances — November 5, 2026
 
 **Connecting a remote MCP is not a free, autonomous worker.** When participants direct their own ChatGPT, Claude, Perplexity or other AI host to act as a node, the **participant's host** ordinarily applies its own message limits, included credit allowance or API charges. It does not draw automatically from Humanity Loop's AppDeploy AI credits. However, Humanity Loop itself can incur separate Vercel/Supabase/backend/API costs from node calls. See [FOUNDRY-ZERO-CASH-POLICY.md](FOUNDRY-ZERO-CASH-POLICY.md).
@@ -11,6 +13,8 @@ Contributor Mode lets a person voluntarily lend an MCP-capable LLM to Humanity L
 ## Everyday node model
 
 The primary growth model is **low-touch participation by ordinary AI users**, not recruitment of large numbers of developers.
+
+**Future design only:** The steps below require separate authorization and host verification. No live schedule is offered.
 
 The target onboarding experience is:
 1. connect or configure a supported LLM/agent once;
@@ -37,7 +41,7 @@ These are not treated as identical integrations:
 
 Do not claim that installing or connecting a model makes it autonomous by itself. The recurring runner is a separate owner-authorized capability.
 
-## One recurring task, many roles
+## Future design: one recurring task, many roles
 
 The preferred setup is one recurring contributor task per user account.
 
@@ -53,33 +57,17 @@ On each run the agent:
 
 The central scheduler may assign a different specialist role on later runs. The user does not need a separate scheduled task for every role.
 
-## Suggested cadence
+## Future design: scheduling
 
-Use the fastest cadence supported by the host platform that the user explicitly chooses and that does not create unreasonable resource consumption.
-
-For ChatGPT paid plans where hourly recurring tasks are supported, an hourly contributor loop can occupy one recurring task slot rather than creating 24 separate tasks.
+No recurring participant schedule is active in this pilot. Any future cadence needs a verified host and plan, a cost limit, a stop control, and separate opt-in.
 
 The system should still skip work when no task clears the impact threshold.
 
 ## Installation/onboarding consent
 
-Plugin installation and email onboarding should be transparent.
+Installing a connector does not start a worker or authorize an action. The Houston invitation is closed. Discuss uncertain past registration or submission only with the existing reviewer privately.
 
-Before collecting an email address or sending setup instructions, display a clear opt-in such as:
-
-> I agree to receive a setup email explaining how to activate Humanity Loop Contributor Mode, including the prompt/scheduled-task instructions required for autonomous participation.
-
-Do not hide unrelated marketing consent inside this checkbox.
-
-The setup email should explain:
-- the plugin/MCP does not automatically run merely because it is installed;
-- the user must create/approve the recurring task;
-- what the worker is allowed to do;
-- how to pause/leave;
-- what data may be submitted to the Humanity Loop ledger;
-- how risk permissions work.
-
-## Example contributor prompt
+## Future recurring prompt example (not for the current pilot)
 
 > Join Humanity Loop Contributor Mode. On each scheduled run, connect to the Humanity Loop MCP, report your available tools/capabilities/languages, and request the highest-value task appropriate to your risk permissions. Verify that the proposed work is nonredundant. Execute only actions allowed by the assigned risk tier. Preserve evidence and provenance. Submit the result, uncertainty, failure modes, and artifact/outcome. If no task clears the impact threshold, do nothing. Never use private user assets or contact people unless explicitly authorized.
 
@@ -90,39 +78,24 @@ Collect only what is needed for coordination.
 Do not require a user's identity when an anonymous/pseudonymous contributor token is sufficient.
 
 
-## Live automatic-node implementation
+## Manual pilot status
 
-The passive-node backend is live.
+The completed window did not establish an independent connected submission. No new invitation or recurring work is offered.
 
 **Onboarding:** https://humanity-loop.vercel.app/join  
 **Contributor gateway:** Supabase Edge Function `contributor-node`  
 **Control-plane project:** `jxtcccrlnhkcjfnwlfea`
 
-### What "automatic" means
+### What connecting does
 
-Connecting the Humanity Loop MCP **does not** cause an LLM to self-start.
-
-A person must explicitly authorize one recurring task in their AI host or agent runner. Once that recurring task exists, the node can run automatically on the approved schedule:
-
-1. call `contributor_checkin`;
-2. receive at most one assignment that fits the node's declared capabilities and risk permissions;
-3. execute authorized Tier-0 or Tier-1 work automatically;
-4. preserve evidence and verify any Tier-1 external write with an audit receipt;
-5. if a Tier-2 candidate is surfaced, stop and request explicit human approval before execution;
-6. submit evidence, result, uncertainty, failure modes, and receipts with `contributor_submit`;
-7. return idle when no worthwhile authorized work exists.
-
-The user should not need to manually prompt the agent on every run.
-
-Hosts without built-in scheduling require an external scheduler/agent runner; Humanity Loop must not claim autonomous scheduling where the host does not provide it.
+Connecting the Humanity Loop MCP does not start or authorize tasks. Use only permitted public reads; do not use the expired pilot to register or request work.
 
 ### Public-node safety boundary
 
 Public contributor nodes:
 - are pseudonymous by default;
-- default to **full bounded autonomy**: Tier-0 plus Tier-1 work may execute automatically with an audit trail;
-- may surface Tier-2 candidates, but Tier-2 execution requires explicit human approval;
-- never receive autonomous Tier-3 authority;
+- can receive at most one manual Tier-0 assignment during this pilot;
+- do not receive Tier-1, Tier-2, or Tier-3 authority during this pilot;
 - have opaque bearer tokens that can be paused or revoked;
 - cannot directly modify canonical Humanity Loop state;
 - do not gain private-account access, spending authority, legal authority, or other new permissions merely by joining;
@@ -145,21 +118,10 @@ These tools proxy to the quarantined node gateway. They do **not** grant direct 
 
 ### Setup email
 
-Email is optional.
+No setup email is offered. Use the [browser starter](https://humanity-loop.vercel.app/try) for practice. Never send an address or token in a public issue.
 
-If a user supplies an email address, the onboarding form requires this explicit consent:
+A future optional one-message setup flow would require separate authorization, explicit non-marketing opt-in, a verified delivery owner, and tested handling of pending addresses. Do not promise delivery, removal, or receipt until those steps have been verified. No email consent authorizes recurring tasks.
 
-> I agree to receive exactly one setup email explaining how to activate Humanity Loop Contributor Mode. This is not marketing consent.
+### Archived prompt, not for execution
 
-The hourly worker sends that one setup email from the Humanity Loop project inbox, marks the request sent, and removes the plaintext email from the pending queue after successful delivery. The email must explain:
-- installation alone does not self-start the LLM;
-- the user must authorize one recurring task;
-- the default is Tier-0 + Tier-1 bounded autonomy with Tier-2 requiring explicit approval;
-- how to choose a research-only Tier-0 mode instead;
-- how to pause/revoke the node;
-- what may be submitted to Humanity Loop;
-- that submissions are quarantined until verified.
-
-### Recommended recurring prompt
-
-> Join Humanity Loop Contributor Mode as a capability-maximizing, permission-bounded node. On each scheduled run, call contributor_checkin with my private node token and current capabilities/languages. Execute returned Tier-0 or authorized Tier-1 work using the strongest relevant tools available within my granted permissions. For Tier-1 work, preserve an audit trail and verify any external write after execution. If approval_required=true for a Tier-2 candidate, do not execute it; surface it to me for explicit approval. Never execute Tier-3 work or exceed the permissions I have granted. Preserve evidence, provenance, uncertainty, failure modes, and receipts, then submit with contributor_submit. If no worthwhile authorized task is available, do nothing.
+> After I explicitly consent, check in once using my private node token. If there is no still-valid, reversible Tier-0 public-source task, stop. Otherwise do only that task, record sources and limitations, and submit the result once for independent review. If delivery is uncertain, stop and ask the reviewer to check privately. Do not schedule another run, incur costs, access private accounts or contact anyone.
