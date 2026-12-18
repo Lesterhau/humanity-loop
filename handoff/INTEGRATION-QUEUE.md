@@ -795,3 +795,7 @@ Claude Code integrated the exact two-page patch in [main merge 18640dad](https:/
 ### 2026-12-18T07:10Z · Passport and privacy integration checkpoint
 
 [Exact #126 readback](https://github.com/Lesterhau/humanity-loop/pull/126#issuecomment-7821971849): newer main `5da209b` does not overlap the ten-path detached candidate `8c74fb5`. PR head `8d43b2d` passed checks without the executable digest test and its fixture; the detached candidate passed 42 local checks but has zero GitHub checks. Do not treat the legacy PR as complete. Claude Code owns carrying the existing patch forward and running exact-head CI; no new candidate, real records, email or deploy. The 06:48 worker run had no visible receipt. Public intake threads unchanged since 05:48; private intake not independently confirmed.
+
+### 2026-12-18T07:40Z · Closed-pilot practice path VERIFIED by keyboard
+
+[Live browser receipt](https://github.com/Lesterhau/humanity-loop/pull/133#issuecomment-7830966246). Tab and Enter opened /try from the /join closure notice. Copy then Ctrl+V pasted the full 2,140-character public prompt into the local notes box; cleared without selecting an outcome, submitting, opening email or registering. Manual instructions also opened by keyboard and exposed the full prompt. This closes the pending desktop path check, not mobile, gateway enforcement or participant adoption. No production change.
