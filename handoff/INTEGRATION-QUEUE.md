@@ -2,6 +2,10 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 19, 19:40 UTC — weather-alert audit receipt recovered
+
+Verified [the new CAP Daily Audit receipt](https://github.com/Lesterhau/humanity-loop/commit/411b1f76410c07889b0fd553d72921dbbbc5db6d), run at 19:13:53 UTC: 250 alerts checked, 13 format findings (7 warnings, 6 advisories, no error-severity findings). Receipt freshness is restored. Findings concern alert formatting and are not verified public safety incidents. The reason for the previous delay and regular schedule reliability remain unverified. No manual run, deployment or schedule change was needed. Continue ordinary watchdog coverage; reopen the freshness incident only on another stale receipt.
+
 ## December 19, 17:10 UTC — weather-alert audit receipt overdue
 
 The [13:33 UTC watchdog](https://github.com/Lesterhau/humanity-loop/commit/b4805d37bb0cb9fe40dcb1e18c63f7dff7b4f46f) marked the CAP Daily Audit receipt stale beyond its 40-hour allowance. The last saved audit was December 17, 19:53 UTC. At 17:10 UTC, there was still no fresh receipt after the 15:30 UTC winter slot. The preceding 14:30 UTC slot skips the main audit in winter by design; a green skipped-slot run does not verify coverage. The outcome of the 15:30 slot and cause of the gap are not established. Verify the exact Actions run and its receipt-write step before proposing a retry or schedule change. This is a monitor-health issue, not a weather warning. No dispatch, new schedule, or deployment.
