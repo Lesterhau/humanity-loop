@@ -1,27 +1,77 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-18T09:46:31.156208Z",
-  "status": "failed",
+  "runAt": "2026-12-19T09:21:52.606486Z",
+  "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 0,
-  "citationsExamined": 0,
+  "newRetractionsChecked": 4,
+  "citationsExamined": 29,
   "candidateFindingsCount": 0,
   "candidateFindings": [],
-  "failuresCount": 1,
-  "failures": [
+  "failuresCount": 0,
+  "failures": [],
+  "coverageGapsCount": 11,
+  "coverageGaps": [
     {
-      "stage": "europepmc_http",
-      "doi": "10.12694/scpe.v22i1.1808",
-      "reason": "HTTP 503: Europe PMC metadata lookup unavailable"
+      "stage": "not_indexed",
+      "doi": "10.1080/10916460902937075",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ribaf.2025.102764",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ribaf.2025.102912",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1134/s1061934822080196",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1134/s1061934821050178",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s10924-023-02861-7",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.jns.2025.125116",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.3390/ijpb15040078",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s10755-023-09686-1",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/978-981-97-6678-9_5",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s00170-017-1559-4",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
-  "coverageGapsCount": 0,
-  "coverageGaps": [],
   "clinicalConclusions": null,
   "notice": "Triage only. Incomplete citation coverage is possible. Candidate citations are not proof that any guideline or review relies on invalid evidence. Crossref update-type metadata, especially self-referential notice DOIs, does not independently establish a formal retraction. Human source-level validation required.",
   "nativeAppDeployStateSynced": false
