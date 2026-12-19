@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 19, 11:10 UTC — hourly-worker reporting gap
+
+Four consecutive hourly runs (07:48–10:48 UTC) were marked complete with no visible results. Last verifiable five-source run: 06:48 UTC. Direct fallback found no new project mail at 09:10 UTC and no changes across the three public pilot threads at 10:10 UTC. Those checks do not refresh the private aggregate. Do not infer either an intake failure or current zero counts from missing reports. The connected pilot remains closed. First look for a complete receipt on the existing worker; if missing results persist, diagnose receipt delivery separately from connector availability before changing behavior. No schedule or permissions changed.
+
+
 ## December 19, 04:40 UTC — project sender display verified
 
 After owner approval at 04:10 UTC, the project inbox sender display name was changed to **Humanity Loop**. Readback confirmed the address and metadata were unchanged. One internal email reached the existing test inbox with the exact new From display name and the original sending address. This completes sender-display verification only. No agency was contacted; no outreach rule, volunteer byline, publishing permission, or mail automation changed. [#144](https://github.com/Lesterhau/humanity-loop/pull/144) remains a separate policy change.
