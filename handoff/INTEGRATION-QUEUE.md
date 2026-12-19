@@ -2,6 +2,11 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 19, 04:40 UTC — project sender display verified
+
+After owner approval at 04:10 UTC, the project inbox sender display name was changed to **Humanity Loop**. Readback confirmed the address and metadata were unchanged. One internal email reached the existing test inbox with the exact new From display name and the original sending address. This completes sender-display verification only. No agency was contacted; no outreach rule, volunteer byline, publishing permission, or mail automation changed. [#144](https://github.com/Lesterhau/humanity-loop/pull/144) remains a separate policy change.
+
+
 ## December 18, 23:40 UTC — evidence count fallback built
 
 [Two-file candidate `41fb53c`](https://github.com/Lesterhau/humanity-loop/commit/41fb53c504c7dbd67364f1fde1804839600a5432) uses the number of displayed /work cards when the live count cannot load, with explicit fallback wording. Malformed no-entry input cannot be reported as zero. Locked build and TypeScript and actual local /work HTML passed. December 19, 00:10 UTC: seven fixture-based component-state checks on the exact commit passed, including the intact tracker when the ledger fails and the intact ledger when the tracker fails. The browser could not reach the local fixture server. Claude Code can review the exact candidate; next acceptance step is a real browser refresh in an authorized environment, not another mock run. Preserve scope as maintenance in [#39](https://github.com/Lesterhau/humanity-loop/issues/39#issuecomment-7856522064), separate from connector-first redesign and from #140. No branches moved for the candidate and no deployment.
