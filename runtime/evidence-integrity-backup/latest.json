@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-19T09:21:52.606486Z",
+  "runAt": "2026-12-20T09:29:48.331295Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,14 +8,79 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 4,
-  "citationsExamined": 29,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
+  "newRetractionsChecked": 2,
+  "citationsExamined": 41,
+  "candidateFindingsCount": 1,
+  "candidateFindings": [
+    {
+      "retractedDoi": "10.1111/jpm.13036",
+      "noticeDoi": "10.1111/jpm.13067",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39614242",
+      "citingTitle": "The use and impact of surveillance-based technology initiatives in inpatient and acute mental health settings: a systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39614242",
+      "status": "unreviewed"
+    }
+  ],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 11,
+  "coverageGapsCount": 13,
   "coverageGaps": [
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/gj.4782",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/gj.4783",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/gj.4764",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1111/jace.16355",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s12652-018-0983-0",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s12652-020-02748-8",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.dib.2025.112181",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1080/14767724.2025.2577694",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1007/s40516-025-00281-0",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ribaf.2024.102541",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
     {
       "stage": "not_indexed",
       "doi": "10.1080/10916460902937075",
@@ -29,46 +94,6 @@
     {
       "stage": "not_indexed",
       "doi": "10.1016/j.ribaf.2025.102912",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1134/s1061934822080196",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1134/s1061934821050178",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/s10924-023-02861-7",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.jns.2025.125116",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.3390/ijpb15040078",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/s10755-023-09686-1",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/978-981-97-6678-9_5",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1007/s00170-017-1559-4",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

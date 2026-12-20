@@ -2541,6 +2541,21 @@
       "europePmcUrl": "https://europepmc.org/article/MED/39008886",
       "status": "unreviewed",
       "detectedAt": "2026-12-17T09:59:33.950318Z"
+    },
+    {
+      "retractedDoi": "10.1111/jpm.13036",
+      "noticeDoi": "10.1111/jpm.13067",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "39614242",
+      "citingTitle": "The use and impact of surveillance-based technology initiatives in inpatient and acute mental health settings: a systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/39614242",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-20T09:29:48.331295Z"
     }
   ]
 }
