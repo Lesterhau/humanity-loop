@@ -1,38 +1,86 @@
 {
   "alertsChecked": 250,
   "bySeverity": {
-    "advisory": 2,
+    "advisory": 6,
     "error": 0,
     "warning": 0
   },
   "findings": [
     {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.6679a8677d94c1ffd842d4772baf2d4daace13c7.002.1",
-      "detail": "At least one instruction sentence has 95 words; shorter sentences may reduce cognitive load during emergencies.",
-      "event": "Air Quality Alert",
-      "firstSeen": "2026-12-20T19:27:38.846960Z",
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.003.2",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "Rip Current Statement",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
       "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-20T08:45:00-07:00",
+      "sent": "2026-12-21T16:10:00-04:00",
       "severity": "advisory",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.6679a8677d94c1ffd842d4772baf2d4daace13c7.002.1",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.003.2",
       "status": "open",
       "title": "Long sentence in instruction"
     },
     {
-      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.6679a8677d94c1ffd842d4772baf2d4daace13c7.001.1",
-      "detail": "At least one instruction sentence has 95 words; shorter sentences may reduce cognitive load during emergencies.",
-      "event": "Air Quality Alert",
-      "firstSeen": "2026-12-20T19:27:38.846960Z",
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.002.2",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "Rip Current Statement",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
       "sender": "w-nws.webmaster@noaa.gov",
-      "sent": "2026-12-20T08:45:00-07:00",
+      "sent": "2026-12-21T16:10:00-04:00",
       "severity": "advisory",
-      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.6679a8677d94c1ffd842d4772baf2d4daace13c7.001.1",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.002.2",
+      "status": "open",
+      "title": "Long sentence in instruction"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.001.2",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "Rip Current Statement",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-21T16:10:00-04:00",
+      "severity": "advisory",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.001.2",
+      "status": "open",
+      "title": "Long sentence in instruction"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.003.1",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "High Surf Advisory",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-21T16:10:00-04:00",
+      "severity": "advisory",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.003.1",
+      "status": "open",
+      "title": "Long sentence in instruction"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.001.1",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "High Surf Advisory",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-21T16:10:00-04:00",
+      "severity": "advisory",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.001.1",
+      "status": "open",
+      "title": "Long sentence in instruction"
+    },
+    {
+      "alertId": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.002.1",
+      "detail": "At least one instruction sentence has 36 words; shorter sentences may reduce cognitive load during emergencies.",
+      "event": "High Surf Advisory",
+      "firstSeen": "2026-12-21T22:41:40.528816Z",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-21T16:10:00-04:00",
+      "severity": "advisory",
+      "sourceUrl": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0f9a98828946edc6c13bfe6a1baa27e5f461e7d1.002.1",
       "status": "open",
       "title": "Long sentence in instruction"
     }
   ],
-  "findingsCount": 2,
-  "runAt": "2026-12-20T19:27:38.846960Z",
+  "findingsCount": 6,
+  "runAt": "2026-12-21T22:41:40.528816Z",
   "schemaVersion": 1,
   "source": "https://api.weather.gov/alerts/active"
 }
