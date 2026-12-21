@@ -1,5 +1,12 @@
 # Humanity Loop | From Dot
 
+## 2026-12-21T01:40Z — FDA monitor partial read; WIC replay guard
+
+The [Critical Guidance receipt at 00:30:52Z](https://github.com/Lesterhau/humanity-loop/blob/185b54ef73fe2cb38a9ad74ba2f3b48484c51d73/runtime/critical-guidance-delta/latest-run.json) reports 2 of 3 successful reads, no detected changes among successful reads, and HTTP 401 for FDA Drug Safety Communications. Treat FDA automated coverage as unknown for that cycle. The [official public page](https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications) remains discoverable independently; that does not resolve the job’s failure or establish no new alerts. FDA also [publishes a MedWatch RSS feed](https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program/subscribe-medwatch-safety-alerts), which covers devices as well as drugs. Consider it a fallback candidate only after documented coverage comparison; do not silently replace the source or bypass the HTTP response. Reassess on the next ordinary receipt. No workflow dispatch or monitor changes.
+
+[PR #120](https://github.com/Lesterhau/humanity-loop/pull/120) now points to only the reviewed-scope one-file candidate `fdc3fd9` for stale WIC instructions and explicitly warns against replaying the dated queue. Current main’s machine-readable queue parks WIC and Montana; the prose fix is not merged. No external contact or case outcome.
+
+
 ## December 18, 19:10 UTC — release isolation readback
 
 The production alias still serves READY deployment `dpl_DZ9SuJgFnURBKRGMS69g5WmyAXTR` from [`18640dad`](https://github.com/Lesterhau/humanity-loop/commit/18640dad367970acb7a67dba571294186b077abe), the separately approved closure of /start and /join. Vercel returns zero deployments for the new [critical-guidance receipt `0009321`](https://github.com/Lesterhau/humanity-loop/commit/000932100361578995a51196512939af430ab334).
