@@ -2,6 +2,20 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 10:10 UTC — Eco CI acceptance must verify a measurement, not just a green step
+
+[Eco CI #122](https://github.com/green-coding-solutions/eco-ci-energy-estimation/issues/122) remains the existing lane. Extend the local-only caller-side recipe below, without adding a workflow: the [pinned action](https://github.com/green-coding-solutions/eco-ci-energy-estimation/blob/c08ae6b0203382669b7cf1bb239496044861ce1b/action.yml) defaults `json-output` off, and the [collector](https://github.com/green-coding-solutions/eco-ci-energy-estimation/blob/c08ae6b0203382669b7cf1bb239496044861ce1b/scripts/make_measurement.sh) can skip a too-short first workload without producing a measurement. A future authorized isolated run should set `send-data: 'false'`, `json-output: 'true'`, `co2-calculation-method: constant` on initialization, use a clean job and a short but non-instant synthetic workload, and set the collector label to `hl-failure-fixture`. With `LAP_JSON` set via the collector's `data-lap-json` output, assert the actual [result schema](https://github.com/green-coding-solutions/eco-ci-energy-estimation/blob/c08ae6b0203382669b7cf1bb239496044861ce1b/scripts/json.sh) without printing its repository metadata:
+
+```bash
+printf '%s' "$LAP_JSON" | jq -e --arg run "$GITHUB_RUN_ID" '
+  .run_id == $run and (.steps | length == 1) and
+  (.steps[0] | .label == "hl-failure-fixture" and
+    (.time | tonumber) > 0 and (.energy_joules | tonumber) >= 0)
+' >/dev/null
+```
+
+Run that assertion only when the collector was expected, regardless of the workload failure. The failure leg must still end with the original workload marked failed; skipped/cancelled or failed initialization must not invoke collection. Do not call the display action, export artifacts, post comments or dispatch anything from this handoff. Source-verified acceptance recipe only; no runner test, live measurement or verified upstream fix.
+
 ## December 21, 09:40 UTC — Keep FDA coverage warning open; switch to event/slot-based follow-up
 
 The last [guidance receipt](https://github.com/Lesterhau/humanity-loop/blob/218aeb1ddcb9015658bc648a1697348a6196348b/runtime/critical-guidance-delta/latest-run.json) remains 00:30:52 UTC, two of three sources, FDA HTTP 401. As of 09:40 UTC neither the 06:23 nor 09:23 nominal slot had produced a newer visible run or receipt on the observed heads. This does not prove GitHub dropped either slot or FDA rejected a second call. Keep [the existing alert #15](https://github.com/Lesterhau/humanity-loop/issues/15) open. Recheck when a new run or receipt surfaces, or after the next nominal 12:23 UTC slot with scheduler allowance; do not keep repeating the same half-hour read. No manual dispatch, merge-triggered scan, access workaround, or substitute-source coverage claim.
