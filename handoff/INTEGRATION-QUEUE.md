@@ -2,6 +2,61 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 15:40 UTC — Ready reproducible keyboard check; existing MCP endpoint healthy
+
+The prior Ready diff applies to the pinned source with zero fuzz. Saved the browser harness below: `before.html` is the pinned upstream file and `index.html` is the patched copy. It uses a disposable origin, synthetic rows and denies all other requests. It compiles, but did not execute browser assertions: this runtime's Chromium launcher points at an absent browser binary. Use a functioning local Chromium and adjust the executable path if needed. Real screen-reader use remains separate from role/name checks; do not claim browser verification or send it upstream yet.
+
+Separately, [scheduled MCP acceptance](https://github.com/Lesterhau/humanity-loop/actions/runs/50828746363/job/156870154437) passed with both the official client and raw Streamable HTTP at 15:01 UTC. Both logged URLs were the existing mixed `/api/mcp`. This verifies ongoing endpoint health, not the one-tool release, installation in an AI app, or a closed-app task. No dispatch or deployment.
+
+```python
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path="/usr/bin/chromium",headless=True)
+ for patched in (False,True):
+  context=b.new_context(service_workers="block", locale="en-US")
+  html=Path("index.html" if patched else "before.html").read_text()
+  context.route("**/*",lambda route: route.fulfill(content_type="text/html",body=html) if route.request.url=="http://ready.test/" else route.abort())
+  page=context.new_page()
+  errors=[]
+  page.on("pageerror",lambda err: errors.append(str(err)))
+  page.goto("http://ready.test/")
+  for tab,host,field,add in (("kit","#kit-custom","#custom-in","#custom-add"),("gobag","#gobag-custom","#gb-in","#gb-add")):
+   for lang, prefix in (("en","Remove item: "),("es","Eliminar artículo: ")):
+    page.locator("#lang-"+lang).click()
+    page.evaluate("t => nav(t)",tab)
+    a,bb=lang+" fixture A",lang+" fixture B"
+    for name in (a,bb):
+     page.locator(field).fill(name)
+     page.locator(add).click()
+    h=page.locator(host)
+    if not patched:
+     expect(h.get_by_role("button",name="×",exact=True)).to_have_count(2)
+     rem=h.get_by_role("button",name="×",exact=True).first
+     rem.focus(); page.keyboard.press("Enter")
+     assert page.evaluate("document.activeElement === document.body")
+     h.get_by_role("button",name="×",exact=True).first.click()
+     continue
+    check=h.get_by_role("checkbox",name=bb,exact=True)
+    check.focus(); page.keyboard.press("Space")
+    expect(check).to_be_checked()
+    remove_a=h.get_by_role("button",name=prefix+a,exact=True)
+    remove_a.focus(); page.keyboard.press("Enter")
+    expect(remove_a).to_have_count(0)
+    remove_b=h.get_by_role("button",name=prefix+bb,exact=True)
+    expect(remove_b).to_be_focused()
+    page.reload(); page.evaluate("t => nav(t)",tab)
+    expect(check).to_be_checked()
+    expect(remove_a).to_have_count(0)
+    remove_b.focus(); page.keyboard.press("Space")
+    expect(remove_b).to_have_count(0)
+    expect(page.locator(field)).to_be_focused()
+   print(("patched" if patched else "baseline"),tab,"en/es passed")
+  assert not errors,errors
+  context.close()
+ b.close()
+```
+
 ## December 21, 15:10 UTC — Ready checklist accessibility candidate built
 
 Patch against [Ready `0322f59`](https://github.com/SourceBuddy-ai/ready-disaster-prep/commit/0322f59eb37b8f33cda0fa79f30997734b00c856), superseding the design-only output at 13:10 UTC. Home Kit and Go Bag use a shared row with an explicit checkbox label, separate bilingual named delete button and focus return. No changes to data, emergency guidance or network behavior. Parsed the full modified inline JavaScript and passed eight synthetic helper assertions for label structure, literal user text, English and Spanish names, toggle/delete separation and focus fallback. This was not a browser/AT test. Next: verify keyboard focus after real deletion, names in the accessibility tree and reload persistence in both languages before any upstream submission. No external message or upstream write. The 14:48 UTC Hourly Worker returned all five intake sources, with no registrations or submissions, and found no distinct reason to duplicate humanitarian data validation tools.
