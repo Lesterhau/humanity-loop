@@ -2,6 +2,110 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 17:40 UTC — #132 receipt-accounting patch built and tested offline
+
+The patch below applies with zero fuzz to the reviewed [#132 source `fdad37e`](https://github.com/Lesterhau/humanity-loop/commit/fdad37e9826f10e36fa5a7dcb86140a5d5abe40a), and the reconstructed files match those used for testing. An injected snapshot write error reproduced the bug both with and without a prior baseline; the two subcases failed before the code change, then all eleven offline tests passed. A change record enters the receipt only once its snapshot saves; a successful unchanged or header-only check still counts. Only the existing producer and its test change; no schema, source, workflow, scheduling or deployment change. Incorporate in #132 if exact-head review passes. The live scan remains subject to existing safeguards; the patch does not fix the unrelated FDA HTTP 401.
+
+```diff
+--- a/scripts/critical_guidance_delta.py
++++ b/scripts/critical_guidance_delta.py
+@@ -180,13 +180,13 @@
+     for source in SOURCES:
+         try:
+             current = fetch_text(source["url"])
+-            checked += 1
+             current_fp = fingerprint(current)
+             prior = load_snapshot(root, source["key"])
+ 
+             if prior is None:
+                 save_snapshot(root, source, current, now)
+                 baselines += 1
++                checked += 1
+                 continue
+ 
+             if prior.get("fingerprint") != current_fp:
+@@ -194,25 +194,26 @@
+                 # product-alert update. Refresh the snapshot but emit no incident.
+                 if comparable_text(source["key"], prior.get("normalizedText", "")) == comparable_text(source["key"], current):
+                     save_snapshot(root, source, current, now)
++                    checked += 1
+                     continue
+ 
+-                changes.append(
+-                    {
+-                        "sourceKey": source["key"],
+-                        "sourceName": source["name"],
+-                        "authority": source["authority"],
+-                        "sourceUrl": source["url"],
+-                        "detectedAt": now,
+-                        "oldFingerprint": prior.get("fingerprint", ""),
+-                        "newFingerprint": current_fp,
+-                        "evidenceDiff": diff_excerpt(prior.get("normalizedText", ""), current),
+-                        "materiality": "unreviewed",
+-                        "severity": "unreviewed",
+-                        "verificationStatus": "needs-independent-source-review",
+-                        "medicalAdvice": None,
+-                    }
+-                )
++                event = {
++                    "sourceKey": source["key"],
++                    "sourceName": source["name"],
++                    "authority": source["authority"],
++                    "sourceUrl": source["url"],
++                    "detectedAt": now,
++                    "oldFingerprint": prior.get("fingerprint", ""),
++                    "newFingerprint": current_fp,
++                    "evidenceDiff": diff_excerpt(prior.get("normalizedText", ""), current),
++                    "materiality": "unreviewed",
++                    "severity": "unreviewed",
++                    "verificationStatus": "needs-independent-source-review",
++                    "medicalAdvice": None,
++                }
+                 save_snapshot(root, source, current, now)
++                changes.append(event)
++            checked += 1
+         except Exception as exc:
+             failures.append(
+                 {
+--- a/scripts/test_critical_guidance_delta.py
++++ b/scripts/test_critical_guidance_delta.py
+@@ -70,6 +70,7 @@
+                 result = run(root)
+             self.assertEqual(result["changesDetected"], 0)
+             self.assertEqual(result["failuresCount"], 0)
++            self.assertEqual(result["sourcesChecked"], len(SOURCES))
+ 
+     def test_who_new_alert_survives_header_filter(self):
+         with tempfile.TemporaryDirectory() as tmp:
+@@ -95,8 +96,26 @@
+             with patch("critical_guidance_delta.fetch_text", return_value="baseline"):
+                 result = run(Path(tmp))
+             self.assertEqual(result["baselinesCreated"], len(SOURCES))
++            self.assertEqual(result["sourcesChecked"], len(SOURCES))
+             self.assertEqual(result["changesDetected"], 0)
+ 
++    def test_snapshot_save_failure_is_not_a_completed_check_or_change(self):
++        for prior in (None, {"fingerprint": "previous", "normalizedText": "old fixture"}):
++            with self.subTest(prior=prior), tempfile.TemporaryDirectory() as tmp:
++                with (
++                    patch("critical_guidance_delta.SOURCES", SOURCES[:1]),
++                    patch("critical_guidance_delta.fetch_text", return_value="new fixture"),
++                    patch("critical_guidance_delta.load_snapshot", return_value=prior),
++                    patch("critical_guidance_delta.save_snapshot", side_effect=OSError("fixture write failed")),
++                ):
++                    receipt = run(Path(tmp))
++                self.assertEqual(receipt["sourcesConfigured"], 1)
++                self.assertEqual(receipt["sourcesChecked"], 0)
++                self.assertEqual(receipt["baselinesCreated"], 0)
++                self.assertEqual(receipt["changesDetected"], 0)
++                self.assertEqual(receipt["failuresCount"], 1)
++                self.assertEqual(receipt["failures"][0]["sourceKey"], SOURCES[0]["key"])
++
+     def test_change_is_unreviewed_not_medical_advice(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             root = Path(tmp)
+```
+
 ## December 21, 17:10 UTC — Critical Guidance receipt: distinguish fetch from completed check
 
 In [main's producer](https://github.com/Lesterhau/humanity-loop/blob/e11538b1f164f5641bc83b97c03a9430a5e6aa49/scripts/critical_guidance_delta.py#L156-L218) and the existing [#132 candidate](https://github.com/Lesterhau/humanity-loop/blob/fdad37e9826f10e36fa5a7dcb86140a5d5abe40a/scripts/critical_guidance_delta.py), `sourcesChecked` increments before reading/comparing/writing the baseline, and a changed result is appended before the baseline save. A later disk or snapshot error can report the same source as both checked and failed, and can expose a change without a saved baseline. Static control-flow finding, not observed in today's FDA 401 (that occurs before the counter). Add one offline acceptance case to #132, not a separate draft: fixture fetch succeeds, snapshot write raises, result records just one failed source with no completed check or committed change for it; success, unchanged, first-baseline and header-only branches each count once. Do not change the consumer to require mutually exclusive totals until the producer is corrected; no live scan, dispatch, access workaround or clinical conclusions. The 15:48 and 16:48 UTC Hourly Worker runs have no matching visible results. The 14:48 UTC result is still the last verified intake; no active pilot makes a private fallback unnecessary.
