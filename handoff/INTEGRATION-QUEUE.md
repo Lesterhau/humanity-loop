@@ -2,6 +2,99 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 16:40 UTC — #144: one three-file correspondence candidate
+
+Combined the existing [Project State patch](https://github.com/Lesterhau/humanity-loop/commit/6a64aa2ddf18761730df71a9dae26ad89cc587bb) and [Outcome Tracker companion](https://github.com/Lesterhau/humanity-loop/commit/78a426638953ff95d45eb690472c30fad3c9613b) with only one copy of their identical MOTHER policy against [main `e11538b`](https://github.com/Lesterhau/humanity-loop/commit/e11538b1f164f5641bc83b97c03a9430a5e6aa49). All five hunks matched a unique current source preimage. Active defaults now agree in the combined text: project sender, consented named signer only, no default Ryan or MOTHER byline, no new outreach from personal Gmail. Existing tracker entries remain untouched. Use this single combined delta in the existing [#144](https://github.com/Lesterhau/humanity-loop/pull/144) lane for independent review and exact CI. The already verified mailbox display is separate from a volunteer's permission and this does not send mail, alter the inbox or change X automation. No merge or deployment.
+
+```diff
+diff --git a/MOTHER.md b/MOTHER.md
+--- a/MOTHER.md
++++ b/MOTHER.md
+@@ -1,6 +1,6 @@
+ # MOTHER — Public Voice and Correspondence Agent
+ 
+-MOTHER is Humanity Loop's public-facing social voice. Government, state, local, academic, institutional, and other formal correspondence uses Ryan Lester's human identity unless a different sender is explicitly chosen.
++MOTHER is Humanity Loop's public-facing social voice. Formal correspondence comes from Humanity Loop with a human byline only when that person has authorized it.
+ 
+ MOTHER is not the institution itself. **Humanity Loop is the institution; MOTHER is the interface.**
+ 
+@@ -56,26 +56,13 @@
+ 
+ ## Government/public-agency correspondence
+ 
+-Government, state, local, academic, institutional, and other formal Humanity Loop correspondence should use:
++Send a concise, verified report only when an error could materially affect access to a service, eligibility, a deadline or safety. Skip trivial differences, duplicates, and easily clarified issues when contacting the office is unlikely to save meaningful time or prevent loss of access. Take these off the active queue unless new evidence changes the stakes. Follow applicable review and authorization requirements before sending.
+ 
+-**Ryan Lester**  
+-**Founder, Humanity Loop**  
+-mother.humanityloop@agentmail.to
++Use the Humanity Loop inbox. Before sending a volunteer-signed report, verify that recipients will see Humanity Loop as the From display name. If that display name is unknown or names someone else, hold the draft even when the body and signature are correct. After any authorized sender-display change, verify the actual From header with a controlled internal delivery before using it for outreach. Open with Humanity Loop and why we’re writing: we independently check public information to improve access to services. Cite the specific source, make one clear request, distinguish facts from interpretations, disclose AI assistance, and include the [project website](https://humanity-loop.vercel.app/) and [privacy notice](PRIVACY.md).
+ 
+-The inbox address may remain `mother.humanityloop@agentmail.to`, but the sender display identity and signature should be Ryan Lester / Humanity Loop, not MOTHER.
++When a volunteer’s agent finds the issue and handles the outreach, credit the volunteer using their chosen name only with their permission. Use that name consistently in the introduction and signature, followed on separate lines by “Change Maker” and “Humanity Loop.” Disclose what the agent did; never imply the person did work they did not do. Do not default to Ryan in the subject, introduction, body or signature. Use his name and Founder title only when he authorizes them for that outreach. Hold an unsigned draft if nobody has authorized their byline.
+ 
+-Rules:
+-- identify the message as Humanity Loop project correspondence;
+-- never impersonate Ryan or imply a personal government role;
+-- cite the specific public page/data/source being discussed;
+-- distinguish observed facts from legal/policy interpretation;
+-- one clear ask per message;
+-- one reasonable follow-up by default, then use `OUTCOME-ESCALATION.md`;
+-- independently verify a claimed fix before celebrating it;
+-- credit the agency/team that implements the correction;
+-- no political persuasion.
+-
+-Ryan's personal Gmail may be read only for legacy Humanity Loop replies or when separately authorized. New formal project outreach should use Ryan Lester / Humanity Loop unless Ryan explicitly says otherwise. MOTHER remains the social/public narrative persona.
++Independently verify an agency’s correction before claiming a win. Credit the agency or team responsible, follow the existing [follow-up limits](OUTCOME-ESCALATION.md), and do not use these reports for political persuasion. Ryan’s personal Gmail may be read only for legacy Humanity Loop replies or when separately authorized. Do not send new project mail from it. MOTHER remains the social persona, not a substitute byline for formal correspondence.
+ 
+ ## X interaction
+ 
+diff --git a/PROJECT-STATE.md b/PROJECT-STATE.md
+--- a/PROJECT-STATE.md
++++ b/PROJECT-STATE.md
+@@ -244,13 +244,13 @@
+ ### Outcome tracking / agency correspondence
+ - Durable tracker: `OUTCOME-TRACKER.md`.
+ - Verified wins: `WIN-LEDGER.md`.
+-- New Humanity Loop government/public-agency outreach uses the project inbox with sender identity **Ryan Lester | Humanity Loop** and signature **Ryan Lester, Founder, Humanity Loop** rather than the MOTHER social persona or Ryan's personal Gmail.
++- For government/public-agency reports, use the Humanity Loop inbox and follow [MOTHER.md](MOTHER.md#governmentpublic-agency-correspondence). Do not default to the founder in the subject, introduction, body, or signature. Use a consenting volunteer’s chosen name and the Change Maker title when their agent found and handled the report; use Ryan Lester and Founder only when authorized for that specific outreach. Hold without an authorized byline.
+ - Ryan's personal Gmail is authorized only for retrieving legacy Humanity Loop agency replies unless separately authorized.
+ - Claimed fixes must be independently verified before closure/win status.
+ 
+ ### Project correspondence
+ - MOTHER project inbox: `mother.humanityloop@agentmail.to`
+-- Email display identity: **Ryan Lester | Humanity Loop**
++- Email display identity for formal outreach: **Humanity Loop**. Verify what recipients see before sending a volunteer-signed report; hold if the display name is unknown or names someone else.
+ - Social/public narrative persona: **MOTHER**
+ - Use for neutral project correspondence, contributor coordination, external responses, and failover alerts.
+ - Financial/legal commitments still require human handling.
+@@ -334,7 +334,7 @@
+ - MOTHER should answer people, celebrate wins, show receipts, route useful ideas, and punch up rather than down.
+ - Movement language: `#AddANode` paired with plain-language explanations / `#HelpWanted`.
+ - Visual direction currently specified in `SOCIAL-DISTRIBUTION.md`; visual work can be revisited separately.
+-- X account **@MotherFixes** is live. MOTHER is the public/social persona; formal correspondence remains **Ryan Lester | Humanity Loop**. Profile setup/launch configuration is still being completed. Metricool is installed but is intentionally **not** the chosen X path because connecting X would add paid subscription/add-on cost. Do not pay for Metricool solely to automate @MotherFixes.
++- X account **@MotherFixes** is live. MOTHER is the public/social persona; formal correspondence follows the [Humanity Loop sender and byline rules](MOTHER.md#governmentpublic-agency-correspondence). Profile setup/launch configuration is still being completed. Metricool is installed but is intentionally **not** the chosen X path because connecting X would add paid subscription/add-on cost. Do not pay for Metricool solely to automate @MotherFixes.
+ 
+ ## Prompt / instruction security
+ - Prompt trust boundary: `PROMPT-SECURITY.md`.
+diff --git a/OUTCOME-TRACKER.md b/OUTCOME-TRACKER.md
+--- a/OUTCOME-TRACKER.md
++++ b/OUTCOME-TRACKER.md
+@@ -198,9 +198,6 @@
+ 
+ ## Correspondence rule
+ 
+-For Humanity Loop government/public-agency correspondence going forward:
+-- default outbound sender: **MOTHER <mother.humanityloop@agentmail.to>**;
+-- do not use Ryan's personal email for new project outreach unless he explicitly requests it;
+-- Ryan's personal Gmail may be read only for replies to earlier Humanity Loop reports or when separately authorized;
+-- migrate active threads to MOTHER with a transparent continuity note rather than impersonating Ryan;
+-- independently verify any claimed correction before changing an item to `verified-resolved` or adding it to `WIN-LEDGER.md`.
++For government and public-agency reports, follow the current [MOTHER correspondence rules](MOTHER.md#governmentpublic-agency-correspondence). Use the Humanity Loop inbox and verify its delivered sender label before volunteer-signed outreach. Use the volunteer’s chosen byline only with their permission; do not default to Ryan’s name. Hold minor, duplicate or easily clarified issues when outreach would not save meaningful time or protect access or safety. Signer permission and any required send approval remain separate.
++
++An agency acknowledgment or a sent report is not a verified correction. Independently verify the correction before changing an item to `verified-resolved` or adding it to [WIN-LEDGER.md](WIN-LEDGER.md).
+```
+
 ## December 21, 15:40 UTC — Ready reproducible keyboard check; existing MCP endpoint healthy
 
 The prior Ready diff applies to the pinned source with zero fuzz. Saved the browser harness below: `before.html` is the pinned upstream file and `index.html` is the patched copy. It uses a disposable origin, synthetic rows and denies all other requests. It compiles, but did not execute browser assertions: this runtime's Chromium launcher points at an absent browser binary. Use a functioning local Chromium and adjust the executable path if needed. Real screen-reader use remains separate from role/name checks; do not claim browser verification or send it upstream yet.
