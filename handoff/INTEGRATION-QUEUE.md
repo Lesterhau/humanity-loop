@@ -2,6 +2,93 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 18:40 UTC — Fork network scan partial-coverage patch
+
+[Scheduled scan #82](https://github.com/Lesterhau/humanity-loop/actions/runs/50852034504/job/156951341433) reported no new public forks; no descendant error was logged. A synthetic descendant failure against the [exact workflow](https://github.com/Lesterhau/humanity-loop/blob/e11538b1f164f5641bc83b97c03a9430a5e6aa49/.github/workflows/fork-network-scan.yml) showed it could give the same all-clear despite partial coverage. Proposed replacement for the existing `script: |` body below. Four mock scenarios passed: clean empty, failed descendant with no new result, failed descendant plus new result, and capped first-generation list. Partial scans explicitly qualify their finding. Retains existing deduplication, network-call behavior, schedules and issue permissions. No workflow dispatch, GitHub issue comment or live settings change from this patch. Forks are lineage, not installations or contributor adoption.
+
+```javascript
+const issue_number = 11;
+const owner = context.repo.owner;
+const repo = context.repo.repo;
+
+async function listForks(o, r) {
+  const response = await github.paginate(github.rest.repos.listForks, {
+    owner: o,
+    repo: r,
+    per_page: 100,
+    sort: 'newest'
+  });
+  return response;
+}
+
+const direct = await listForks(owner, repo);
+const discovered = new Map();
+let failedParents = 0;
+let cappedLists = direct.length > 100 ? 1 : 0;
+
+for (const fork of direct.slice(0, 100)) {
+  discovered.set(fork.html_url, {
+    full_name: fork.full_name,
+    html_url: fork.html_url,
+    parent: `${owner}/${repo}`,
+    generation: 1,
+    created_at: fork.created_at
+  });
+
+  try {
+    const children = await listForks(fork.owner.login, fork.name);
+    if (children.length > 100) cappedLists++;
+    for (const child of children.slice(0, 100)) {
+      discovered.set(child.html_url, {
+        full_name: child.full_name,
+        html_url: child.html_url,
+        parent: fork.full_name,
+        generation: 2,
+        created_at: child.created_at
+      });
+    }
+  } catch (err) {
+    failedParents++;
+  }
+}
+
+const comments = await github.paginate(github.rest.issues.listComments, {
+  owner,
+  repo,
+  issue_number,
+  per_page: 100
+});
+const seenText = comments.map(c => c.body || '').join('\n');
+
+const fresh = [...discovered.values()].filter(x => !seenText.includes(x.html_url));
+const incomplete = failedParents > 0 || cappedLists > 0;
+if (incomplete) {
+  core.warning(`Fork scan incomplete: ${failedParents} descendant queries failed and ${cappedLists} lists hit the scan limit.`);
+}
+if (fresh.length === 0) {
+  core.info(incomplete ? 'No new public forks found in completed queries.' : 'No new public forks found within scan scope.');
+  return;
+}
+
+const lines = [
+  '## Fork network scan — new public forks',
+  '',
+  ...fresh.map(x =>
+    `- [${x.full_name}](${x.html_url}) — generation ${x.generation}, parent: ${x.parent}, created: ${x.created_at}`
+  ),
+  '',
+  ...(incomplete ? ['Coverage is incomplete; this list only contains observed forks.', ''] : []),
+  'This is lineage monitoring only. Divergence is not treated as harmful by default.'
+];
+
+await github.rest.issues.createComment({
+  owner,
+  repo,
+  issue_number,
+  body: lines.join('\n')
+});
+```
+
 ## December 21, 17:40 UTC — #132 receipt-accounting patch built and tested offline
 
 The patch below applies with zero fuzz to the reviewed [#132 source `fdad37e`](https://github.com/Lesterhau/humanity-loop/commit/fdad37e9826f10e36fa5a7dcb86140a5d5abe40a), and the reconstructed files match those used for testing. An injected snapshot write error reproduced the bug both with and without a prior baseline; the two subcases failed before the code change, then all eleven offline tests passed. A change record enters the receipt only once its snapshot saves; a successful unchanged or header-only check still counts. Only the existing producer and its test change; no schema, source, workflow, scheduling or deployment change. Incorporate in #132 if exact-head review passes. The live scan remains subject to existing safeguards; the patch does not fix the unrelated FDA HTTP 401.
