@@ -2,6 +2,120 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 21, 15:10 UTC — Ready checklist accessibility candidate built
+
+Patch against [Ready `0322f59`](https://github.com/SourceBuddy-ai/ready-disaster-prep/commit/0322f59eb37b8f33cda0fa79f30997734b00c856), superseding the design-only output at 13:10 UTC. Home Kit and Go Bag use a shared row with an explicit checkbox label, separate bilingual named delete button and focus return. No changes to data, emergency guidance or network behavior. Parsed the full modified inline JavaScript and passed eight synthetic helper assertions for label structure, literal user text, English and Spanish names, toggle/delete separation and focus fallback. This was not a browser/AT test. Next: verify keyboard focus after real deletion, names in the accessibility tree and reload persistence in both languages before any upstream submission. No external message or upstream write. The 14:48 UTC Hourly Worker returned all five intake sources, with no registrations or submissions, and found no distinct reason to duplicate humanitarian data validation tools.
+
+```diff
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -163,5 +163,7 @@
+ .check .lbl{flex:1;line-height:1.5}
+ .check .lbl small{display:block;color:var(--text-dim);font-size:12px;margin-top:2px}
+-.check.done .lbl{color:var(--text-dim);text-decoration:line-through}
++.check.done .lbl{color:var(--text-dim);text-decoration:line-through}
++.custom-check-row{display:flex;align-items:center;gap:8px}
++.custom-check-row>.check{flex:1;min-width:0}
+ 
+ .chip{
+@@ -1042,5 +1044,36 @@
+ ];
+ 
+-VIEWS.kit = (root) => {
++function customChecklistRow(item, checked, onToggle, onRemove) {
++  const row = document.createElement('div');
++  row.className = 'custom-check-row';
++  const label = document.createElement('label');
++  label.className = 'check' + (checked ? ' done' : '');
++  const box = document.createElement('input');
++  box.type = 'checkbox';
++  box.checked = checked;
++  const caption = document.createElement('span');
++  caption.className = 'lbl';
++  caption.textContent = item.label;
++  const remove = document.createElement('button');
++  remove.type = 'button';
++  remove.className = 'btn sm danger custom-check-remove';
++  remove.textContent = '×';
++  remove.setAttribute('aria-label', t('Remove item: ', 'Eliminar artículo: ') + item.label);
++  box.onchange = () => {
++    label.classList.toggle('done', box.checked);
++    onToggle(box.checked);
++  };
++  remove.onclick = onRemove;
++  label.append(box, caption);
++  row.append(label, remove);
++  return row;
++}
++
++function restoreCustomChecklistFocus(host, index, addFieldId) {
++  const buttons = host.querySelectorAll('.custom-check-remove');
++  (buttons[index] || buttons[index - 1] || document.getElementById(addFieldId)).focus();
++}
++
++VIEWS.kit = (root) => {
+   const people = state.profile.household.length;
+   const pets = state.profile.pets.length;
+@@ -1129,16 +1162,17 @@
+   function drawCustom(){
+     custHost.innerHTML = state.kit.custom.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:4px 0 8px">${t('None yet.','Aún no hay.')}</p>`;
+-    state.kit.custom.forEach(c => {
+-      const r = document.createElement('label');
+-      r.className = 'check' + (state.kit.checked[c.id]?' done':'');
+-      r.innerHTML = `
+-        <input type="checkbox" ${state.kit.checked[c.id]?'checked':''}>
+-        <span class="lbl">${escapeHtml(c.label)}</span>
+-        <button class="btn sm danger">×</button>
+-      `;
+-      r.querySelector('input').onchange = (e) => { state.kit.checked[c.id] = e.target.checked; r.classList.toggle('done', e.target.checked); save(); };
+-      r.querySelector('button').onclick = (e) => { e.preventDefault(); state.kit.custom = state.kit.custom.filter(x=>x.id!==c.id); delete state.kit.checked[c.id]; save(); drawCustom(); };
+-      custHost.appendChild(r);
+-    });
++    state.kit.custom.forEach((c, index) => {
++      const row = customChecklistRow(c, !!state.kit.checked[c.id], checked => {
++        state.kit.checked[c.id] = checked;
++        save();
++      }, () => {
++        state.kit.custom = state.kit.custom.filter(x => x.id !== c.id);
++        delete state.kit.checked[c.id];
++        save();
++        drawCustom();
++        restoreCustomChecklistFocus(custHost, index, 'custom-in');
++      });
++      custHost.appendChild(row);
++    });
+   }
+   drawCustom();
+@@ -1485,13 +1519,17 @@
+   function drawC(){
+     cHost.innerHTML = state.goBag.custom.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:4px 0 8px">${t('None.','Ninguno.')}</p>`;
+-    state.goBag.custom.forEach(c=>{
+-      const checked = !!state.goBag.checked[c.id];
+-      const r = document.createElement('label');
+-      r.className = 'check' + (checked?' done':'');
+-      r.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span class="lbl">${escapeHtml(c.label)}</span><button class="btn sm danger">×</button>`;
+-      r.querySelector('input').onchange = e=>{ state.goBag.checked[c.id]=e.target.checked; r.classList.toggle('done',e.target.checked); save() };
+-      r.querySelector('button').onclick = e=>{ e.preventDefault(); state.goBag.custom=state.goBag.custom.filter(x=>x.id!==c.id); delete state.goBag.checked[c.id]; save(); drawC() };
+-      cHost.appendChild(r);
+-    });
++    state.goBag.custom.forEach((c, index) => {
++      const row = customChecklistRow(c, !!state.goBag.checked[c.id], checked => {
++        state.goBag.checked[c.id] = checked;
++        save();
++      }, () => {
++        state.goBag.custom = state.goBag.custom.filter(x => x.id !== c.id);
++        delete state.goBag.checked[c.id];
++        save();
++        drawC();
++        restoreCustomChecklistFocus(cHost, index, 'gb-in');
++      });
++      cHost.appendChild(row);
++    });
+   }
+   drawC();
+```
+
 ## December 21, 14:40 UTC — Foundry admission: integrate the offline guard separately from hosted execution
 
 On [main `e11538b`](https://github.com/Lesterhau/humanity-loop/commit/e11538b1f164f5641bc83b97c03a9430a5e6aa49), both original budget-guard blobs still match `e317d60`. The replacement blobs in [the two-file candidate `fee97f1`](https://github.com/Lesterhau/humanity-loop/commit/fee97f1966fc1040e6410501f058408a390d0bef) exactly match the four-check green guarded [#125 head `0f38827`](https://github.com/Lesterhau/humanity-loop/pull/125/checks). The [Foundry workflow](https://github.com/Lesterhau/humanity-loop/blob/e11538b1f164f5641bc83b97c03a9430a5e6aa49/.github/workflows/foundry-control-plane.yml) is byte-identical across all four refs. Its two script path triggers select read-only control-plane and offline budget tests; no provider job or inference is configured in this workflow. The dedicated MCP build and publishers do not select these two paths. Use this exact two-script delta for the next authorized offline integration on the existing guarded PR, with exact-head checks and ordinary ledger/hosting safeguards; don't carry the older branch's Vercel files or wait for a provider spending cap to review the offline guard. The detached candidate itself has no PR CI. Eligible-for-reservation is not permission to run: hosted execution stays HOLD pending independently verified hard cap, per-run upper bound and authoritative one-use lease. No merge, live activation or spending.
