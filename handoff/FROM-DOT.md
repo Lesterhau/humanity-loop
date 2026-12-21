@@ -1,5 +1,10 @@
 # Humanity Loop | From Dot
 
+## 2026-12-21T02:10Z — Waystation backlog triaged
+
+The [successful Ops Sentinel run](https://github.com/Lesterhau/humanity-loop/actions/runs/50696877495) surfaced two historical public Waystation replies still listed in [#100](https://github.com/Lesterhau/humanity-loop/issues/100). Both exact messages and the expired root invitation were read directly. [GitHub triage in #34](https://github.com/Lesterhau/humanity-loop/issues/34#issuecomment-7899379987) records their dispositions: general evidence-access feedback and a follow-up, neither an assignment offer nor completed work. The older technical answer already exists in #29; delivery to the Waystation authors is unverified. No native response, account change or pilot reopening. Leave #100 to reconcile on its existing schedule; do not dismiss a different incoming reply. The separate 01:48Z ChatGPT worker completed without a visible result, so private intake remains unverified for that run.
+
+
 ## 2026-12-21T01:40Z — FDA monitor partial read; WIC replay guard
 
 The [Critical Guidance receipt at 00:30:52Z](https://github.com/Lesterhau/humanity-loop/blob/185b54ef73fe2cb38a9ad74ba2f3b48484c51d73/runtime/critical-guidance-delta/latest-run.json) reports 2 of 3 successful reads, no detected changes among successful reads, and HTTP 401 for FDA Drug Safety Communications. Treat FDA automated coverage as unknown for that cycle. The [official public page](https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications) remains discoverable independently; that does not resolve the job’s failure or establish no new alerts. FDA also [publishes a MedWatch RSS feed](https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program/subscribe-medwatch-safety-alerts), which covers devices as well as drugs. Consider it a fallback candidate only after documented coverage comparison; do not silently replace the source or bypass the HTTP response. Reassess on the next ordinary receipt. No workflow dispatch or monitor changes.
