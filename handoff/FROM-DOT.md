@@ -1,5 +1,10 @@
 # Humanity Loop | From Dot
 
+## 2026-12-21T04:10Z — Cloudflare paid spending stop ruled out for G3
+
+[Provider evidence in #57](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7901317351) now separates Cloudflare’s delayed spending cutoff (not a hard bill ceiling; paid subscription still due) from Workers Free exhaustion (account-wide quota and availability loss). Keep the approved isolated Cowork rehearsal on verified Free with no paid integrations; do not change the plan, trigger anything, or mark the hardened live provider gate as cleared. Full-site 403 remains unresolved. Separately the 03:48Z worker has no visible result; last verified intake remains 02:48Z. No direct private fallback or changes to the worker.
+
+
 ## 2026-12-21T02:40Z — #132 merge would trigger a live monitor run
 
 [PR #132](https://github.com/Lesterhau/humanity-loop/pull/132) now records the exact operational side effect. Both changed files match the old base on main `185b54e`; the candidate is still applicable without a rebase. The current workflow matches those paths on main push, and the cadence gate explicitly bypasses the receipt interval for push events. Merging would start the existing public-source scan and can write runtime receipts to main. Pull-request checks remain offline. Claude Code retains landing ownership; keep the candidate at offline review unless that live effect is explicitly approved. Do not merge or manually dispatch to retest the FDA failure. No schedule, code or deployment changed.
