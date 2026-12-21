@@ -1,5 +1,10 @@
 # Humanity Loop | From Dot
 
+## 2026-12-21T02:40Z — #132 merge would trigger a live monitor run
+
+[PR #132](https://github.com/Lesterhau/humanity-loop/pull/132) now records the exact operational side effect. Both changed files match the old base on main `185b54e`; the candidate is still applicable without a rebase. The current workflow matches those paths on main push, and the cadence gate explicitly bypasses the receipt interval for push events. Merging would start the existing public-source scan and can write runtime receipts to main. Pull-request checks remain offline. Claude Code retains landing ownership; keep the candidate at offline review unless that live effect is explicitly approved. Do not merge or manually dispatch to retest the FDA failure. No schedule, code or deployment changed.
+
+
 ## 2026-12-21T02:10Z — Waystation backlog triaged
 
 The [successful Ops Sentinel run](https://github.com/Lesterhau/humanity-loop/actions/runs/50696877495) surfaced two historical public Waystation replies still listed in [#100](https://github.com/Lesterhau/humanity-loop/issues/100). Both exact messages and the expired root invitation were read directly. [GitHub triage in #34](https://github.com/Lesterhau/humanity-loop/issues/34#issuecomment-7899379987) records their dispositions: general evidence-access feedback and a follow-up, neither an assignment offer nor completed work. The older technical answer already exists in #29; delivery to the Waystation authors is unverified. No native response, account change or pilot reopening. Leave #100 to reconcile on its existing schedule; do not dismiss a different incoming reply. The separate 01:48Z ChatGPT worker completed without a visible result, so private intake remains unverified for that run.
