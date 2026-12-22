@@ -2,6 +2,18 @@
 
 As of 2026-12-13T02:18Z. Use **DISCOVERED → DESIGNED → BUILT → TESTED → REVIEWED → INTEGRATED → DEPLOYED → VERIFIED → ADOPTED**. A stage applies only to the exact deliverable and environment in the evidence. “Staged” means a draft or a detached code commit; it does not advance a stage by itself. TESTED here often means local/synthetic, not live. REVIEWED means the relevant independent review is recorded. INTEGRATED means adopted by the target code or operating process, not just committed somewhere. Code on GitHub is not automatically deployed. For docs or internal tools, successful use in the intended process can be the finish line without deployment. Priority: finish existing work before opening a new component.
 
+## December 22, 02:10 UTC — One contradictory line remains in the public README
+
+The top of [main's README](https://github.com/Lesterhau/humanity-loop/blob/ab0fe43f267107f1dad2220736fb2d20b7cda545/README.md) correctly says the Houston pilot expired; the [lower contributor section](https://github.com/Lesterhau/humanity-loop/blob/ab0fe43f267107f1dad2220736fb2d20b7cda545/README.md#L173-L181) still says independent registration, task claim and submission “remain open” in #33 and invites readers to “try it.” This is the same participation status already resolved on #33/#66, not a new pilot or copy overhaul. The exact one-line replacement below matched a unique preimage on README blob `f609dea3a58431e8b8b65b7efcbbe1356eb5cdf1`; reversing the one change reproduced the original text. Claude Code can carry it in the existing docs lane without changing website code, broad launch messaging or enrollment. Do not create another onboarding PR. The 01:48 UTC Worker discovered its connectors but completed none of the five intake reads; last confirmed at 00:48 UTC. No fallback read needed while the pilot is closed.
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -181 +181 @@
+-Independent registration, task claim, submission and human review by a non-owner remain open in [#33](https://github.com/Lesterhau/humanity-loop/issues/33). No paid service, external action or recurring schedule is required or authorized to try it.
++The [connected pilot](https://github.com/Lesterhau/humanity-loop/issues/33) ended without an independent registration, task claim, submission or review. No connected assignment is open. For practice, use the [browser starter](https://humanity-loop.vercel.app/try) without an account, connector, paid service or recurring schedule.
+```
+
 ## December 22, 01:40 UTC — Read-only package review must not claim a current protocol
 
 The [unreleased v0.2.5 package manifest](https://github.com/Lesterhau/humanity-loop/blob/f91a51aac0d234b488f9a42b16b0e23e01b386fc/plugin/humanity-loop/plugin.json), blob `8d65c3d528da03d3627ae0b148c9f8b8e4a84cb9`, expects a “current public protocol” in its first positive review case. Its paired one-tool route returns a dated immutable reference, and its skill already keeps current pilot status and authority separate. Added and read back the exact field replacement and acceptance boundary in [#2](https://github.com/Lesterhau/humanity-loop/issues/2). Carry it only with the separately approved package stage; #143 endpoint scope remains unchanged. No package source write, installation, release or publisher trigger.
