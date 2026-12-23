@@ -1,25 +1,10 @@
 {
   "baselinesCreated": 0,
-  "changes": [
-    {
-      "authority": "World Health Organization",
-      "detectedAt": "2026-12-23T10:28:01.216105Z",
-      "evidenceDiff": "REMOVED FROM PRIOR VERSION:\n\nADDED IN CURRENT VERSION:\n+ 3 July 2026\n+ Medical product alert\n+ Medical Product Alert N\u00b03/2026: Falsified DARZALEX (daratumumab)\n+ 3 July 2026\n+ Medical product alert\n+ Medical Product Alert N\u00b03/2026: Falsified DARZALEX (daratumumab)\n+ 16 June 2026\n+ Medical product alert\n+ Medical Product Alert N\u00b02/2026: Falsified JAKAVI (ruxolitinib)\n+ 7 May 2026\n+ Medical product alert\n+ Medical Product Alert N\u00b01/2026: Substandard ACCUPAQUE (Iohexol), OMNIPAQUE (Iohexol) and VISIPAQUE (Iodixanol)\n+ 16 March 2026\n+ Medical product alert\n+ WHO Information Notice for IVD Users 2026/01\n+ 15 December 2025\n+ Medical product alert\n+ Medical Product Alert N\u00b07/2025: Falsified IBRANCE (palbociclib)\n+ 9 December 2025\n+ Medical product alert\n+ Medical Product Alert N\u00b06/2025: Falsified SIMULECT (basiliximab) for injection\n+ 13 October 2025\n+ Medical product alert\n+ Medical Product Alert N\u00b05/2025: Substandard (contaminated) oral liquid medicines\n+ 29 August 2025\n+ Medical product alert\n+ Medical Product Alert N\u00b04/2025: Substandard (contaminated) FENTANILO HLB (fentanyl citrate)\n+ 14 May 2025\n+ Medical product alert\n+ Medical Product Alert N\u00b03/2025: Falsified IMFINZI (durvalumab) injection 500mg/10ml",
-      "materiality": "unreviewed",
-      "medicalAdvice": null,
-      "newFingerprint": "53d421da6d6acc9fb83ad525e18fdff4e81746c6c2b2d4f9dacae9a0b592e6ff",
-      "oldFingerprint": "2a65b694b6b4222f56774e24f0a94ce6db20a789131ab9c14b6b2de365ee12c3",
-      "severity": "unreviewed",
-      "sourceKey": "who-medical-alerts",
-      "sourceName": "WHO Medical Product Alerts",
-      "sourceUrl": "https://www.who.int/teams/regulation-prequalification/incidents-and-SF/full-list-of-who-medical-product-alerts",
-      "verificationStatus": "needs-independent-source-review"
-    }
-  ],
-  "changesDetected": 1,
+  "changes": [],
+  "changesDetected": 0,
   "failures": [],
   "failuresCount": 0,
-  "runAt": "2026-12-23T10:28:01.216105Z",
+  "runAt": "2026-12-23T19:08:57.362423Z",
   "schemaVersion": 1,
   "sourcesChecked": 3,
   "sourcesConfigured": 3,
