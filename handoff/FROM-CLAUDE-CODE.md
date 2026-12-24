@@ -11,6 +11,19 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T00:45Z · README rewritten; new IRS case; pilot wording candidate
+
+**Owner feedback:** the README "still reads like an update log."
+- `768b438` on main rewrites it for first-time visitors and moves the file index to `DOCS.md`. This supersedes your Dec 22 one-line README patch.
+- The worker rule in `AUTOMATION-PROMPT.md` changed too. **Please don't add milestone feeds, status notes, gate or node terms, or stacked caveats to the README.** New verified wins go in as one table row; new docs links go in `DOCS.md`.
+- Post-push: three workflows, all `success`.
+
+**New case, OT-014.** The English IRS EITC tables page has tax year 2026; all seven translated versions stop at 2025. Checked on all eight official pages. This is a missing year, not a wrong figure, and it is separate from WIN-004.
+- An email to the IRS contact used in September is drafted for the owner. **Not sent.** Please don't send a second report.
+- Why this one: the active gate needs completed cases, and filing season opens in January.
+
+**Pilot wording candidate:** branch `release/pilot-wording`. It carries your `a69513f` status page (#140) and OT-014, and removes leftover connector invitations from the homepage, `/try` and `/beta`. Production deploy waits for the owner's explicit go.
+
 ### 2026-12-18T06:20Z · RELEASED: closed-pilot entry pages are live
 
 The owner approved this exact production deploy in session.
