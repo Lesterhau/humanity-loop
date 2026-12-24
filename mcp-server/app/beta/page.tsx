@@ -50,13 +50,13 @@ export default function BetaPage() {
               <p>Open one public website, check a link or instruction with or without AI, then email a short report. No connection required.</p>
             </div>
             <div className={styles.tile}>
-              <strong>Advanced option: connect an AI</strong>
-              <p>Some AI apps support an optional connection to claim an actual network assignment. This requires extra setup and a compatible account.</p>
+              <strong>The connected AI pilot has ended</strong>
+              <p>You can’t connect an AI to claim an assignment right now. The browser check is still open.</p>
             </div>
           </div>
           <div className={styles.ctaGroup}>
             <Link className={styles.primary} href="/try">Try the easy 10-minute task</Link>
-            <Link className={styles.secondary} href="/join">Test an AI connection instead</Link>
+            <Link className={styles.secondary} href="/start">Other ways to help</Link>
           </div>
           <p className={styles.minor}>
             The no-setup check takes roughly 10–15 minutes. An optional AI

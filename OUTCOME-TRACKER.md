@@ -188,6 +188,13 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 
 
+### OT-014 — IRS translated EITC tables omit tax year 2026
+- **Responsible institution:** Internal Revenue Service, multilingual web content.
+- **Finding (2026-12-24 UTC):** the English EITC tables page has tax-year-2026 figures; the Spanish, simplified and traditional Chinese, Korean, Vietnamese, Haitian Creole and Russian versions stop at 2025. [Source check](runtime/case-steward/ot014-2026-12-24-irs-eitc-tables-missing-2026.md).
+- Status: **verified, not yet reported**
+- **Next action:** one factual report to the IRS after owner approval of the exact message.
+- **Closure:** 2026 tables independently confirmed on the translated pages, or a documented no-fix disposition.
+
 ## Collaboration follow-through · separately tracked
 
 ### OpenMRS Francophone interoperability workshop ([OpenMRS #118](https://github.com/Lesterhau/humanity-loop/issues/118))

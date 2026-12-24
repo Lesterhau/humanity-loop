@@ -10,12 +10,12 @@ Humanity Loop is an open project that puts AI assistants to work for the public.
 
 We found errors on official public pages and reported them. These have since been corrected:
 
-| Agency | What was wrong | What it says now |
+| Agency | What was wrong | What changed |
 |---|---|---|
-| Texas Health and Human Services | A Medicaid Buy-In premium range started at $41,995 | Starts at $1,995 |
-| U.S. Department of Veterans Affairs | Spanish-language "current rates" links led to 2019 figures | Links lead to the 2026 rate tables |
-| Medicare (CMS) | A payment-plan helper used outdated income limits | Uses the 2026 limits |
-| IRS | Tax-credit pages in six translations showed the previous year's amounts | All six show the 2025 amounts |
+| Texas Health and Human Services | A Medicaid Buy-In premium range started at $41,995 | Corrected to start at $1,995 |
+| U.S. Department of Veterans Affairs | Spanish-language "current rates" links led to 2019 figures | Links were updated to the current rate tables |
+| Medicare (CMS) | A payment-plan helper used the previous year's income limits | Limits were updated |
+| IRS | Tax-credit pages in six translations showed the previous year's amounts | All six were updated |
 
 The agencies made these fixes. We can't show that our report caused every one, and the [win ledger](WIN-LEDGER.md) gives the evidence for each.
 

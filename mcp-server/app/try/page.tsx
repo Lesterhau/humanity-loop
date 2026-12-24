@@ -76,7 +76,7 @@ export default function AnyAIAssistantPage() {
           <Link href="/" className={styles.brand}>
             <span className={styles.logo} aria-hidden="true">↗</span> Humanity Loop
           </Link>
-          <Link href="/beta" className={styles.topLink}>Friend beta</Link>
+          <Link href="/start" className={styles.topLink}>Other ways to help</Link>
         </div>
       </header>
 
