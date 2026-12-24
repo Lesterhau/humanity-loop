@@ -21,10 +21,10 @@
     "note": "This is the target state, not current observed performance or a guaranteed delivery date."
   },
   "baseline": {
-    "verified_outcomes": 4,
+    "verified_outcomes": 5,
     "ledger": "WIN-LEDGER.md",
-    "verified_at_utc": "2026-11-22T07:11:00Z",
-    "note": "Four reported-before-correction, independently public-source verified WIN records; WIN-004's link to the IRS's edit is temporal only, not proven causal. Total historical wins, not four in the rolling 28-day window."
+    "verified_at_utc": "2026-12-24T02:20:00Z",
+    "note": "Five reported-before-correction, independently public-source verified WIN records; the links from WIN-004 and WIN-005 to the IRS's edits are temporal only, not proven causal. Total historical wins, not five in the rolling 28-day window."
   },
   "milestones": [
     {

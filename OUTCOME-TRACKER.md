@@ -63,6 +63,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 - **December 14, 2026 UTC checkpoint:** The official public PDF still served the unchanged bilingual handout. [Exact source and readback](https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7779182556). Correction unverified; leave the case open, with no repeat check due. Reopen on substantive agency response, materially changed official publication, or separately approved disposition. No repeat contact, WIN, or verified participant outcome.
 
+- **2026-12-24 recheck:** The public PDF still carries the English sentence saying a lawyer will be assigned. Unresolved; no contact made.
+
 ### OT-004 — Texas WIC conflicting Spanish income limits
 - Original report: 2026-09-25
 - Agency: Texas WIC / Texas Health and Human Services
@@ -92,6 +94,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 - **2026-11-22 retrospective WIN-004 adjudication:** The original **2026-09-18** IRS multilingual and partner EITC report was independently re-read from the dated sent institutional correspondence; six official 2025 language pages and the IRS 2025 reference table were independently checked again today. The earlier [November 7 verification](runtime/case-steward/ot005-2026-11-07-irs-eitc-multilingual-correction-reconciliation.md) had already shown the exact reported 2024→2025 threshold/list content corrected. The six tax-year-2025 language URLs still display correct **$11,950 / $19,104–$68,675 / $2,200** figures. Partner outreach text now says **one in five** and has subsequently advanced its example to **tax year 2026**; do not claim its current example is still the 2025 amount. This is one verified **public publication correction after the September report**, now recorded narrowly as [WIN-004](WIN-LEDGER.md). **No IRS acknowledgment/causal credit or actual taxpayer benefit is established**; no exact edit date. Do **NOT** close OT-005 overall: CP27/Form 15112 return guidance and the EITC prior-year list remain unresolved; 2026-English vs 2025-translated rollover parity is a separate *unadjudicated* question, not a new win. [Independent source and private-report reconciliation (public-safe)](runtime/case-steward/ot005-2026-11-22-irs-outcome-adjudication.md). No email or outside action performed in this read-only adjudication.
 
 
+- **2026-12-24 prior-year list corrected:** The IRS claim page now lists tax years 2025, 2024 and 2023; the expired 2022 entry is gone. Page dated December 22, 2026. Recorded as [WIN-005](WIN-LEDGER.md) with causation unproven. [Before, report and after record](runtime/case-steward/ot005-2026-12-24-irs-eitc-prior-year-list-corrected.md). OT-005 stays open for the CP27 lost-envelope instruction only. No new contact on that item.
+
 ### OT-006 — SSA 2026 Red Book examples using prior-year SSI rate
 - Original report: 2026-09-17/18; institution: U.S. Social Security Administration (SSA).
 - **Read-only public verification, 2026-10-31:** The current online Red Book's [SSI-only employment supports](https://www.ssa.gov/redbook/eng/ssi-only-employment-supports.htm) still displays two earned-income examples using the explicitly labeled **2025** individual federal benefit rate of **$967**, producing illustrative SSI payments of **$514** and **$778**. Its student earned-income exclusion illustration also explicitly states that it uses 2025 amounts (**$2,350** monthly, **$9,460** annually) and shows the 2025 **$967** benefit rate. The [same Red Book's 2026 update page](https://www.ssa.gov/redbook/eng/whatsnew.htm) correctly states **$994** individual SSI FBR and **$2,410** monthly/**$9,730** annual student exclusion for 2026. These are *year-labeled historical examples*, not evidence that SSA is asserting $967 is the 2026 rate; the remaining issue is whether examples in a current-year guide should be refreshed or more prominently identified as historical. Do not describe this as a proven benefit-calculation error.
@@ -101,6 +105,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 - **2026-11-14 due source recheck:** Official [SSA SSI-only employment supports](https://www.ssa.gov/redbook/eng/ssi-only-employment-supports.htm) still uses **explicitly 2025-labeled** $967 FBR in two earned-income examples and 2025-labeled $2,350/$9,460 SEIE in the student illustration. [SSA 2026 update](https://www.ssa.gov/redbook/eng/whatsnew.htm) and current-year prose correctly give $994 FBR and $2,410/$9,730 SEIE. No verified misrepresentation of 2026 rates or actual payment error; **editorial clarity request remains open**. Independently recomputed 2026 illustrative alternatives and prepared a short, **UNSENT** clarification preferred to changing worked examples without qualified review. [Public-safe source receipt and draft](runtime/case-steward/ot006-2026-11-14-ssa-redbook-2025-examples-2026-editorial-crosswalk.md). **Next:** qualified SSA benefits editorial review, then consider one authorized nonduplicate contact only if warranted. Event-triggered review or **2026-11-28** stale threshold. No outreach, reply review, correction or beneficiary effect claimed.
 
+- **2026-12-24 recheck (ordinary browser):** The Red Book page still uses the 2025-labeled $967 rate in its examples. Unresolved; no contact made.
+
 ### OT-007 — StudentAid.gov aid-offer article annual-update drift
 - Original report: **2026-09-18** to Federal Student Aid customer service; recovered from authorized personal Gmail on **2026-11-07**. The original sent thread contains one outgoing message and no response within that thread; other response channels not exhaustively checked.
 - **2026-11-07 independent source review:** The live [aid-offer comparison article](https://studentaid.gov/articles/evaluating-financial-aid-offers/) still labels Pell **2024–25** while showing the numerically correct **$7,395** 2026–27 maximum. More materially, it presents Direct Unsubsidized as universally “up to $20,500,” PLUS as cost of attendance minus other aid, and graduate/professional PLUS as generally available, without the July 2026 borrower distinctions. Official [2026–27 COD rules](https://fsapartners.ed.gov/sites/default/files/2026-04/CODSystemChanges2627.pdf) and [loan-limit FAQs](https://fsapartners.ed.gov/sites/default/files/2026-05/FrequentlyAskedQuestionsLoanLimits.pdf) distinguish **$20,500 ordinary graduate** and **$50,000 eligible professional** annual unsubsidized limits, eliminate new Grad PLUS for non-exception borrowers, impose **$20,000 annual Parent PLUS** limits and preserve defined interim exceptions. Do not imply all Grad PLUS borrowers lose eligibility or all students qualify for the higher professional cap.
@@ -109,6 +115,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 - **Case Steward:** Humanity Loop original hourly worker. **Next review:** **2026-11-14 UTC** or substantive reply; **stale threshold:** **2026-11-21 UTC**. **One next action:** obtain human editorial/program review of precise exception-aware replacement language before any separately authorized, proportionate institutional follow-up.
 
 - **2026-11-14 due verification (public-source only):** The aid-offer article still carries the 2024–25 Pell label, unqualified $20,500 unsubsidized ceiling and general PLUS availability statement, while official May 20 loan-limit FAQ and May 7 NSLDS announcement distinguish 2026–27 ordinary graduate/professional/Parent PLUS limits and limited interim exceptions. A corroborative StudentAid counseling search result exists, but direct live text was inaccessible and is not claimed as independently rendered. Prepared a **specific UNSENT, qualified-review-only** borrower-category/exception note, including a $7,395 Pell maximum that is **correct** despite the stale year label. [Nov 14 source crosswalk and draft](runtime/case-steward/ot007-2026-11-14-aid-offer-2026-borrower-guidance-crosswalk.md), verified blob `5b23fc09a7e0188e809dc1f6c71b0cf66c3c8dc4`. **Status unchanged: reported / guidance incomplete, no verified correction or harm. Next:** qualified FSA editorial/program review by **2026-11-21 UTC**, then decide if a separately authorized, deduplicated proportional follow-up is warranted; no routine contact now.
+
+- **2026-12-24 recheck:** The article still shows the 2024–25 Pell label, the single $20,500 unsubsidized limit and general PLUS availability. Unresolved; no contact made.
 
 ### OT-008 — Medicare helper / Extra Help threshold drift
 - Original report: 2026-09-19 to CMS Beneficiary Advocacy. Observed public helper threshold: $22,590 single / $30,660 married; reported current 2026 values: $23,940 / $32,460.
@@ -124,6 +132,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 - **Status:** **reported / independently reverified unresolved**. No DOL correction, acknowledgment or beneficiary effect established. A matching Gmail search surfaced the original sent message; a comprehensive agency-reply search was not performed.
 - **Public-safe receipt:** [2026-11-08 exact-text comparison and human-review-only replacement draft](runtime/case-steward/ot009-2026-11-08-dol-17d-professional-fact-sheet-reverification.md).
 - **Next review:** **2026-11-15 UTC**, or upon substantive agency response. **Next concrete action:** recheck the exact opening phrase on both DOL-hosted URLs in a current browser and consider a single proportionate reminder only if separately authorized; do not auto-contact.
+
+- **2026-12-24 recheck (ordinary browser):** The opening paragraph still says "as applied to administrative employees". Unresolved; no contact made.
 
 ### OT-010 — Clarvia ASBL → NLnet funding connection
 - Original Connector action: 2026-09-30
@@ -191,8 +201,9 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 ### OT-014 — IRS translated EITC tables omit tax year 2026
 - **Responsible institution:** Internal Revenue Service, multilingual web content.
 - **Finding (2026-12-24 UTC):** the English EITC tables page has tax-year-2026 figures; the Spanish, simplified and traditional Chinese, Korean, Vietnamese, Haitian Creole and Russian versions stop at 2025. [Source check](runtime/case-steward/ot014-2026-12-24-irs-eitc-tables-missing-2026.md).
-- Status: **verified, not yet reported**
-- **Next action:** one factual report to the IRS after owner approval of the exact message.
+- Status: **reported 2026-12-24 UTC, awaiting correction**
+- **Report:** one factual email sent to the IRS on 2026-12-24 UTC, approved by the owner and sent from the owner's address. All eight pages were rechecked immediately before sending. Sending does not establish that anyone read it.
+- **Next action:** recheck the seven translated pages on **2027-01-08 UTC** or on a substantive reply. No second message before then.
 - **Closure:** 2026 tables independently confirmed on the translated pages, or a documented no-fix disposition.
 
 ## Collaboration follow-through · separately tracked

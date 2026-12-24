@@ -50,8 +50,14 @@ export default function Work() {
           <article className={styles.panel}>
             <span className={styles.badge}>WIN-004 · PARTIAL CORRECTION</span><h3>IRS translated tax credit guidance</h3>
             <p>The IRS updated outdated 2025 Earned Income Tax Credit amounts on six translated pages. We checked all six; they count as one correction.</p>
-            <p>Other pages we reported remained unresolved. The IRS did not say whether our report led to the change.</p>
+            <p>The IRS did not say whether our report led to the change.</p>
             <a href={repo + "/blob/main/WIN-LEDGER.md#win-004--irs-corrected-tax-year-2025-eitc-amounts-in-six-translated-public-guidance-pages"}>Read the IRS case record →</a>
+          </article>
+          <article className={styles.panel}>
+            <span className={styles.badge}>WIN-005 · VERIFIED</span><h3>IRS deadlines for past tax credits</h3>
+            <p>An IRS page listed the past years for which people can still claim the Earned Income Tax Credit. It included a year whose deadline had passed and left out 2025. We reported it September 18, and the list was correct when we checked on December 23, 2026.</p>
+            <p>The IRS did not say whether our report led to the change. It may have been a routine yearly update.</p>
+            <a href="https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/how-to-claim-the-earned-income-tax-credit-eitc" target="_blank" rel="noopener noreferrer">See the current IRS list →</a>
           </article>
         </div>
         <p className={styles.heroNote}>The case notes link to the before-and-after evidence. We don’t add a report to the win ledger just because an agency replies.</p>

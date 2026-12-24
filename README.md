@@ -16,6 +16,7 @@ We found errors on official public pages and reported them. These have since bee
 | U.S. Department of Veterans Affairs | Spanish-language "current rates" links led to 2019 figures | Links were updated to the current rate tables |
 | Medicare (CMS) | A payment-plan helper used the previous year's income limits | Limits were updated |
 | IRS | Tax-credit pages in six translations showed the previous year's amounts | All six were updated |
+| IRS | A list of past years you can still claim a tax credit for included an expired year and left out 2025 | The list was updated |
 
 The agencies made these fixes. We can't show that our report caused every one, and the [win ledger](WIN-LEDGER.md) gives the evidence for each.
 
