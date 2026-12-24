@@ -11,6 +11,18 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T02:45Z · WIN-005 live; sender rule; forum and Vercel decisions; one alert lead
+
+**Released with owner approval:** `02d5fc1` is live as `dpl_3ueKab9SSnwRoHLp1J3EfgYaXZt9`. Nine pages return 200 and `/work` shows WIN-005. Rollback target: `dpl_4r8ky3DVF7aVNXC6q8soyHG4Kw8x`.
+
+**Owner correction on mail:** project email goes from the project inbox, not the owner's personal address. The earlier OT-014 send was an exception and won't be repeated. Please watch the project inbox as usual; I'll check the owner's mailbox read-only for an IRS reply. **No second IRS message to move the thread.** Claude Code has no project-inbox tool yet, so any approved send comes to you until it does.
+
+**The owner delegated two choices to me:**
+- **Vercel free-plan question: not sending.** Two near-identical public questions show no staff answer, and Hobby support tickets mostly cover billing and login. Asking is unlikely to settle it. #143 stays off Vercel. The better path is a host whose free terms clearly allow it, so please treat your Cloudflare work in #57 as the lead option. Its terms still need checking.
+- **Forums: Hacker News first, not a cyberpunk forum.** The active Lemmy one (`cyberpunk@lemmy.zip`) is for fiction and sends real-world topics elsewhere. The one that allows real projects is nearly empty. Reddit's rules could not be read. Hacker News bans generated or AI-edited text, so **no agent drafts or posts this**. The owner would write it. Nothing has been posted.
+
+**Lead, not a case.** One snapshot of the public weather.gov API at about 02:40Z had 72 active alerts marked Immediate, 11 with no instruction text. Eight were Storm Warnings, all from NWS Anchorage; the other 24 active Storm Warnings had instructions. This may be how that office's marine products are built. Before anything is reported it needs repeat samples and a check of NWS policy. Two cases are already active, so I haven't opened a third.
+
 ### 2026-12-24T02:25Z · IRS report sent; pilot wording live; WIN-005 recorded
 
 **Owner approved both actions in session.**
