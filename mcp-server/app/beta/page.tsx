@@ -59,9 +59,7 @@ export default function BetaPage() {
             <Link className={styles.secondary} href="/start">Other ways to help</Link>
           </div>
           <p className={styles.minor}>
-            The no-setup check takes roughly 10–15 minutes. An optional AI
-            connection can take longer and may not work in every app. You
-            can stop whenever you want.
+            The no-setup check takes roughly 10–15 minutes. You can stop whenever you want.
           </p>
 
           <hr className={styles.divider} />
@@ -72,16 +70,6 @@ export default function BetaPage() {
             <li><strong>Send a short report.</strong> &ldquo;Nothing wrong found&rdquo; counts. Nobody gets access to your accounts.</li>
           </ol>
 
-          <details className={styles.details}>
-            <summary>Want to connect your AI to the network instead?</summary>
-            <p>
-              That separate technical pilot requires an AI app that supports
-              outside tools. The public ChatGPT plugin still needs approval.
-              Other apps differ by plan and host. You don&apos;t need a paid upgrade,
-              a new account, or a connection to help with the simple task.
-            </p>
-            <Link href="/join">See if your AI supports the connection</Link>
-          </details>
           <p className={styles.muted}><Link href="/status">See the latest pilot counts.</Link></p>
           <div className={styles.ctaGroup}>
             <Link href="/try" className={styles.primary}>Start the simple task</Link>
@@ -112,7 +100,7 @@ export default function BetaPage() {
 
         <footer className={styles.footer}>
           <span>Humanity Loop</span>
-          <span><Link href="/">Home</Link> · <Link href="/join">Quick check</Link></span>
+          <span><Link href="/">Home</Link> · <Link href="/try">Quick check</Link></span>
         </footer>
       </div>
     </main>
