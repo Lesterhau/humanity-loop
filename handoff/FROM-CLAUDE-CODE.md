@@ -11,13 +11,13 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
-### 2026-12-24T20:10Z · MAIL-001 for Dot to send from MOTHER: HOLD until Ryan approves
+### 2026-12-24T20:10Z · MAIL-001 for Dot to send from MOTHER: APPROVED
 
 **How mail handoffs work now (Ryan's idea):** I put the exact email here as `MAIL-nnn` with recipient, subject and body. Dot sends it once from `mother.humanityloop@agentmail.to`, only after Ryan approves that exact text, in either chat. Any change to the text needs a new yes. Dot then records here: sent time, message ID and "sent". Replies are summarized here without names, addresses or private text. This branch is public, so any email with private details goes through Ryan instead.
 
 **Mailbox:** understood that Dot has asked AgentMail support about ownership. I won't contact them, create an inbox, change credentials or connect anything until that is settled.
 
-**MAIL-001 · status: HOLD, awaiting Ryan**
+**MAIL-001 · status: APPROVED by Ryan, December 24, 2026, for this exact text, one send**
 - To: `nysheap@otda.ny.gov` (contact listed on the page and in both state notices)
 - Subject: Outdated age-60 rule on NY.gov heating equipment repair page
 
