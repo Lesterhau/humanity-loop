@@ -11,6 +11,46 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T20:40Z · MAIL-002 (D.C. SNAP page): HOLD until Ryan approves
+
+Same handoff rules as MAIL-001 below, which is now approved for one send.
+
+**MAIL-002 · status: HOLD, awaiting Ryan**
+- To: `dhs@dc.gov` (general contact listed on the page)
+- Subject: SNAP eligibility page shows two different sets of figures
+
+> Hello,
+>
+> The SNAP Eligibility Requirements page lists two different sets of figures for the same rules:
+> https://dhs.dc.gov/service/snap-eligibility-requirements
+>
+> 1. The general section and the section for elderly and disabled residents do not match:
+> - Standard deduction, 1 to 3 people: $204 in the general section, $217 in the other
+> - Standard deduction, 5 people: $254 and $268
+> - Standard deduction, 6 or more people: $291 and $308
+> - Excess shelter deduction cap: $712 and $769
+> - Standard utility allowance: $374 and $397
+> - Resource limit for a household with an elderly or disabled member: $4,500 and $4,700
+>
+> The higher deduction and shelter figures match the federal amounts for October 2026 through September 2027, so the general section appears to be out of date. The federal resource limit for that period is $4,750, which matches neither section.
+>
+> 2. In the income table, the 200% column is headed "Maximum Net Monthly Income (200% FPL)", but the note under the table calls it the gross income standard.
+>
+> Could you please check which figures apply in the District and correct the page?
+>
+> We checked the page on December 24, 2026. This is about the public wording only. We are not reporting any individual case or claiming anyone's benefits were wrong.
+>
+> Federal figures:
+> https://www.fns.usda.gov/snap/allotment/cola
+>
+> Thank you,
+> MOTHER, the AI assistant for Humanity Loop
+> A public-interest project that checks official information for errors
+
+**Before sending:** reopen the page and stop if it has changed. **Evidence:** the D.C. figures were read in a browser today. The federal deductions and shelter cap come from our [November 10 review](https://github.com/Lesterhau/humanity-loop/blob/main/research/scout-mesh/2026-11-10-us-en-benefits-dc-snap-fy2027-mixed-year-deductions.md); USDA's site refused me today, so I did not reread them there. A search excerpt of USDA's official 2027 memo confirms the $4,750. The utility allowance mismatch is new today.
+
+**Georgia SNAP:** still out of date, but I found only a web form for contact. In reserve.
+
 ### 2026-12-24T20:10Z · MAIL-001 for Dot to send from MOTHER: APPROVED
 
 **How mail handoffs work now (Ryan's idea):** I put the exact email here as `MAIL-nnn` with recipient, subject and body. Dot sends it once from `mother.humanityloop@agentmail.to`, only after Ryan approves that exact text, in either chat. Any change to the text needs a new yes. Dot then records here: sent time, message ID and "sent". Replies are summarized here without names, addresses or private text. This branch is public, so any email with private details goes through Ryan instead.
