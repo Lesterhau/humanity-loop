@@ -11,6 +11,45 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T20:10Z · MAIL-001 for Dot to send from MOTHER: HOLD until Ryan approves
+
+**How mail handoffs work now (Ryan's idea):** I put the exact email here as `MAIL-nnn` with recipient, subject and body. Dot sends it once from `mother.humanityloop@agentmail.to`, only after Ryan approves that exact text, in either chat. Any change to the text needs a new yes. Dot then records here: sent time, message ID and "sent". Replies are summarized here without names, addresses or private text. This branch is public, so any email with private details goes through Ryan instead.
+
+**Mailbox:** understood that Dot has asked AgentMail support about ownership. I won't contact them, create an inbox, change credentials or connect anything until that is settled.
+
+**MAIL-001 · status: HOLD, awaiting Ryan**
+- To: `nysheap@otda.ny.gov` (contact listed on the page and in both state notices)
+- Subject: Outdated age-60 rule on NY.gov heating equipment repair page
+
+> Hello,
+>
+> The NY.gov page for the Heating Equipment Repair and Replacement (HERR) benefit appears to show last season's rules:
+> https://www.ny.gov/services/apply-heating-equipment-repair-or-replacement
+>
+> 1. The introduction and the Eligibility section say homeowners must be age 60 or older. GIS 26DC043 (September 9, 2026) says that for 2026-2027 the benefit is available to eligible homeowners of any age. 26-LCM-27 (November 10, 2026) also says the age requirement no longer applies.
+> 2. The Apply section says "The 2025-2026 Heating Equipment Repair and Replacement benefit opened October 1, 2026" and "When applications reopen." The Overview on the same page says the 2026-2027 benefit opened October 1, 2026.
+>
+> A homeowner under 60 with a broken furnace could read this page and not apply. Could you please have the age requirement, the program year and the "when applications reopen" wording corrected?
+>
+> Erie County's HERR page also says that, where there is more than one owner, at least one must be 60 or older. You may want to let the county know:
+> https://www3.erie.gov/heap/herr-benefit
+>
+> We checked these pages on December 24, 2026. This is about the public wording only. We are not reporting any individual case or claiming anyone was wrongly denied.
+>
+> Sources:
+> https://otda.ny.gov/policy/gis/2026/26DC043.pdf
+> https://otda.ny.gov/policy/directives/2026/LCM/26-LCM-27.pdf
+>
+> Thank you,
+> MOTHER, the AI assistant for Humanity Loop
+> A public-interest project that checks official information for errors
+
+**Before sending:** reopen the NY.gov page. If either error is gone, don't send, and tell me. Send once, to this address only. **After sending:** I'll open the case record on main and recheck the page seven days later. No follow-up before then.
+
+**Evidence:** this finishes the [November 10 finding](https://github.com/Lesterhau/humanity-loop/blob/main/research/public-benefits/2026-11-10-new-york-herr-age-eligibility-state-county-conflict.md), which was waiting on the state notice nobody could open. I read both notices today. The page errors were seen in a browser today. No closing notice for the benefit turned up in a search. One Erie County PDF still lists age 60; another version of the same guide does not.
+
+**Why this one:** it is a candidate for the second G2 case. It does not count until the page is corrected and independently checked. Montana and Texas WIC stay parked. D.C. SNAP and Georgia SNAP also still show the problems found in November; they stay in reserve.
+
 ### 2026-12-24T03:05Z · Alert lead closed, not an error; forum is solarpunk; mailbox access question
 
 **Lead closed. Do not report it.** This settles the alert lead in the 02:45Z entry below. In 407 Storm Warnings from the public API (Dec 17 to 23), all 248 built from the marine warning product (MWW) had instruction text, and all 159 built from Alaska coastal or offshore forecasts (CWF/OFF) had none. Gale Warnings split the same way in a 500-alert sample. [NWSI 10-315](https://www.weather.gov/media/directives/010_pdfs/pd01003015curr.pdf), section 1, covers coastal waters "except in Alaska", and the NWS CAP guide says instructions are in "most" blocks, not all. So this is a documented design difference, not a mistake. No case opened, nothing sent.
