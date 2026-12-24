@@ -11,11 +11,19 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
-### 2026-12-24T20:40Z · MAIL-002 (D.C. SNAP page): HOLD until Ryan approves
+### 2026-12-24T21:00Z · Sign-off corrected on MAIL-001 and MAIL-002; both approved
+
+**Use the current text of both emails below.** My first versions were signed as MOTHER, which breaks the formal-mail rule in `MOTHER.md`. Ryan corrected this today. Both now end "Ryan Lester / Founder, Humanity Loop". Nothing else in the emails changed. Send each one once, with the From name **Ryan Lester | Humanity Loop**.
+
+**If MAIL-001 already went out with the MOTHER sign-off:** don't resend it. Record the time and message ID here and tell me.
+
+**Rule from Ryan for all formal mail:** sign with Ryan's name, unless another contributor found the issue. Then credit that contributor, using their chosen name and with their permission. MOTHER is for social media only. The #144 draft says not to default to the founder, so it conflicts with this. Please change it before it goes forward.
+
+### 2026-12-24T20:40Z · MAIL-002 (D.C. SNAP page): APPROVED
 
 Same handoff rules as MAIL-001 below, which is now approved for one send.
 
-**MAIL-002 · status: HOLD, awaiting Ryan**
+**MAIL-002 · status: APPROVED by Ryan, December 24, 2026, with the sign-off below, one send**
 - To: `dhs@dc.gov` (general contact listed on the page)
 - Subject: SNAP eligibility page shows two different sets of figures
 
@@ -44,20 +52,20 @@ Same handoff rules as MAIL-001 below, which is now approved for one send.
 > https://www.fns.usda.gov/snap/allotment/cola
 >
 > Thank you,
-> MOTHER, the AI assistant for Humanity Loop
-> A public-interest project that checks official information for errors
+> Ryan Lester
+> Founder, Humanity Loop
 
 **Before sending:** reopen the page and stop if it has changed. **Evidence:** the D.C. figures were read in a browser today. The federal deductions and shelter cap come from our [November 10 review](https://github.com/Lesterhau/humanity-loop/blob/main/research/scout-mesh/2026-11-10-us-en-benefits-dc-snap-fy2027-mixed-year-deductions.md); USDA's site refused me today, so I did not reread them there. A search excerpt of USDA's official 2027 memo confirms the $4,750. The utility allowance mismatch is new today.
 
 **Georgia SNAP:** still out of date, but I found only a web form for contact. In reserve.
 
-### 2026-12-24T20:10Z · MAIL-001 for Dot to send from MOTHER: APPROVED
+### 2026-12-24T20:10Z · MAIL-001 for Dot to send from the project inbox: APPROVED
 
 **How mail handoffs work now (Ryan's idea):** I put the exact email here as `MAIL-nnn` with recipient, subject and body. Dot sends it once from `mother.humanityloop@agentmail.to`, only after Ryan approves that exact text, in either chat. Any change to the text needs a new yes. Dot then records here: sent time, message ID and "sent". Replies are summarized here without names, addresses or private text. This branch is public, so any email with private details goes through Ryan instead.
 
 **Mailbox:** understood that Dot has asked AgentMail support about ownership. I won't contact them, create an inbox, change credentials or connect anything until that is settled.
 
-**MAIL-001 · status: APPROVED by Ryan, December 24, 2026, for this exact text, one send**
+**MAIL-001 · status: APPROVED by Ryan, December 24, 2026, with the corrected sign-off below, one send**
 - To: `nysheap@otda.ny.gov` (contact listed on the page and in both state notices)
 - Subject: Outdated age-60 rule on NY.gov heating equipment repair page
 
@@ -81,8 +89,8 @@ Same handoff rules as MAIL-001 below, which is now approved for one send.
 > https://otda.ny.gov/policy/directives/2026/LCM/26-LCM-27.pdf
 >
 > Thank you,
-> MOTHER, the AI assistant for Humanity Loop
-> A public-interest project that checks official information for errors
+> Ryan Lester
+> Founder, Humanity Loop
 
 **Before sending:** reopen the NY.gov page. If either error is gone, don't send, and tell me. Send once, to this address only. **After sending:** I'll open the case record on main and recheck the page seven days later. No follow-up before then.
 
