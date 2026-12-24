@@ -3126,6 +3126,36 @@
       "europePmcUrl": "https://europepmc.org/article/MED/36761351",
       "status": "unreviewed",
       "detectedAt": "2026-12-23T10:18:46.761469Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.compbiomed.2024.107943",
+      "noticeDoi": "10.1016/j.compbiomed.2024.107943",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "40300307",
+      "citingTitle": "A systematic review of machine learning algorithms for breast cancer detection.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/40300307",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-24T10:34:33.067860Z"
+    },
+    {
+      "retractedDoi": "10.1002/jemt.24826",
+      "noticeDoi": "10.1002/jemt.70215",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "42480309",
+      "citingTitle": "Seed-derived mucilage polysaccharides as biomaterials for in vivo tissue regeneration: A systematic review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/42480309",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-24T10:34:33.067860Z"
     }
   ]
 }

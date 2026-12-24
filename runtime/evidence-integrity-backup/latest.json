@@ -1,92 +1,96 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-23T10:18:46.761469Z",
-  "status": "ok",
+  "runAt": "2026-12-24T10:34:33.067860Z",
+  "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
     "crossrefRows": 25,
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 15,
-  "citationsExamined": 181,
-  "candidateFindingsCount": 5,
+  "newRetractionsChecked": 6,
+  "citationsExamined": 52,
+  "candidateFindingsCount": 2,
   "candidateFindings": [
     {
-      "retractedDoi": "10.1080/21655979.2021.2001219",
-      "noticeDoi": "10.1080/21655979.2024.2299586",
-      "crossrefUpdateSelfReferential": false,
+      "retractedDoi": "10.1016/j.compbiomed.2024.107943",
+      "noticeDoi": "10.1016/j.compbiomed.2024.107943",
+      "crossrefUpdateSelfReferential": true,
       "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
       "citingSource": "MED",
-      "citingId": "37511739",
-      "citingTitle": "MicroRNAs Associated with the Pathophysiological Mechanisms of Gestational Diabetes Mellitus: A Systematic Review for Building a Panel of miRNAs.",
+      "citingId": "40300307",
+      "citingTitle": "A systematic review of machine learning algorithms for breast cancer detection.",
       "candidateType": "Possible systematic review",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/37511739",
+      "europePmcUrl": "https://europepmc.org/article/MED/40300307",
       "status": "unreviewed"
     },
     {
-      "retractedDoi": "10.1080/21655979.2021.2001219",
-      "noticeDoi": "10.1080/21655979.2024.2299586",
+      "retractedDoi": "10.1002/jemt.24826",
+      "noticeDoi": "10.1002/jemt.70215",
       "crossrefUpdateSelfReferential": false,
       "noticeStatus": "unverified",
       "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
       "citingSource": "MED",
-      "citingId": "37047159",
-      "citingTitle": "Circulating microRNA as Biomarkers for Gestational Diabetes Mellitus-A Systematic Review and Meta-Analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/37047159",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1080/21655979.2021.2021062",
-      "noticeDoi": "10.1080/21655979.2024.2299589",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "38640712",
-      "citingTitle": "Construction of preclinical evidence for propofol in the treatment of reperfusion injury after acute myocardial infarction: A systematic review and meta-analysis.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/38640712",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1080/21655979.2021.2011640",
-      "noticeDoi": "10.1080/21655979.2024.2299622",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "38915367",
-      "citingTitle": "Exploring the role of m <sup>6</sup> A writer RBM15 in cancer: a systematic review.",
+      "citingId": "42480309",
+      "citingTitle": "Seed-derived mucilage polysaccharides as biomaterials for in vivo tissue regeneration: A systematic review.",
       "candidateType": "Possible systematic review",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/38915367",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1080/21655979.2021.2012623",
-      "noticeDoi": "10.1080/21655979.2024.2299623",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "36761351",
-      "citingTitle": "Competing endogenous RNA (ceRNA) networks in Parkinson's disease: A systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36761351",
+      "europePmcUrl": "https://europepmc.org/article/MED/42480309",
       "status": "unreviewed"
     }
   ],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 0,
-  "coverageGaps": [],
+  "coverageGapsCount": 9,
+  "coverageGaps": [
+    {
+      "stage": "not_indexed",
+      "doi": "10.3390/math11010237",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.jlumin.2025.121716",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/asi.23238",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.jeap.2026.101638",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ijhm.2025.104186",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.29229/uzmj.2026-2-13",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.istruc.2025.109144",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ijhydene.2025.152532",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.ijhydene.2025.152559",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    }
+  ],
   "clinicalConclusions": null,
   "notice": "Triage only. Incomplete citation coverage is possible. Candidate citations are not proof that any guideline or review relies on invalid evidence. Crossref update-type metadata, especially self-referential notice DOIs, does not independently establish a formal retraction. Human source-level validation required.",
   "nativeAppDeployStateSynced": false
