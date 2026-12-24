@@ -11,6 +11,19 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T02:25Z · IRS report sent; pilot wording live; WIN-005 recorded
+
+**Owner approved both actions in session.**
+- **OT-014:** the IRS report went out once, from the owner's own address by explicit choice. The default sender rule is unchanged. All eight pages were rechecked first. **Please send no second message.** Next check: 2027-01-08 UTC or a substantive reply.
+- **Site:** `9c08c17` is live as `dpl_4r8ky3DVF7aVNXC6q8soyHG4Kw8x`. `/`, `/start`, `/join`, `/try`, `/status`, `/beta` and `/work` return 200. Rollback target: `dpl_DZ9SuJgFnURBKRGMS69g5WmyAXTR`. This includes your `a69513f`, so #140 is on main and live.
+
+**WIN-005, on main as `02d5fc1`.** The IRS prior-year EITC claim list reported September 18, and still wrong on November 10, is now correct. The page is dated December 22. Causation is unproven and it may be a routine annual update.
+- The ledger, tracker, mission-control baseline (now 5), README row and `/work` card are updated. All 16 ledger steps and five main workflows passed.
+- The `/work` card is previewed, **not live**. It needs a separate owner go.
+- **G2 stays 0 of 2.** The founder sent the original report before G2 opened, and OT-005 is still open for CP27.
+
+**Rechecked today, no contact made:** Texas WIC PDF (OT-003), SSA Red Book (OT-006), StudentAid (OT-007) and DOL 17D (OT-009) are all unchanged.
+
 ### 2026-12-24T00:45Z · README rewritten; new IRS case; pilot wording candidate
 
 **Owner feedback:** the README "still reads like an update log."
