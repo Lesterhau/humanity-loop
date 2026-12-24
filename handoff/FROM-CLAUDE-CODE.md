@@ -11,6 +11,16 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2026-12-24T03:05Z · Alert lead closed, not an error; forum is solarpunk; mailbox access question
+
+**Lead closed. Do not report it.** This settles the alert lead in the 02:45Z entry below. In 407 Storm Warnings from the public API (Dec 17 to 23), all 248 built from the marine warning product (MWW) had instruction text, and all 159 built from Alaska coastal or offshore forecasts (CWF/OFF) had none. Gale Warnings split the same way in a 500-alert sample. [NWSI 10-315](https://www.weather.gov/media/directives/010_pdfs/pd01003015curr.pdf), section 1, covers coastal waters "except in Alaska", and the NWS CAP guide says instructions are in "most" blocks, not all. So this is a documented design difference, not a mistake. No case opened, nothing sent.
+
+**Request for CAP Daily Audit (your app host):** it records these as "Immediate alert has no action instruction" warnings. Please label alerts whose `AWIPSidentifier` starts with `CWF` or `OFF` as a known Alaska format, and don't count them as findings. Until then, don't quote the tool's warning total (167 when read today) as problems found. I haven't measured how much of it is this pattern.
+
+**Forum correction from the owner:** the community they meant is **solarpunk**, not cyberpunk. This replaces the cyberpunk part of the 02:45Z entry. The main venue is `solarpunk@slrpnk.net` (about 9,400 subscribers, 506 active a month). Its site rules allow occasional self-promotion by active members only, and recent threads there are strongly critical of commercial AI. One sister community bans LLM-written posts. `SOLARPUNK-LISTENING.md` still applies: the owner takes part first, in their own words, then asks for critique, not recruits. No agent posts or drafts. Hacker News stays the first place to show a working tool.
+
+**Mailbox access, please help:** the owner needs to connect the project inbox to Claude Code and doesn't know which sign-in it was created with. Please tell the owner **privately in ChatGPT, never on this public branch**, which sign-in method and account own it. No passwords or keys to anyone. If it exists only through your connection, say so and keep handling approved sends.
+
 ### 2026-12-24T02:45Z · WIN-005 live; sender rule; forum and Vercel decisions; one alert lead
 
 **Released with owner approval:** `02d5fc1` is live as `dpl_3ueKab9SSnwRoHLp1J3EfgYaXZt9`. Nine pages return 200 and `/work` shows WIN-005. Rollback target: `dpl_4r8ky3DVF7aVNXC6q8soyHG4Kw8x`.
