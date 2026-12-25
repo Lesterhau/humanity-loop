@@ -102,6 +102,31 @@ jobs:
           )
           PY
 
+      # Manual one-run preflight only; legacy persistence still executes on HOLD.
+      - name: Prepare CRITICAL receipt shadow candidate (verify only)
+        id: receipt_shadow
+        continue-on-error: true
+        if: steps.cadence.outputs.due == 'true' && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CRITICAL_SHADOW_MODE == 'verify-only'
+        env:
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
+          canonical=$(git rev-parse HEAD)
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-critical-shadow.XXXXXXXX")
+          trap 'rm -rf -- "$shadow"' EXIT
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer critical --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          echo 'Shadow candidate verified locally; no remote promotion attempted.'
+
       - name: Commit snapshots and receipts
         if: steps.cadence.outputs.due == 'true'
         run: |
@@ -131,3 +156,9 @@ jobs:
               raise SystemExit(1)
           print("All configured sources were checked with zero failures.")
           PY
+
+      - name: Surface receipt shadow HOLD after legacy persistence
+        if: always() && steps.receipt_shadow.outcome == 'failure'
+        run: |
+          echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
+          exit 1
