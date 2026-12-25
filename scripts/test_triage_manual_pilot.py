@@ -93,6 +93,32 @@ class ManualTriageTests(unittest.TestCase):
         self.case["human_checked"] = False
         self.assertIn("negative_finding_not_human_checked", self.review()["warnings"])
 
+    def test_corroborated_source_does_not_resolve_conflicting_human_claim(self):
+        self.case["human_check_conflicting"] = True
+        result = self.review()
+        self.assertIn("human_check_conflict_needs_manual_resolution", result["blockers"])
+        self.assertIn("negative_finding_not_human_checked", result["warnings"])
+        self.assertFalse(result["accepted"])
+        self.assertFalse(result["public_benefit_verified"])
+
+    def test_possible_issue_with_conflicting_attribution_is_not_human_checked(self):
+        self.case.update(outcome="possible_issue", human_check_conflicting=True)
+        self.assertIn("human_confirmation_missing_for_issue", self.review()["blockers"])
+
+    def test_conflict_flag_is_not_coerced_from_text(self):
+        for invalid_value in ("false", None, 0):
+            self.case["human_check_conflicting"] = invalid_value
+            result = self.review()
+            self.assertIn("human_check_conflict_flag_invalid", result["blockers"])
+            self.assertFalse(result["accepted"])
+
+    def test_ai_only_negative_can_be_reviewed_without_human_credit(self):
+        self.case.update(human_checked=False, human_check_conflicting=False)
+        result = self.review()
+        self.assertEqual(result["blockers"], [])
+        self.assertIn("negative_finding_not_human_checked", result["warnings"])
+        self.assertFalse(result["registered_node"])
+
     def test_bad_outcome_or_access_type_cannot_crash(self):
         self.case["outcome"] = ["accepted"]
         self.case["web_access"] = {"live": True}

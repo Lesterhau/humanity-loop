@@ -23,7 +23,7 @@ ALLOWED_TRUSTED_ORIGINS = {"owner_test", "outside_email", "unknown"}
 ALLOWED_SOURCE_CHECKS = {"independently_checked", "not_checked", "conflicting"}
 ALLOWED_FIELDS = {
     "task_type", "outcome", "human_checked", "source_urls",
-    "observation", "limitations", "web_access", "source_check",
+    "observation", "limitations", "web_access", "source_check", "human_check_conflicting",
 }
 
 
@@ -53,6 +53,15 @@ def triage(record: object, *, trusted_origin: str = "unknown") -> dict:
     human_checked = record.get("human_checked")
     if not isinstance(human_checked, bool):
         blockers.add("human_check_flag_required")
+        human_checked = False
+    # This optional flag comes from the redacting reviewer, not an inbox parser.
+    # A corroborated source cannot resolve who performed the original check.
+    human_check_conflicting = record.get("human_check_conflicting", False)
+    if not isinstance(human_check_conflicting, bool):
+        blockers.add("human_check_conflict_flag_invalid")
+        human_checked = False
+    elif human_check_conflicting:
+        blockers.add("human_check_conflict_needs_manual_resolution")
         human_checked = False
     web_access = record.get("web_access")
     if not isinstance(web_access, str) or web_access not in ALLOWED_WEB_ACCESS:
