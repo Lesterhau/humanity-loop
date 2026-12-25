@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-24T10:34:33.067860Z",
+  "runAt": "2026-12-25T10:43:35.176903Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -9,35 +9,21 @@
     "citationsPerDoi": 1000
   },
   "newRetractionsChecked": 6,
-  "citationsExamined": 52,
-  "candidateFindingsCount": 2,
+  "citationsExamined": 195,
+  "candidateFindingsCount": 1,
   "candidateFindings": [
     {
-      "retractedDoi": "10.1016/j.compbiomed.2024.107943",
-      "noticeDoi": "10.1016/j.compbiomed.2024.107943",
+      "retractedDoi": "10.1016/j.neuropharm.2019.107727",
+      "noticeDoi": "10.1016/j.neuropharm.2019.107727",
       "crossrefUpdateSelfReferential": true,
       "noticeStatus": "unverified",
       "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
       "citingSource": "MED",
-      "citingId": "40300307",
-      "citingTitle": "A systematic review of machine learning algorithms for breast cancer detection.",
-      "candidateType": "Possible systematic review",
+      "citingId": "36147325",
+      "citingTitle": "Pharmacological effects of berberine on models of ulcerative colitis: A meta-analysis and systematic review of animal studies.",
+      "candidateType": "Possible meta-analysis",
       "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/40300307",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1002/jemt.24826",
-      "noticeDoi": "10.1002/jemt.70215",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "42480309",
-      "citingTitle": "Seed-derived mucilage polysaccharides as biomaterials for in vivo tissue regeneration: A systematic review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/42480309",
+      "europePmcUrl": "https://europepmc.org/article/MED/36147325",
       "status": "unreviewed"
     }
   ],
@@ -47,47 +33,47 @@
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.3390/math11010237",
+      "doi": "10.32604/cmc.2025.070422",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jlumin.2025.121716",
+      "doi": "10.1016/j.ejogrb.2026.115437",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1002/asi.23238",
+      "doi": "10.1016/j.aquaculture.2023.739346",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jeap.2026.101638",
+      "doi": "10.1016/j.ceramint.2024.04.126",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhm.2025.104186",
+      "doi": "10.1016/j.jobe.2024.109411",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.29229/uzmj.2026-2-13",
+      "doi": "10.1016/j.seppur.2024.128904",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.istruc.2025.109144",
+      "doi": "10.1016/j.optmat.2025.117601",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2025.152532",
+      "doi": "10.1016/j.microc.2020.105800",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2025.152559",
+      "doi": "10.1016/j.optmat.2022.113055",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
