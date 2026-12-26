@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-26T09:10:00Z",
+  "updated_utc": "2026-12-26T23:40:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; five historical WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. The Dec 14 WIC check is complete; wait for new official evidence or an approved disposition. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
+        "Retain OT-003 Texas WIC (event-only) and existing MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. Claude Code owns the Dec 31 HERR checkpoint; use its receipt before any fallback. Montana SNAP remains event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -236,20 +236,20 @@
     },
     {
       "id": null,
-      "candidate_ref": "research/scout-mesh/2026-11-09-us-en-benefits-montana-snap-six-person-gross-limit.md",
+      "candidate_ref": "research/public-benefits/2026-11-10-new-york-herr-age-eligibility-state-county-conflict.md",
       "country": "US",
       "language": "en",
-      "scope": "Montana SNAP: six-person standard gross-income row and table fiscal-year heading",
+      "scope": "MAIL-001 New York HERR: 2026–27 homeowner age eligibility and application-year wording",
       "status": "parked_event_only",
-      "source_url": "https://dphhs.mt.gov/hcsd/SNAP/",
+      "source_url": "https://www.ny.gov/services/apply-heating-equipment-repair-or-replacement",
       "next_due_utc": null,
-      "next_action": "Keep parked. On a substantive agency response or separately planned stale-case disposition, verify both the $4,806 standard six-person gross cell and FY2027 heading before considering a correction; do not resend.",
-      "last_contact_utc": "2026-12-02T22:19Z",
+      "next_action": "Await Claude Code's existing Dec 31 checkpoint or material new official evidence. Reuse its receipt rather than repeat checks. Independently verify state HERR and county page/PDF separately within the existing case; no duplicate contact, no eligibility or G2 claim.",
+      "last_contact_utc": "2026-12-24T20:20:01Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "One authorized report sent Dec 2. The candidate is the existing public record, not a new OT identifier. Do not treat the federal standard as a universal Montana eligibility cutoff. Dec 9 public readback unchanged; $7,394 is a separate expanded-categorical row, not the acceptance value.",
+      "notes": "Existing MAIL-001 was owner-approved and sent once on Dec 24; program office acknowledged at 21:14:58Z and indicated it would request an update. Dec 26 state and county artifacts remain inconsistent; independent final disposition unverified. Evidence: https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8047782834 and https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862. Retain Montana as event-only outside WIP; no new case, contact, schedule or credit. The existing Claude-owned checkpoint is a planned disposition trigger, not a second selector deadline.",
       "reopen_trigger": "substantive_agency_response_or_planned_disposition",
-      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7561199756"
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862"
     }
   ],
   "operating_rules": {
@@ -258,7 +258,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Event-triggered WIC or Montana source check after a substantive agency response, materially changed official publication, or separately approved disposition.",
+      "Event-triggered WIC or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or the existing HERR checkpoint. Reuse Claude Code's receipt first. Montana may reopen only with a material trigger and a WIP replacement.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
