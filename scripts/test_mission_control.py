@@ -35,6 +35,20 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(r["new_model_calls"],0)
         self.assertEqual(r["new_scheduled_jobs"],0)
 
+    def test_g5_maturity_targets_are_passive_reporting_metadata(self):
+        cfg=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))
+        ledger=(ROOT/"WIN-LEDGER.md").read_text(encoding="utf-8")
+        g5=next(stage for stage in cfg["milestones"] if stage["id"]=="G5")
+        targets=g5["maturity_targets"]
+        self.assertEqual(targets["active_independent_nodes_rolling_28_days"],20000)
+        self.assertEqual(targets["verified_recurring_monthly_supporters"],1000)
+        before=self.call(cfg,wins=ledger)
+        del g5["maturity_targets"]
+        self.assertEqual(before,self.call(cfg,wins=ledger))
+        self.assertEqual(before["new_model_calls"],0)
+        self.assertEqual(before["new_scheduled_jobs"],0)
+        self.assertFalse(before["can_autocontact_institutions"])
+
     def test_pinned_g2_regression_snapshot(self):
         r=self.call()
         self.assertTrue(r["validated"])
