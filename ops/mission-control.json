@@ -204,6 +204,16 @@
         "note": "No G5 acceptance metric has yet been reached.",
         "release_claimed": false,
         "acceptance_metrics_all_met": false
+      },
+      "maturity_targets": {
+        "scope": "G5-B mature scale; separate from unchanged G5-A operational acceptance",
+        "status": "not_achieved",
+        "active_independent_nodes_rolling_28_days": 20000,
+        "verified_recurring_monthly_supporters": 1000,
+        "active_node_definition": "Consenting independently operated non-duplicate node with an accepted useful contribution in the rolling 28-day window; distinct operators counted separately, not registrations.",
+        "supporter_definition": "Distinct recurring supporters with a successful payment in the reporting month; distinguish receipts, refunds, cancellations, expenses and runway.",
+        "impact_passport": "Private, separately consented, evidence-backed contribution records; distinguish AI work, actual documented human service and verified outcomes. Portable sharing, correction and revocation require verified privacy and governance controls. Institutional recognition is a future objective, not an existing agreement.",
+        "authority": "Passive reporting targets only; no admission, recruitment, fundraising, scheduling, spending, gate promotion or publication authority."
       }
     }
   ],
