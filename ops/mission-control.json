@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-10T03:40:00Z",
+  "updated_utc": "2026-12-26T09:10:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -53,7 +53,7 @@
       ],
       "acceptance": "Two distinct cases moved through primary-source verification, bounded permitted action and independently checked final dispositions, with zero new paid API calls; at least one full case advanced without the founder performing each step.",
       "independent_volunteer_required": false,
-      "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; four total WIN records do not prove operational repeatability.",
+      "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; five historical WIN records do not prove operational repeatability.",
       "next_steps": [
         "Retain OT-003 Texas WIC and the parked Montana SNAP candidate as two focus slots. The Dec 14 WIC check is complete; wait for new official evidence or an approved disposition. OT-013 LUMS is closed unsuccessful; preserve the record, not routine checks.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
@@ -97,11 +97,11 @@
           "Strict country and language/task binding",
           "No model/browser/institutional writes from source packet compilation",
           "Local draft may consume an untrusted candidate packet without treating it as independently verified",
-          "A genuine full-model run and provider/lease hard-stop testing still required"
+          "One bounded synthetic full-model run completed technically; accepted independent content review and provider/lease hard-stop proof still required"
         ],
         "next_verifiable_result": "Test a dedicated database-authenticated least-privileged LOGIN against the existing hosted isolated staging project using an appropriately protected credential and staging-only canonical schema; confirm SESSION_USER identity and negative grants. No paid model call, public RPC, production migration or new scheduled worker.",
         "remaining_blockers": [
-          "No independently verified full eight-stage live artifact",
+          "The bounded synthetic eight-stage Qwen run completed technically (GitHub Actions 46440812375); original content HOLD and reviewer independence unverified; no further inference authorized",
           "No verified canonical distributed lease/budget hard-stop for real provider",
           "No independent domain/country-language reviewer acceptance"
         ],
@@ -161,7 +161,7 @@
           "Pakistan numeric-check detects 84/117=71.8 versus displayed 81.6 without alleging a dataset error",
           "All cross-border cases stay pending independent original-source review"
         ],
-        "next_verifiable_result": "Preserve source-level trace, obtain institution confirmation or qualified local review, and eventually verify a real implemented Pakistani change; existing 103/117 discrepancy remains uncorrected.",
+        "next_verifiable_result": "OT-013 Pakistan is closed without a verified correction; retain its source fixture as historical only. Do not recheck or contact it. For a future authorized, materially distinct non-US opportunity, require source-level trace and qualified local review before any action; independently verify actual implementation before counting an outcome.",
         "remaining_blockers": [
           "No independently confirmed external public correction outside the United States",
           "No qualified Spanish/Urdu language and jurisdiction review",
