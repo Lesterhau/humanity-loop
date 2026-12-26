@@ -108,6 +108,22 @@ def comparable_text(source_key: str, text: str) -> str:
     )
 
 
+def validate_source_coverage(source_key: str, text: str) -> None:
+    """Reject the WHO index shell when none of its alert titles were captured.
+
+    A successful HTTP response can contain navigation and year headings only.
+    Treat that as missing coverage, never as withdrawal of all alerts.
+    """
+    if source_key != "who-medical-alerts":
+        return
+    lines = [line.strip() for line in text.splitlines()]
+    if "Full List of WHO Medical Product Alerts" in lines and not any(
+        re.match(r"^(?:Medical Product Alert\s+N\S+|WHO Information Notice\b)", line, re.IGNORECASE)
+        for line in lines
+    ):
+        raise RuntimeError("WHO alert index returned no alert titles; source coverage incomplete")
+
+
 def fingerprint(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -119,6 +135,23 @@ def diff_excerpt(previous: str, current: str) -> str:
     new_set = set(new_lines)
     removed = [line for line in old_lines if line not in new_set][:MAX_DIFF_LINES]
     added = [line for line in new_lines if line not in old_set][:MAX_DIFF_LINES]
+    if not removed and not added and old_lines != new_lines:
+        # Identical line sets can hide a reordered section or changed repetitions.
+        # Preserve the first positional mismatch; leave materiality to a reviewer.
+        first = next(
+            (index for index, (old, new) in enumerate(zip(old_lines, new_lines)) if old != new),
+            min(len(old_lines), len(new_lines)),
+        )
+        before = old_lines[first][:2000] if first < len(old_lines) else "(end of page)"
+        after = new_lines[first][:2000] if first < len(new_lines) else "(end of page)"
+        return "\n".join(
+            [
+                f"NO UNIQUE LINES ADDED OR REMOVED; first positional difference at line {first + 1}:",
+                f"- {before}",
+                f"+ {after}",
+                "Review the original snapshots to distinguish reordering from changed repetition.",
+            ]
+        )
     return "\n".join(
         [
             "REMOVED FROM PRIOR VERSION:",
@@ -163,13 +196,14 @@ def run(root: Path) -> dict[str, Any]:
     for source in SOURCES:
         try:
             current = fetch_text(source["url"])
-            checked += 1
+            validate_source_coverage(source["key"], current)
             current_fp = fingerprint(current)
             prior = load_snapshot(root, source["key"])
 
             if prior is None:
                 save_snapshot(root, source, current, now)
                 baselines += 1
+                checked += 1
                 continue
 
             if prior.get("fingerprint") != current_fp:
@@ -177,25 +211,26 @@ def run(root: Path) -> dict[str, Any]:
                 # product-alert update. Refresh the snapshot but emit no incident.
                 if comparable_text(source["key"], prior.get("normalizedText", "")) == comparable_text(source["key"], current):
                     save_snapshot(root, source, current, now)
+                    checked += 1
                     continue
 
-                changes.append(
-                    {
-                        "sourceKey": source["key"],
-                        "sourceName": source["name"],
-                        "authority": source["authority"],
-                        "sourceUrl": source["url"],
-                        "detectedAt": now,
-                        "oldFingerprint": prior.get("fingerprint", ""),
-                        "newFingerprint": current_fp,
-                        "evidenceDiff": diff_excerpt(prior.get("normalizedText", ""), current),
-                        "materiality": "unreviewed",
-                        "severity": "unreviewed",
-                        "verificationStatus": "needs-independent-source-review",
-                        "medicalAdvice": None,
-                    }
-                )
+                event = {
+                    "sourceKey": source["key"],
+                    "sourceName": source["name"],
+                    "authority": source["authority"],
+                    "sourceUrl": source["url"],
+                    "detectedAt": now,
+                    "oldFingerprint": prior.get("fingerprint", ""),
+                    "newFingerprint": current_fp,
+                    "evidenceDiff": diff_excerpt(prior.get("normalizedText", ""), current),
+                    "materiality": "unreviewed",
+                    "severity": "unreviewed",
+                    "verificationStatus": "needs-independent-source-review",
+                    "medicalAdvice": None,
+                }
                 save_snapshot(root, source, current, now)
+                changes.append(event)
+            checked += 1
         except Exception as exc:
             failures.append(
                 {
