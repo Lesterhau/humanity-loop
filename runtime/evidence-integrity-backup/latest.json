@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-25T10:43:35.176903Z",
+  "runAt": "2026-12-26T10:13:02.803291Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,72 +8,42 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 6,
-  "citationsExamined": 195,
-  "candidateFindingsCount": 1,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.1016/j.neuropharm.2019.107727",
-      "noticeDoi": "10.1016/j.neuropharm.2019.107727",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "36147325",
-      "citingTitle": "Pharmacological effects of berberine on models of ulcerative colitis: A meta-analysis and systematic review of animal studies.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/36147325",
-      "status": "unreviewed"
-    }
-  ],
+  "newRetractionsChecked": 9,
+  "citationsExamined": 46,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 9,
+  "coverageGapsCount": 6,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.32604/cmc.2025.070422",
+      "doi": "10.1016/j.ijhydene.2024.01.234",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ejogrb.2026.115437",
+      "doi": "10.1016/j.ijhydene.2023.05.161",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.aquaculture.2023.739346",
+      "doi": "10.1016/j.matchemphys.2025.131947",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2024.04.126",
+      "doi": "10.1016/j.ijhydene.2023.03.381",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jobe.2024.109411",
+      "doi": "10.1016/j.caeai.2025.100492",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.seppur.2024.128904",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.optmat.2025.117601",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.microc.2020.105800",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.optmat.2022.113055",
+      "doi": "10.1016/j.iliver.2023.03.001",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
