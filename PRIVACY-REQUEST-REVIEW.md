@@ -1,0 +1,15 @@
+# Contributor privacy requests: review-only rehearsal
+
+Scope: issue [#96](https://github.com/Lesterhau/humanity-loop/issues/96), before wider recruitment. This proposal uses the private contact already listed in [PRIVACY.md](PRIVACY.md). It creates no public form, new inbox, automation, live permission, retention rule or deletion guarantee.
+
+1. **Receive privately.** Direct public requests to the privacy contact without acknowledging whether a record exists. Ask for the type of help and a brief description only. Do not request a bearer token, token hash, password, government ID, personal submission, or a raw transcript. If a secret appears, keep it out of GitHub and AI tools and hand the exposure to the authorized maintainer; the participant can use the existing [revocation path](CONTRIBUTOR-MODE.md) directly.
+2. **Separate the requests.** Revocation stops future access and does not erase data. Access, correction and deletion go to a human reviewer. A sender address, display name, public work ID, or similar document is not proof that the requester controls a specific node. Optional setup email may not exist and was collected separately for setup. Do not repurpose it or collect more identity data to force a match. Until the project verifies a safe authority path for the specific record, do not confirm existence, share details, or change anything.
+3. **Keep one minimal private record.** Draft administrative receipt: internal case reference, request type, UTC intake, verification status, scope status, assigned reviewer role, next step. No contact details, credentials, or raw messages in this receipt. Handle retries and duplicates in the same case rather than repeating actions. This receipt is not public impact evidence.
+4. **Require specific review before action.** A verified requester and mapped record only allow review. Before any authorized change, confirm exact scope, active lease/submission implications, review/audit evidence, dependent copies, backups and provider limitations. If any dependency or disposition is unknown, do not claim erasure. The scheduled worker and the offline fixture cannot access, edit, delete or confirm records. Live changes remain separately authorized, case-specific, and require independent readback.
+5. **Close honestly.** Keep access, correction, revoke, partial removal and verified erasure distinct. An acknowledgment or a scoped plan is not a completed request. Do not promise a deadline or full removal. Never include identifiable details in a public status update.
+
+## Offline rehearsal
+
+`python -m unittest discover -s scripts -p test_privacy_request_fixture.py`
+
+The fixture accepts only fixed synthetic flags and returns fixed status labels. It does not authenticate anyone or perform a request. Before broader recruitment, verify an independent human review path, current production controls, and provider/backup boundaries. Use the public no-registration option if the current data-handling terms do not meet a participant’s needs.
