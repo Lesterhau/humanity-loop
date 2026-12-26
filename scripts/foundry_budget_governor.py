@@ -186,11 +186,11 @@ def decide(
         return deny("credit_run_limit")
     if balance - ceiling < reserve:
         return deny("protected_reserve")
-    if not provider_spending_cap_verified:
+    if provider_spending_cap_verified is not True:
         return deny("provider_hard_stop_unverified")
-    if not provider_cost_upper_bound_verified:
+    if provider_cost_upper_bound_verified is not True:
         return deny("provider_cost_bound_unverified")
-    if not atomic_lease_verified:
+    if atomic_lease_verified is not True:
         return deny("authoritative_atomic_lease_unverified")
     return Admission(True, "eligible_for_atomic_reservation", str(balance - ceiling))
 
