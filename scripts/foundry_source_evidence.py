@@ -147,6 +147,13 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         if any(x in excerpt.lower() for x in ("-----begin private key-----", "bearer eyj", "api_key=", "password=")):
             raise ValueError("sensitive_excerpt_forbidden")
         normalized.append(dict(obs))
+    # Report gaps without discarding partial packets or treating labels as proof.
+    status_priority = {"missing": 0, "source_blocked": 1, "uncertain": 2, "candidate": 3}
+    coverage = dict.fromkeys(languages, "missing")
+    for obs in normalized:
+        language, status = obs["language"], obs["status"]
+        if status_priority[status] > status_priority[coverage[language]]:
+            coverage[language] = status
     checks=raw.get("arithmetic_checks",[])
     if not isinstance(checks,list) or len(checks)>3:
         raise ValueError("invalid_arithmetic_checks")
@@ -162,6 +169,10 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         "externally_verified":False,"eligible_for_win_ledger":False,
         "external_actions":0,"model_calls":0,"new_schedulers":0,
         "observations":normalized,"arithmetic_checks":computed,
+        "source_candidate_coverage": coverage,
+        "candidate_present_in_every_required_language": all(
+            status == "candidate" for status in coverage.values()
+        ),
         "language_competence_required":any(x.split("-",1)[0]!="en" for x in languages),
         "note":"Source snippets and timestamps are untrusted operator inputs. Arithmetic checks verify math only. Independent public-source and qualified-language review are prerequisites for accepted outcomes.",
     }

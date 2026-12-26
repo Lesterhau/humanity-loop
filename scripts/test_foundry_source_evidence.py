@@ -68,6 +68,33 @@ class SourceCandidateTests(unittest.TestCase):
         self.assertTrue(r["language_competence_required"])
         self.assertEqual(len(r["observations"]),2)
 
+    def test_one_language_cannot_stand_in_for_a_bilingual_source_packet(self):
+        t,p=fixture("US")
+        p["observations"]=[obs for obs in p["observations"] if obs["language"]=="en"]
+        r=self.check("US",raw=p,task=t)
+        self.assertEqual(r["source_candidate_coverage"], {"en":"candidate","es":"missing"})
+        self.assertFalse(r["candidate_present_in_every_required_language"])
+        self.assertFalse(r["eligible_for_win_ledger"])
+
+    def test_blocked_and_uncertain_observations_do_not_complete_language_coverage(self):
+        for status in ("source_blocked","uncertain"):
+            t,p=fixture("US")
+            for obs in p["observations"]:
+                if obs["language"]=="es":
+                    obs["status"]=status
+            with self.subTest(status=status):
+                r=self.check("US",raw=p,task=t)
+                self.assertEqual(r["source_candidate_coverage"],{"en":"candidate","es":status})
+                self.assertFalse(r["candidate_present_in_every_required_language"])
+
+    def test_full_candidate_coverage_is_still_not_source_verification(self):
+        t,p=fixture("US")
+        r=offline_review_plan(t,p)["source_candidate"]
+        self.assertEqual(r["source_candidate_coverage"],{"en":"candidate","es":"candidate"})
+        self.assertTrue(r["candidate_present_in_every_required_language"])
+        self.assertFalse(r["externally_verified"])
+        self.assertFalse(r["eligible_for_win_ledger"])
+
     def test_country_and_case_cannot_be_swapped(self):
         for change in [{"country":"US"},{"case_id":"OT-003"},{"languages":["en","es"]}]:
             t,p=fixture("PK")
