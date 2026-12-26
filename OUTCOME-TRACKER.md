@@ -65,6 +65,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 - **2026-12-24 recheck:** The public PDF still carries the English sentence saying a lawyer will be assigned. Unresolved; no contact made.
 
+- **Current disposition — December 14 checkpoint complete:** The [public receipt](https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7779182556) confirms the official bilingual PDF remained unchanged from stock 13-06-12103 Rev. 06/22, with the disputed English and Spanish wording present. Keep the case open but parked: no scheduled source recheck, no duplicate contact, no verified correction or G2 credit. Reopen only on substantive agency response, materially changed official publication, or separately approved disposition. Follow the [current operating queue](ops/mission-control.json), not the historical dates above.
+
 ### OT-004 — Texas WIC conflicting Spanish income limits
 - Original report: 2026-09-25
 - Agency: Texas WIC / Texas Health and Human Services
@@ -198,6 +200,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 
 
+- **Current disposition — closed unsuccessful:** [Mission control](MISSION-CONTROL.md) and the [case-queue disposition](https://github.com/Lesterhau/humanity-loop/pull/120) record LUMS OT-013 as closed without a verified external correction. The prior December 2 date is historical, not a current due action. No routine read, contact or WIN; preserve historical evidence.
+
 ### OT-014 — IRS translated EITC tables omit tax year 2026
 - **Responsible institution:** Internal Revenue Service, multilingual web content.
 - **Finding (2026-12-24 UTC):** the English EITC tables page has tax-year-2026 figures; the Spanish, simplified and traditional Chinese, Korean, Vietnamese, Haitian Creole and Russian versions stop at 2025. [Source check](runtime/case-steward/ot014-2026-12-24-irs-eitc-tables-missing-2026.md).
@@ -212,7 +216,7 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 
 - **Delivered December 9:** [Public forum post](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/11) linked the bilingual worksheet, which uses fictional data and does not require a live system.
 - **Acknowledged December 16; planned use stated:** [Public reply](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/12) says the worksheet will be adapted for the exercise. Actual use, participant count, and benefit are unverified. Do not count this toward WIN or G2.
-- **Next evidence:** After the [December 18 bootcamp](https://talk.openmrs.org/t/1st-francophone-openmrs-implementers-cohort-call-for-inputs-participation/50319/8), look for a public recap or adapted worksheet that confirms use. No duplicate posting or unapproved follow-up.
+- **December 18 post-workshop check completed:** [Public evidence receipt](https://github.com/Lesterhau/humanity-loop/issues/118#issuecomment-7825410286) records that the forum ended at the pre-event notice and the organizer's events page/focused search surfaced no recap or adapted worksheet specifically confirming use. This does not prove the material was unused. Retire the dated check; reopen only on concrete organizer feedback or a workshop artifact. No duplicate posting, further routine agenda searches or unapproved follow-up. No WIN or G2 credit.
 
 ## Correspondence rule
 
