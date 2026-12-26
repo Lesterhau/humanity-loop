@@ -22,6 +22,8 @@ jobs:
           python -m unittest discover -s scripts -p test_mission_control.py -v
           python scripts/mission_control.py > /tmp/mission-gate.json
           python -c 'import json; m=json.load(open("/tmp/mission-gate.json")); assert m["validated"] is True and m["end_state_target_not_claimed"] is True and m["external_volunteers_required"] is False and m["can_autocontact_institutions"] is False and m["new_model_calls"]==0 and m["new_scheduled_jobs"]==0'
+      - name: Verify CAP audit coverage without fetching live alerts
+        run: python -m unittest discover -s scripts -p test_cap_daily_audit.py -v
       - name: Verify watchdog regressions without running the live watchdog
         run: node --test scripts/test_ops_sentinel.js
       - name: Check public contributor intake response SLA (offline)
