@@ -31,6 +31,19 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
     if (path.includes("cap-daily")) {
       if (!Array.isArray(r.findings) || !Number.isInteger(r.findingsCount) || r.findingsCount !== r.findings.length)
         throw Error("CAP totals disagree");
+      if (r.coverageStatus !== undefined) {
+        const integer = n => Number.isInteger(n) && n >= 0;
+        if (!["response_complete", "partial"].includes(r.coverageStatus) ||
+            ![r.alertsChecked, r.sourceRecordsReturned, r.recordsNotInspected, r.recordsBeyondLimit,
+              r.invalidSourceRecords, r.findingsGenerated, r.findingsNotReported].every(integer) ||
+            typeof r.hasNextPage !== "boolean" ||
+            r.sourceRecordsReturned !== r.alertsChecked + r.recordsNotInspected ||
+            r.recordsBeyondLimit > r.recordsNotInspected ||
+            r.invalidSourceRecords > r.recordsNotInspected ||
+            r.findingsGenerated !== r.findingsCount + r.findingsNotReported ||
+            (r.coverageStatus === "partial") !== (r.recordsNotInspected > 0 || r.hasNextPage))
+          throw Error("CAP coverage totals disagree");
+      }
     } else if (path.includes("evidence-integrity-backup")) {
       if (!Array.isArray(r.candidateFindings) || !Number.isInteger(r.candidateFindingsCount) || r.candidateFindingsCount !== r.candidateFindings.length ||
           !Array.isArray(r.failures) || !Number.isInteger(r.failuresCount) || r.failuresCount !== r.failures.length ||
@@ -42,6 +55,11 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
     if (age > limitHours) {
       out.status = "critical";
       out.detail = "No fresh receipt for " + age.toFixed(1) + " hours (limit " + limitHours + ")";
+    } else if (path.includes("cap-daily") && (r.coverageStatus === "partial" || r.findingsNotReported > 0)) {
+      out.status = "warning";
+      out.reason = "cap_partial_coverage_v1";
+      out.detail = "Bounded CAP response: " + r.recordsNotInspected + " returned record(s) not inspected; " +
+        r.findingsNotReported + " finding(s) not reported; next page: " + (r.hasNextPage ? "yes" : "no");
     } else if ((r.failuresCount || 0) > 0 || r.status === "failed") {
       out.status = "warning";
       if (path.includes("evidence-integrity-backup")) {
@@ -53,6 +71,7 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
       }
     } else {
       out.detail = "Receipt " + r.runAt + " (" + age.toFixed(1) + "h old)" +
+        (path.includes("cap-daily") && r.coverageStatus === undefined ? "; legacy receipt: coverage not recorded" : "") +
         (path.includes("evidence-integrity-backup") && r.coverageGapsCount > 0 ?
           "; " + r.coverageGapsCount + " known index coverage gap(s), not API failure" : "");
     }

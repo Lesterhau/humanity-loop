@@ -149,3 +149,33 @@ test("an open legacy Evidence Integrity warning refreshes once without repeat no
   const differentCounts = {...partial,failuresCount:1,failures:partial.failures.slice(0,1)};
   assert.equal(needsRefresh(oldIssue,s.evaluate(NOW+60000,fixture({[path]:differentCounts}))),false);
 });
+
+test("CAP partial response and omitted findings warn without claiming source failure", () => {
+  const p=s.CHECKS[0][1];
+  const full={runAt:fresh,findings:[],findingsCount:0,alertsChecked:250,coverageStatus:"response_complete",
+    sourceRecordsReturned:250,recordsNotInspected:0,recordsBeyondLimit:0,invalidSourceRecords:0,hasNextPage:false,
+    findingsGenerated:0,findingsNotReported:0};
+  const complete=s.evaluate(NOW,fixture({[p]:full}));
+  assert.equal(complete.checks[0].status,"ok");
+  const partial={...full,coverageStatus:"partial",sourceRecordsReturned:251,recordsNotInspected:1,recordsBeyondLimit:1};
+  const first=s.evaluate(NOW,fixture({[p]:partial}));
+  assert.equal(first.checks[0].status,"warning");
+  assert.equal(first.checks[0].reason,"cap_partial_coverage_v1");
+  assert.match(first.checks[0].detail,/1 returned record/);
+  const next=s.evaluate(NOW+60000,fixture({[p]:{...partial,sourceRecordsReturned:252,recordsNotInspected:2,recordsBeyondLimit:2}}));
+  assert.equal(first.fingerprint,next.fingerprint);
+  const findings=s.evaluate(NOW,fixture({[p]:{...full,findingsGenerated:7,findingsNotReported:7}}));
+  assert.equal(findings.checks[0].status,"warning");
+  const paginated=s.evaluate(NOW,fixture({[p]:{...full,coverageStatus:"partial",hasNextPage:true}}));
+  assert.equal(paginated.checks[0].status,"warning");
+});
+test("invalid CAP coverage and stale partial receipt fail closed", () => {
+  const p=s.CHECKS[0][1];
+  const r={runAt:fresh,findings:[],findingsCount:0,alertsChecked:250,coverageStatus:"partial",
+    sourceRecordsReturned:251,recordsNotInspected:1,recordsBeyondLimit:1,invalidSourceRecords:0,hasNextPage:false,
+    findingsGenerated:0,findingsNotReported:0};
+  for(const invalid of [{sourceRecordsReturned:250},{coverageStatus:"response_complete"},{findingsNotReported:1},{hasNextPage:"yes"}])
+    assert.equal(s.evaluate(NOW,fixture({[p]:{...r,...invalid}})).checks[0].status,"critical");
+  assert.equal(s.evaluate(NOW,fixture({[p]:{...r,runAt:new Date(NOW-42*3600000).toISOString()}})).checks[0].status,"critical");
+  assert.match(s.evaluate(NOW,fixture()).checks[0].detail,/coverage not recorded/);
+});
