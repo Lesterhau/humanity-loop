@@ -92,16 +92,30 @@ test("early explicit method, action, auth and work-id responses preserved", asyn
   await response(post({}),400,{error:"missing_action"});
   await response(post({action:"checkin"}),401,{error:"missing_or_invalid_node_token"});
   await response(post({action:"submit"},tokenHeaders),400,{error:"missing_work_id"});
-  await response(post({action:"visit",session_id:"short"}),400,{error:"invalid_session"});
   assert.deepEqual(calls,[]);
 });
-test("normal visit, checkin, submit and status action routes preserved", async () => {
-  mock((name)=>json(name==="hl_node_track_join_visit"?true:{ok:true}));
-  await response(post({action:"visit",session_id:"fictional-session-12345"}),200,{tracked:true});
+test("cached and opted-in visit requests never call measurement RPC", async () => {
+  mock();
+  for (const body of [
+    {action:"visit"},
+    {action:"visit",session_id:"short"},
+    {action:"visit",session_id:"fictional-session-12345",source:"legacy",measurement_consent:true},
+    {action:"visit",session_id:"fictional-session-12345",source:"new",measurement_consent:false},
+    {action:"visit",session_id:[],source:{private:"fictional"}},
+  ]) {
+    await response(post(body,{"user-agent":"fictional-browser"}),200,{tracked:false});
+  }
+  // Disabled measurement does not bypass the body bound.
+  await response(post({action:"visit",session_id:"a".repeat(65536)}),413,{error:"payload_too_large"});
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(logs,[]);
+});
+test("normal checkin, submit and status action routes preserved", async () => {
+  mock(()=>json({ok:true}));
   await response(post({action:"checkin"},tokenHeaders),200,{ok:true});
   await response(post({action:"submit",work_id:"fixture"},tokenHeaders),202,{ok:true});
   for (const action of ["pause","resume","revoke"]) await response(post({action},tokenHeaders),200,{ok:true});
-  assert.deepEqual(calls,["hl_node_track_join_visit","hl_node_checkin","hl_node_submit","hl_node_set_status","hl_node_set_status","hl_node_set_status"]);
+  assert.deepEqual(calls,["hl_node_checkin","hl_node_submit","hl_node_set_status","hl_node_set_status","hl_node_set_status"]);
 });
 test("non-registration upstream HTTP failure sanitized in response and logs", async () => {
   mock(()=>new Response(syntheticMarker,{ status:500 }));
@@ -132,12 +146,28 @@ test("potentially committed register failures never mint token or retry", async 
     assert.equal(JSON.stringify(logs).includes(syntheticMarker),false);
   }
 });
-test("valid registration token retained after optional telemetry failure", async () => {
-  mock(name=>name==="hl_node_registration_gate"?json(true):name==="hl_node_register"?json({node_id:nodeId}):new Response(syntheticMarker,{status:500}));
-  const res=await response(post(registration),201);
-  const data=await res.json(); assert.equal(data.node_id,nodeId); assert.match(data.node_token,/^hl_node_[A-Za-z0-9_-]{43}$/);
-  assert.deepEqual(calls,["hl_node_registration_gate","hl_node_register","hl_node_attach_registration_session"]);
-  assert.deepEqual(logs,[["node-gateway registration telemetry unavailable"]]);
+test("once-only registration token retained without optional session linkage", async () => {
+  const rpcBodies = [];
+  mock((name, opts)=>{
+    rpcBodies.push(JSON.parse(opts.body));
+    if (name==="hl_node_registration_gate") return json(true);
+    if (name==="hl_node_register") return json({node_id:nodeId,status:"active",risk_permissions:["tier0"]});
+    throw Error("Unexpected measurement RPC");
+  });
+  const res=await response(post({...registration,source:"legacy",measurement_consent:true}),201);
+  const data=await res.json();
+  assert.equal(data.node_id,nodeId); assert.match(data.node_token,/^hl_node_[A-Za-z0-9_-]{43}$/);
+  assert.equal(data.status,"active");
+  assert.deepEqual(data.risk_permissions,["tier0"]);
+  const tokenHash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",encode(data.node_token)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  assert.equal(rpcBodies[1].p_token_hash,tokenHash);
+  assert.deepEqual(calls,["hl_node_registration_gate","hl_node_register"]);
+  assert.deepEqual(Object.keys(rpcBodies[1]).sort(),[
+    "p_token_hash","p_capabilities","p_languages","p_host","p_user_agent_label","p_email","p_setup_email_consent","p_risk_permissions",
+  ].sort());
+  assert.equal(JSON.stringify(rpcBodies).includes("fictional-session-12345"),false);
+  assert.equal(JSON.stringify(rpcBodies).includes("legacy"),false);
+  assert.deepEqual(logs,[]);
 });
 test("GET aggregate contract and sanitized failure preserved", async () => {
   mock(()=>json({registered_nodes:0,submissions:1,awaiting_review:1,accepted:0,available_tasks:0,checked_at:"2026-01-01T00:00:00Z",private_fixture:true}));
@@ -147,9 +177,12 @@ test("GET aggregate contract and sanitized failure preserved", async () => {
   await response(new Request(origin+"?public_status=1"),503,{error:"pilot_status_unavailable"});
   assert.deepEqual(logs,[]);
 });
-test("CORS OPTIONS and public gateway metadata unchanged", async () => {
+test("CORS OPTIONS preserved and metadata identifies disabled measurement", async () => {
   mock(); await response(new Request(origin,{method:"OPTIONS"}),204);
-  const res = await response(new Request(origin),200); assert.equal((await res.json()).automatic_after_opt_in,false);
+  const res = await response(new Request(origin),200);
+  const metadata = await res.json();
+  assert.equal(metadata.automatic_after_opt_in,false);
+  assert.match(metadata.telemetry,/^Optional visit measurement is disabled\./);
   assert.deepEqual(calls,[]);
 });
 test("restore fixture globals", () => {

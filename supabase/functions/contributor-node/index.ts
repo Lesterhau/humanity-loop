@@ -95,12 +95,6 @@ async function fingerprint(req: Request) {
   return hmac("registration:" + ip);
 }
 
-function clientSurface(req: Request) {
-  const ua = req.headers.get("user-agent") || "";
-  if (!ua) return "unknown";
-  return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? "mobile" : "desktop";
-}
-
 function randomToken() {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
@@ -161,7 +155,7 @@ Deno.serve(async (req: Request) => {
       automatic_after_opt_in: false,
       note: "Stage-0 is one manually authorized task only. Connecting or registering does not create or authorize a recurring runner. Do not schedule background work.",
       actions: ["register", "checkin", "submit", "pause", "resume", "revoke"],
-      telemetry: "Privacy-safe onboarding funnel telemetry records deduplicated join sessions and bounded node lifecycle events. Raw IP addresses, full user-agent strings, emails, and node tokens are not stored in funnel events.",
+      telemetry: "Optional visit measurement is disabled. Bounded node lifecycle and abuse-prevention records are separate. Raw IP addresses, full user-agent strings, emails, and node tokens are not stored in funnel events.",
       permissions: "Stage-0 registration is Tier-0 only: manual reversible public-source work, no recurring scheduling or external action. Tier-1 and Tier-2 onboarding are on hold pending later authorization. Contributor submissions remain quarantined for review.",
     });
   }
@@ -181,19 +175,8 @@ Deno.serve(async (req: Request) => {
 
   let registrationAttempted = false;
   try {
-    if (action === "visit") {
-      const sessionId = cleanString(body.session_id, 200);
-      if (!sessionId || sessionId.length < 16) {
-        return json({ error: "invalid_session" }, 400);
-      }
-      const sessionHash = await hmac("join-session:" + sessionId);
-      const tracked = await rpc("hl_node_track_join_visit", {
-        p_session_hash: sessionHash,
-        p_source: cleanString(body.source, 80),
-        p_client_surface: clientSurface(req),
-      });
-      return json({ tracked: tracked === true });
-    }
+    // Honor the measurement-off guard even for old or cached join clients.
+    if (action === "visit") return json({ tracked: false });
 
     if (action === "register") {
       const fp = await fingerprint(req);
@@ -236,22 +219,7 @@ Deno.serve(async (req: Request) => {
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(registered.node_id)) {
         return json({ error: "registration_outcome_unknown", retry_automatically: false }, 503);
       }
-      const sessionId = cleanString(body.session_id, 200);
-      if (sessionId && sessionId.length >= 16) {
-        // Optional telemetry must not discard the once-only registration token.
-        try {
-          const sessionHash = await hmac("join-session:" + sessionId);
-          await rpc("hl_node_attach_registration_session", {
-            p_node_id: registered.node_id,
-            p_session_hash: sessionHash,
-            p_source: cleanString(body.source, 80),
-            p_client_surface: clientSurface(req),
-          });
-        } catch {
-          console.warn("node-gateway registration telemetry unavailable");
-        }
-      }
-
+      // Do not link optional visit/session metadata to a registration.
       return json({
         ...registered,
         node_token: token,
