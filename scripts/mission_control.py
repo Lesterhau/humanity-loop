@@ -7,7 +7,7 @@ due public-source check, not a new schedule or autonomous external write.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -35,6 +35,57 @@ def utc_date(value: Any) -> datetime:
 
 def ledger_win_ids(text: str) -> list[str]:
     return re.findall(r"^## (WIN-\d{3,})\b", text, flags=re.MULTILINE)
+
+
+def rolling_win_record_summary(text: str, *, now: datetime, target: int) -> dict[str, Any]:
+    """Report the first dated ledger verification; never authenticate a win.
+
+    Dates in the ledger have day precision, not a timestamp. Count the current
+    UTC date and preceding 27 UTC dates; identify the preceding boundary date
+    separately because an exact elapsed-28-day window may include part of it.
+    Missing/ambiguous dates must not turn into a misleading zero.
+    """
+    today = now.astimezone(timezone.utc).date()
+    start = today - timedelta(days=27)
+    boundary = start - timedelta(days=1)
+    counted, incomplete, later, at_boundary = [], [], [], []
+    headings = list(re.finditer(r"^#{1,2} [^\n]*", text, re.MULTILINE))
+    for index, heading in enumerate(headings):
+        win = re.match(r"^## (WIN-\d{3,})\b", heading.group())
+        if win is None:
+            continue
+        win_id = win.group(1)
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        block = text[heading.end():end]
+        fields = re.findall(r"^- \*\*Date (?:independently )?verified:\*\*[^\S\n]*(.*)$", block, re.MULTILINE)
+        try:
+            if len(fields) != 1:
+                raise ValueError("missing or duplicate first verification date")
+            parsed = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?: UTC)?\.?", fields[0].strip())
+            if parsed is None:
+                raise ValueError("ambiguous first verification date")
+            verified = date.fromisoformat(parsed.group(1))
+        except ValueError:
+            incomplete.append(win_id)
+            continue
+        if verified > today:
+            later.append(win_id)
+        elif start <= verified:
+            counted.append(win_id)
+        elif verified == boundary:
+            at_boundary.append(win_id)
+    return {
+        "as_of_utc_date": today.isoformat(),
+        "first_included_utc_date": start.isoformat(),
+        "calendar_days": 28,
+        "target_ledger_records": target,
+        "dated_win_records_in_calendar_window": None if incomplete else len(counted),
+        "counted_win_record_ids": counted,
+        "missing_or_ambiguous_date_record_ids": incomplete,
+        "later_than_as_of_record_ids": later,
+        "elapsed_window_boundary_uncertain_record_ids": at_boundary,
+        "scope": "Calendar-day approximation from existing ledger first verification dates; not independent outcome authentication or gate acceptance.",
+    }
 
 
 def validate_g2_receipts(stage: dict[str, Any]) -> None:
@@ -258,6 +309,9 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         "end_state_target_not_claimed": True,
         "active_gate": active[0]["id"],
         "verified_win_records": len(wins),
+        "rolling_28_day_ledger": rolling_win_record_summary(
+            win_ledger, now=now, target=acceptance["verified_outcomes_per_rolling_28_days"]
+        ),
         "focus_case_count": len(cases),
         "external_volunteers_required": False,
         "new_model_calls": 0, "new_scheduled_jobs": 0,

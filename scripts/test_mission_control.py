@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from mission_control import validate_and_select
+from mission_control import validate_and_select, rolling_win_record_summary
 
 ROOT=Path(__file__).resolve().parent.parent
 # Pinned regression inputs, never a live status source.
@@ -365,6 +365,46 @@ class MissionTests(unittest.TestCase):
         cfg["focus_cases"][0]["source_url"]="http://127.0.0.1/sensitive"
         with self.assertRaisesRegex(ValueError,"unsafe_public_source"):
             self.call(cfg)
+
+    def test_rolling_window_counts_first_verification_not_rechecks(self):
+        ledger = """## WIN-001 — Older correction
+- **Date verified:** 2026-11-28
+- **Subsequent verification:** 2026-12-26
+## WIN-002 — Boundary uncertainty
+- **Date verified:** 2026-11-29.
+## WIN-003 — Included lower boundary
+- **Date independently verified:** 2026-11-30.
+## WIN-004 — Today
+- **Date independently verified:** 2026-12-27 UTC.
+## WIN-005 — Later verification
+- **Date verified:** 2026-12-28
+"""
+        summary = rolling_win_record_summary(ledger, now=at("2026-12-27T11:10:00Z"), target=4)
+        self.assertEqual(summary["dated_win_records_in_calendar_window"], 2)
+        self.assertEqual(summary["counted_win_record_ids"], ["WIN-003", "WIN-004"])
+        self.assertEqual(summary["elapsed_window_boundary_uncertain_record_ids"], ["WIN-002"])
+        self.assertEqual(summary["later_than_as_of_record_ids"], ["WIN-005"])
+        self.assertEqual(summary["first_included_utc_date"], "2026-11-30")
+
+    def test_rolling_window_unknown_for_missing_duplicate_or_invalid_dates(self):
+        for fields in ("", "- **Date verified:** 2026-12-99",
+                       "- **Date verified:** 2026-12-24 and 2026-12-25",
+                       "- **Date verified:** 2026-12-24\n- **Date independently verified:** 2026-12-25"):
+            with self.subTest(fields=fields):
+                ledger = "## WIN-001 — Correction\n" + fields + "\n## Other section\n- **Date verified:** 2026-12-27\n"
+                summary = rolling_win_record_summary(ledger, now=at("2026-12-27T11:10:00Z"), target=4)
+                self.assertIsNone(summary["dated_win_records_in_calendar_window"])
+                self.assertEqual(summary["missing_or_ambiguous_date_record_ids"], ["WIN-001"])
+
+    def test_rolling_count_is_passive_and_historical_count_unchanged(self):
+        ledger = "\n".join(f"## WIN-{i:03} — Synthetic\n- **Date verified:** 2026-11-{i+15:02}"
+                           for i in range(1,5))
+        result = self.call(wins=ledger)
+        self.assertEqual(result["verified_win_records"], 4)
+        self.assertEqual(result["rolling_28_day_ledger"]["dated_win_records_in_calendar_window"], 4)
+        self.assertTrue(result["end_state_target_not_claimed"])
+        self.assertEqual(result["active_gate"], "G2")
+        self.assertFalse(result["can_autocontact_institutions"])
 
     def test_absolute_no_unapproved_spend_or_high_risk_actions(self):
         cfg=deepcopy(CONFIG)
