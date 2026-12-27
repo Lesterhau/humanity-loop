@@ -133,6 +133,17 @@ async function callGateway(
     throw new Error(unknown);
   }
 
+  // The closed-pilot Edge guard denies these three operations before RPC.
+  // Never infer non-execution for another status, receipt, or action.
+  if ((action === "checkin" || action === "submit" || action === "resume") &&
+      !response.redirected && response.status === 403 && !response.ok &&
+      isRecord(data) && Object.keys(data).length === 2 &&
+      data.error === "connected_pilot_closed" &&
+      data.retry_automatically === false) {
+    throw new Error("Connected pilot is closed. " + TOKEN_ACTION_LABEL[action] +
+      " was not started. Stop; do not retry. Wait for newly authorized current scope.");
+  }
+
   if (response.redirected || !response.ok ||
       response.status !== (action === "submit" ? 202 : 200) ||
       !isTokenReceipt(action, data)) {

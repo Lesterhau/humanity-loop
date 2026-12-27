@@ -227,3 +227,48 @@ for (const [action, call, status, result, label] of actions.slice(2)) {
     });
   }
 }
+
+
+// Only the exact pre-RPC closure receipt proves these three operations were
+// not started. It is not a status, lease or invitation read.
+const pilotClosed = {error:"connected_pilot_closed", retry_automatically:false};
+for (const [action, call, , , label] of actions) {
+  const denied = ["checkin", "submit", "resume"].includes(action);
+  const expected = denied
+    ? "Connected pilot is closed. "+label+" was not started. Stop; do not retry. Wait for newly authorized current scope."
+    : label+" was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately.";
+  const unknown = label+" was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately.";
+  test(action + " exact nonredirected 403 closure receipt is " + (denied?"definitive":"uncertain"), async () => {
+    await withFetch(() => json(pilotClosed,403), async () => {
+      await assert.rejects(call(), {message:expected});
+    }, action);
+  });
+  for (const [name, makeResponse] of [
+    ["wrong status", () => json(pilotClosed,503)],
+    ["redirected denial", () => {
+      const r=json(pilotClosed,403);
+      Object.defineProperty(r,"redirected",{value:true});
+      return r;
+    }],
+    ["extra private field", () => json({...pilotClosed,detail:marker},403)],
+    ["missing retry field", () => json({error:pilotClosed.error},403)],
+    ["different error field", () => json({error:marker,retry_automatically:false},403)],
+    ["retry allowed", () => json({...pilotClosed,retry_automatically:true},403)],
+    ["retry string", () => json({...pilotClosed,retry_automatically:"false"},403)],
+  ]) {
+    test(action + " " + name + " stays uncertain", async () => {
+      await withFetch(makeResponse, async () => {
+        await assert.rejects(call(), error => {
+          assert.equal(error.message,unknown);
+          assert.ok(!String(error).includes(marker));
+          return true;
+        });
+      },action);
+    });
+  }
+}
+test("registration does not confuse the connected closure 403 with the existing exact admission refusal", async () => {
+  await withFetch(() => json(pilotClosed,403), async () => {
+    await assert.rejects(client.registerContributorNode({}), {message:UNKNOWN});
+  });
+});
