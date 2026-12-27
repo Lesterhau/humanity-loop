@@ -195,6 +195,31 @@ def rolling_win_record_summary(text: str, *, now: datetime, target: int) -> dict
     }
 
 
+def g2_receipt_link_identity(url: Any) -> tuple:
+    """Recognize obvious aliases without merging distinct comment anchors.
+
+    This is a syntactic check only, not authentication, redirect resolution,
+    content comparison or evidence of independent reviewers.
+    """
+    if (not isinstance(url, str) or not url or
+            any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url)
+            or "\\" in url):
+        raise ValueError("invalid_g2_receipt_source")
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname
+        port = parsed.port
+        if (parsed.scheme != "https" or not host or
+                parsed.username is not None or parsed.password is not None):
+            raise ValueError("invalid_g2_receipt_source")
+        host = host.lower().rstrip(".")
+        if not host:
+            raise ValueError("invalid_g2_receipt_source")
+    except ValueError as exc:
+        raise ValueError("invalid_g2_receipt_source") from exc
+    return (host, None if port == 443 else port, parsed.path or "/", parsed.query, parsed.fragment)
+
+
 def validate_g2_receipts(stage: dict[str, Any]) -> None:
     """Check review-record completeness, never authenticate external evidence."""
     receipts = stage.get("case_receipts", [])
@@ -211,13 +236,8 @@ def validate_g2_receipts(stage: dict[str, Any]) -> None:
             r"OT-\d{3}|research/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*\.md", key
         ):
             raise ValueError("invalid_g2_case_ref")
-        urls = [receipt.get("receipt_url"), receipt.get("verification_url")]
-        for url in urls:
-            if not isinstance(url, str):
-                raise ValueError("invalid_g2_receipt_source")
-            parsed = urlsplit(url)
-            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-                raise ValueError("invalid_g2_receipt_source")
+        urls = [g2_receipt_link_identity(receipt.get(field))
+                for field in ("receipt_url", "verification_url")]
         record_link, review_link = urls
         if key in cases or any(link in links for link in urls):
             raise ValueError("duplicate_g2_case_or_receipt")

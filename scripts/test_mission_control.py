@@ -345,6 +345,31 @@ class MissionTests(unittest.TestCase):
             ):
                 self.call(self.achieved_g2([self.receipt(1),second]))
 
+    def test_g2_rejects_same_source_disguised_as_a_distinct_link(self):
+        for variant in ("https://EXAMPLE.ORG/receipts/2",
+                        "https://example.org:443/receipts/2",
+                        "https://example.org./receipts/2"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(
+                ValueError, "g2_missing_separate_verification"
+            ):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+        for variant in ("https://EXAMPLE.ORG:443/verification/1", "https://example.org./verification/1"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate_g2_case_or_receipt"):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+
+    def test_g2_rejects_invalid_link_syntax_but_preserves_distinct_comment_anchors(self):
+        for variant in ("https://example.org/receipts/2\\n", "https://example.org:bad/a",
+                        "https://@example.org/a", "https://example.org/a\\\\b"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "invalid_g2_receipt_source"):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+        result = self.call(self.achieved_g2([
+            self.receipt(1, receipt_url="https://github.com/example/repo/issues/3#issuecomment-10",
+                         verification_url="https://github.com/example/repo/issues/3#issuecomment-11"),
+            self.receipt(2)
+        ]))
+        self.assertEqual(result["active_gate"], "G3")
+        self.assertTrue(result["end_state_target_not_claimed"])
+
     def test_g2_requires_one_case_not_founder_operated_at_every_step(self):
         with self.assertRaisesRegex(ValueError,"g2_founder_independence_not_recorded"):
             self.call(self.achieved_g2([
