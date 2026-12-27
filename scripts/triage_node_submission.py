@@ -40,27 +40,53 @@ def _valid_uuid(value):
 def _url_flags(url):
     """Return fixed safety reason codes; NEVER return source URL or query values."""
     flags = []
-    if not isinstance(url, str) or len(url) > 2048:
+    if (not isinstance(url, str) or len(url) > 2048
+            or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url)
+            or "\\" in url):
         return ["invalid_source_url"]
     try:
         parts = urlsplit(url)
+        # Accessing port forces urllib to validate malformed or out-of-range ports.
+        port = parts.port
     except ValueError:
         return ["invalid_source_url"]
-    if parts.scheme not in {"http", "https"} or not parts.hostname:
+    if parts.scheme not in {"http", "https"} or not parts.hostname or port == 0:
         return ["invalid_source_url"]
-    if parts.username or parts.password:
+    if parts.username is not None or parts.password is not None:
         flags.append("credentials_in_source_url")
-    hostname = parts.hostname.lower()
-    if hostname in {"localhost", "host.docker.internal"} or hostname.endswith(
-        (".local", ".internal", ".localhost", ".test", ".invalid")
-    ):
-        flags.append("nonpublic_source_url")
+    hostname = parts.hostname.lower().rstrip(".")
+    # Reject escaped hosts and scoped IPv6 literals to avoid parser ambiguity.
+    if "%" in hostname:
+        return flags + ["nonpublic_source_url", "invalid_source_url"]
+    if ":" not in hostname:
+        try:
+            # Normalize internationalized DNS labels before numeric IP detection.
+            hostname = hostname.encode("idna").decode("ascii").lower().rstrip(".")
+        except UnicodeError:
+            return flags + ["invalid_source_url"]
     try:
         ip = ipaddress.ip_address(hostname)
-        if not ip.is_global:
-            flags.append("nonpublic_source_url")
     except ValueError:
-        pass
+        # Browser URL parsers also accept alternate IPv4 forms (short dotted,
+        # decimal, octal, hex). Never pass those or dotless names as public DNS.
+        if (hostname in {"localhost", "host.docker.internal"}
+                or hostname.endswith((".local", ".internal", ".localhost", ".test", ".invalid"))
+                or "." not in hostname
+                or re.fullmatch(r"(?:[0-9]+|0x[0-9a-f]*)", hostname.rsplit(".", 1)[-1])):
+            flags.append("nonpublic_source_url")
+        if len(hostname) > 253 or not re.fullmatch(
+            r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*"
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", hostname
+        ):
+            flags.append("invalid_source_url")
+    else:
+        # IPv4-mapped IPv6 literals must inherit their IPv4 scope.
+        mapped = getattr(ip, "ipv4_mapped", None)
+        candidate = mapped or ip
+        if (not candidate.is_global or candidate.is_multicast or candidate.is_reserved
+                or candidate.is_unspecified or candidate.is_loopback or candidate.is_link_local
+                or candidate.is_private):
+            flags.append("nonpublic_source_url")
     try:
         query_keys = {k.lower() for k, _ in parse_qsl(parts.query, keep_blank_values=True)}
     except ValueError:

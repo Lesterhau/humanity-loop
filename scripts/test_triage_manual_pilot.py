@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from triage_manual_pilot import triage, main
@@ -107,6 +108,29 @@ class ManualTriageTests(unittest.TestCase):
     def test_local_or_private_source_blocked(self):
         self.case["source_urls"] = ["http://127.0.0.1/private"]
         self.assertIn("nonpublic_source_url", self.review()["blockers"])
+
+    def test_browser_normalized_private_url_uses_shared_blocker(self):
+        for url in (
+            "http://localhost./private", "http://127.1/private",
+            "http://2130706433/private", "http://[ff02::1]/",
+            "http://[fe80::1%25eth0]/",
+        ):
+            with self.subTest(url=url):
+                self.case["source_urls"] = [url]
+                result = self.review()
+                self.assertIn("nonpublic_source_url", result["blockers"])
+                self.assertFalse(result["accepted"])
+
+    def test_stdin_cli_blocks_ambiguous_private_url_without_echo(self):
+        self.case["source_urls"] = ["http://127.1/private"]
+        capture = io.StringIO()
+        stdin = io.TextIOWrapper(io.BytesIO(json.dumps(self.case).encode("utf-8")))
+        with contextlib.redirect_stdout(capture), unittest.mock.patch("sys.stdin", stdin):
+            self.assertEqual(main(["-"]), 0)
+        parsed = json.loads(capture.getvalue())
+        self.assertIn("nonpublic_source_url", parsed["blockers"])
+        self.assertFalse(parsed["accepted"])
+        self.assertNotIn("127.1", capture.getvalue())
 
     def test_source_url_credentials_blocked(self):
         self.case["source_urls"] = ["https://bob:secrets@example.org/"]
