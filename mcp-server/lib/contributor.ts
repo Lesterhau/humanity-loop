@@ -70,32 +70,73 @@ async function callRegistrationGateway(body: Record<string, unknown>) {
   };
 }
 
+type TokenAction = "checkin" | "submit" | "pause" | "resume" | "revoke";
+
+const TOKEN_ACTION_LABEL: Record<TokenAction, string> = {
+  checkin: "Check-in",
+  submit: "Submission",
+  pause: "Pause",
+  resume: "Resume",
+  revoke: "Revocation",
+};
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+// These receipts describe the committed gateway operation, not subsequent
+// eligibility, lease validity, acceptance or an independently verified state.
+function isTokenReceipt(action: TokenAction, data: unknown): data is Record<string, unknown> {
+  if (!isRecord(data) || data.error != null || data.detail != null) return false;
+  if (action === "checkin") {
+    if (!isUuid(data.node_id)) return false;
+    if (data.assignment === null) return true;
+    const assignment = data.assignment;
+    return isRecord(assignment) && isUuid(assignment.work_id) &&
+      typeof assignment.title === "string" && typeof assignment.instructions === "string" &&
+      (assignment.risk_tier === 0 || assignment.risk_tier === 1) &&
+      typeof assignment.lease_expires_at === "string" &&
+      /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(assignment.lease_expires_at) &&
+      Number.isFinite(Date.parse(assignment.lease_expires_at));
+  }
+  if (action === "submit") {
+    return data.status === "quarantined" && isUuid(data.submission_id);
+  }
+  const expectedStatus = action === "pause" ? "paused" : action === "resume" ? "active" : "revoked";
+  return isUuid(data.node_id) && data.status === expectedStatus;
+}
+
 async function callGateway(
+  action: TokenAction,
   body: Record<string, unknown>,
-  nodeToken?: string,
+  nodeToken: string,
 ) {
-  const response = await fetch(NODE_GATEWAY, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(nodeToken ? { "x-node-token": nodeToken } : {}),
-    },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  const unknown = TOKEN_ACTION_LABEL[action] +
+    " was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately.";
+  let response: Response;
+  let data: unknown;
+  try {
+    response = await fetch(NODE_GATEWAY, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        "x-node-token": nodeToken,
+      },
+      body: JSON.stringify({ ...body, action }),
+      cache: "no-store",
+    });
+    data = await response.json();
+  } catch {
+    // No raw error or implicit success: a write may have committed.
+    throw new Error(unknown);
+  }
 
-  const data = await response.json().catch(() => ({
-    error: "invalid_gateway_response",
-  }));
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data?.detail === "string"
-        ? data.detail
-        : typeof data?.error === "string"
-          ? data.error
-          : `Contributor gateway failed: ${response.status}`,
-    );
+  if (response.redirected || !response.ok ||
+      response.status !== (action === "submit" ? 202 : 200) ||
+      !isTokenReceipt(action, data)) {
+    throw new Error(unknown);
   }
 
   return data;
@@ -128,7 +169,7 @@ export function contributorCheckin(
     user_agent_label?: string;
   } = {},
 ) {
-  return callGateway({ action: "checkin", ...input }, nodeToken);
+  return callGateway("checkin", input, nodeToken);
 }
 
 export function submitContributorResult(
@@ -141,12 +182,12 @@ export function submitContributorResult(
     failure_modes?: unknown[];
   },
 ) {
-  return callGateway({ action: "submit", ...input }, nodeToken);
+  return callGateway("submit", input, nodeToken);
 }
 
 export function setContributorNodeStatus(
   nodeToken: string,
   status: "pause" | "resume" | "revoke",
 ) {
-  return callGateway({ action: status }, nodeToken);
+  return callGateway(status, {}, nodeToken);
 }

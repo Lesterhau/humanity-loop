@@ -34,7 +34,7 @@ const json = (value, status = 201) => Response.json(value, { status });
 const omitted = (key) => Object.fromEntries(Object.entries(valid).filter(([name]) => name !== key));
 const closed = { error: "admission_capacity_unavailable", retry_automatically: false };
 
-async function withFetch(makeResponse, exercise, registration = true) {
+async function withFetch(makeResponse, exercise, action = "register") {
   const oldFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, options) => {
@@ -49,15 +49,15 @@ async function withFetch(makeResponse, exercise, registration = true) {
     assert.equal(options.method, "POST");
     assert.equal(options.cache, "no-store");
     assert.equal(options.headers["Content-Type"], "application/json");
-    if (registration) {
+    if (action === "register") {
       assert.equal(options.redirect, "error");
       assert.equal(options.headers["x-node-token"], undefined);
       assert.equal(JSON.parse(options.body).action, "register");
       assert.deepEqual(JSON.parse(options.body).risk_permissions, ["tier0"]);
     } else {
-      assert.equal(options.redirect, undefined);
+      assert.equal(options.redirect, "error");
       assert.equal(options.headers["x-node-token"], "fictional-existing-node");
-      assert.equal(JSON.parse(options.body).action, "checkin");
+      assert.equal(JSON.parse(options.body).action, action);
     }
   } finally { globalThis.fetch = oldFetch; }
 }
@@ -125,14 +125,105 @@ for (const [name, body] of [
     });
   });
 }
-test("existing non-register checkin still returns previous response shape", async () => {
-  const result = { status: "active", task: null };
-  await withFetch(() => json(result, 200), async () => {
-    assert.deepEqual(await client.contributorCheckin("fictional-existing-node"), result);
-  }, false);
+
+// Exact minimum success shape from tests/node_revocation_regression.sql and
+// the HTTP statuses at the contributor-node handler's actual entrypoint.
+const token = "fictional-existing-node";
+const uuid = "12345678-1234-1234-1234-123456789abc";
+const checkin = { node_id: uuid, status: "active", assignment: null };
+const claim = { node_id: uuid, status: "active", assignment: { work_id: uuid, title:"Fictional task", instructions:"Fictional instructions", risk_tier: 0, lease_expires_at: "2026-12-27T07:00:00.123456+00:00" } };
+const submit = { submission_id: uuid, status: "quarantined" };
+const actions = [
+  ["checkin", () => client.contributorCheckin(token), 200, checkin, "Check-in"],
+  ["submit", () => client.submitContributorResult(token, {work_id: uuid, result: {fictional: true}}), 202, submit, "Submission"],
+  ["pause", () => client.setContributorNodeStatus(token, "pause"), 200, {node_id:uuid,status:"paused"}, "Pause"],
+  ["resume", () => client.setContributorNodeStatus(token, "resume"), 200, {node_id:uuid,status:"active"}, "Resume"],
+  ["revoke", () => client.setContributorNodeStatus(token, "revoke"), 200, {node_id:uuid,status:"revoked"}, "Revocation"],
+];
+for (const [action, call, status, result, label] of actions) {
+  const unknown = label + " was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately.";
+  test(action + " keeps the existing successful receipt", async () => {
+    await withFetch(() => json(result, status), async () => {
+      assert.deepEqual(await call(), result);
+    }, action);
+  });
+  for (const [name, makeResponse] of [
+    ["network rejection", () => { throw new TypeError(marker); }],
+    ["redirect rejection", () => { throw new TypeError("redirect:" + marker); }],
+    ["redirected success", () => {
+      const r = json(result, status);
+      Object.defineProperty(r, "redirected", { value: true });
+      return r;
+    }],
+    ["raw backend failure", () => json({detail: marker, error: marker}, 500)],
+    ["raw validation failure", () => json({error: marker}, 400)],
+    ["HTML success", () => new Response(marker, {status})],
+    ["stream failure", () => new Response(new ReadableStream({start(c){ c.error(new Error(marker)); }}), {status})],
+    ["null success", () => json(null, status)],
+    ["array success", () => json([result], status)],
+    ["empty success", () => json({}, status)],
+    ["unexpected success status", () => json(result, status === 200 ? 202 : 200)],
+    ["error-bearing success", () => json({...result, error: marker}, status)],
+    ["detail-bearing success", () => json({...result, detail: marker}, status)],
+    ["malformed receipt", () => json(action === "checkin" ? {assignment:{work_id:marker}} : action === "submit" ? {status:"quarantined", submission_id:marker} : {status: marker}, status)],
+  ]) {
+    test(action + " " + name + " is uncertain, does not expose raw detail or retry", async () => {
+      await withFetch(makeResponse, async () => {
+        await assert.rejects(call(), (error) => {
+          assert.equal(error.message, unknown);
+          assert.ok(!String(error).includes(marker));
+          assert.equal(error.cause, undefined);
+          return true;
+        });
+      }, action);
+    });
+  }
+}
+test("actual assigned check-in is preserved; no lease or eligibility assertion is inferred", async () => {
+  await withFetch(() => json(claim, 200), async () => {
+    assert.deepEqual(await client.contributorCheckin(token), claim);
+  }, "checkin");
 });
-test("existing non-register checkin preserves its prior error contract", async () => {
-  await withFetch(() => json({ detail: "synthetic checkin detail" }, 400), async () => {
-    await assert.rejects(client.contributorCheckin("fictional-existing-node"), { message: "synthetic checkin detail" });
-  }, false);
+test("a success receipt cannot silently confirm the opposite requested status", async () => {
+  await withFetch(() => json({node_id:uuid,status: "active"}, 200), async () => {
+    await assert.rejects(client.setContributorNodeStatus(token, "revoke"), {message:"Revocation was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately."});
+  }, "revoke");
 });
+
+test("legacy Tier-1 check-in receipt is preserved without authorizing its use", async () => {
+  const legacy = {...claim, assignment: {...claim.assignment, risk_tier: 1}};
+  await withFetch(() => json(legacy, 200), async () => {
+    assert.deepEqual(await client.contributorCheckin(token), legacy);
+  }, "checkin");
+});
+const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
+for (const [name, malformed] of [
+  ["missing node_id", without(checkin, "node_id")],
+  ["invalid node_id", {...checkin, node_id:marker}],
+  ["missing work_id", {...claim, assignment:without(claim.assignment, "work_id")}],
+  ["missing title", {...claim, assignment:without(claim.assignment, "title")}],
+  ["missing instructions", {...claim, assignment:without(claim.assignment, "instructions")}],
+  ["missing risk tier", {...claim, assignment:without(claim.assignment, "risk_tier")}],
+  ["unsupported risk tier", {...claim, assignment:{...claim.assignment, risk_tier:2}}],
+  ["string risk tier", {...claim, assignment:{...claim.assignment, risk_tier:"0"}}],
+  ["missing lease", {...claim, assignment:without(claim.assignment, "lease_expires_at")}],
+  ["invalid lease", {...claim, assignment:{...claim.assignment, lease_expires_at:marker}}],
+  ["date-only lease", {...claim, assignment:{...claim.assignment, lease_expires_at:"2026-12-27"}}],
+  ["zone-less lease", {...claim, assignment:{...claim.assignment, lease_expires_at:"2026-12-27T07:00:00"}}],
+  ["number lease", {...claim, assignment:{...claim.assignment, lease_expires_at:1700000000}}],
+]) {
+  test("check-in rejects " + name + " as uncertain", async () => {
+    await withFetch(() => json(malformed, 200), async () => {
+      await assert.rejects(client.contributorCheckin(token), {message:"Check-in was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately."});
+    }, "checkin");
+  });
+}
+for (const [action, call, status, result, label] of actions.slice(2)) {
+  for (const [name, malformed] of [["missing node_id", without(result, "node_id")], ["invalid node_id", {...result,node_id:marker}]]) {
+    test(action + " rejects " + name + " as uncertain", async () => {
+      await withFetch(() => json(malformed,status), async () => {
+        await assert.rejects(call(), {message:label+" was not confirmed. Stop; do not retry or assume the previous state. Ask the pilot maintainer to reconcile the result privately."});
+      },action);
+    });
+  }
+}
