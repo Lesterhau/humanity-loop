@@ -37,6 +37,10 @@ def scan_due(receipt_file: Path, event_name: str, now=None) -> bool:
         raise ValueError("now must be timezone-aware")
     try:
         data = json.loads(receipt_file.read_text(encoding="utf-8"))
+        # JSON scalars/containers are syntactically valid, but only a timestamp
+        # string can be used to decide that the last receipt is recent.
+        if not isinstance(data, dict) or not isinstance(data.get("runAt"), str):
+            return True
         last = datetime.fromisoformat(data["runAt"].replace("Z", "+00:00"))
         if last.tzinfo is None:
             return True
