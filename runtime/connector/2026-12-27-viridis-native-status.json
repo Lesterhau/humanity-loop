@@ -1,0 +1,62 @@
+{
+  "run_id": "connector-2026-12-27-viridis-native-status",
+  "timestamp": "2026-12-27T02:41:54Z",
+  "candidate": {
+    "name": "Viridis / Dendritic Forest Model",
+    "public_source": "https://github.com/jdhart81/hdfm-framework/issues/49",
+    "verification": "Public open maintainer request; issue open and unassigned at review; no overlapping implementation found. Repository MIT-licensed."
+  },
+  "explicit_need": {
+    "needs": [
+      "Offline native-status checklist helper for planting lists, documented regional source, source dates and unmatched species; no inferred status."
+    ],
+    "source": "https://github.com/jdhart81/hdfm-framework/issues/49"
+  },
+  "matched_resources": [
+    {
+      "name": "Humanity Loop technical contribution",
+      "source": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.patch",
+      "fit": "Three-file implementation, documentation and fictional test fixtures against exact public upstream revision."
+    }
+  ],
+  "action": {
+    "type": "prepared_external_code_contribution",
+    "stage": "REVIEWED",
+    "upstream_base": "bcbac212ed522f67a93a3fb1fdee9f509cb29ab5",
+    "patch_sha256": "ea5cb20e5ace4ce5fe30953b5978a69abd6a895d4c439b1a728f8207b49b8466",
+    "evidence": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.md",
+    "verification": [
+      "Independent patch review PASS; seven new tests passed twice",
+      "Exact pinned local upstream checkout: npm ci exit 0; npm test 40/40 passed; npm run build exit 0; git diff --check passed, Node v24.24.0.",
+      "Vendored dfm-core 0.4.17 package pin and extracted archive parity passed; fictional watershed CLI analysis exited 0, seven data warnings and geometric-screening-only designation; output SHA256 1d5c4a840b8443227595d143c83494e4e7585b4ae6d2ca01dc34fb51d153f4ae.",
+      "Upstream web workspace CI-equivalent scope passed on Node 24, not CI Node 22. Other CI jobs are untested."
+    ],
+    "verified": true,
+    "external_delivered": false,
+    "external_accepted": false
+  },
+  "tenth_man": {
+    "fatal_flaws": [],
+    "manageable_risks": [
+      "Regional checklists do not establish local native status everywhere.",
+      "Unmatched names may obscure input gaps.",
+      "Upstream contribution requires authentic DCO sign-off; no agent may add a human sign-off."
+    ],
+    "mitigations": [
+      "No guessed status, no partial output for unmatched taxa; input source and dates required, fictional test data only.",
+      "Hold fork/PR submission until human review and personal sign-off; no inferred ecological benefits."
+    ]
+  },
+  "safety": {
+    "decision": "HOLD_UPSTREAM_SUBMISSION",
+    "reason": "Offline implementation and independent review complete; maintainer contribution rules require human sign-off before upstream submission.",
+    "contribution_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/CONTRIBUTING.md",
+    "agent_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/AGENTS.md",
+    "new_spending": false,
+    "external_writes": false
+  },
+  "next_review": "Event only: human review and genuine DCO sign-off, or upstream issue/implementation changes; do not rescout or duplicate work.",
+  "stale_threshold": null,
+  "outcome_status": "built-tested-reviewed-not-delivered",
+  "success_condition": "External maintainer accepts or independently verifies useful adoption of the requested helper. No outcome, win, or G2 credit yet."
+}
