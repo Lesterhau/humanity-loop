@@ -257,6 +257,14 @@
       "completed_utc": "2026-12-27T15:13:13Z",
       "timestamp_precision": "second",
       "decision": "no_signal"
+    },
+    {
+      "cell": "global-en-science-integrity",
+      "path": "research/scout-mesh/2026-12-27-global-en-science-integrity-pdb2pqr-current-triage-no-signal.md",
+      "sha256": "74ef9e624e669c9da6e99b1f8254fe0d21690c6819be6d9cc999726f17efdf65",
+      "completed_utc": "2026-12-27T16:13:19Z",
+      "timestamp_precision": "second",
+      "decision": "no_signal"
     }
   ],
   "focus_cases": [
