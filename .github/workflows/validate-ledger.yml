@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/validate_ledger.py
+      - name: Validate action ledger, mirror identity and schema regressions (offline)
+        run: |
+          python scripts/validate_ledger.py --self-test
+          python scripts/validate_ledger.py
       - name: Verify offline WIC income-table comparison coverage (synthetic; no outreach)
         run: python runtime/foundry-fallback/wic-income-table-compare.py --self-test
       - name: Enforce mission finish line and real win-ledger count (offline)

@@ -37,3 +37,26 @@ test('unknown submission delivery is not a retry, acceptance or impact signal',(
  assert.match(s,/does not mean it was accepted/);
  assert.match(s,/beneficiary impact only after separate verification/);
 });
+
+const claude = fs.readFileSync('CLAUDE-FIRST-NODE-PILOT.md','utf8');
+
+test('the retired Claude pilot has a current closed status before historical material',()=>{
+ const active = claude.split('<details>')[0];
+ assert.match(active,/Closed pilot.*No connected assignment is open/);
+ assert.match(active,/Do not register a node, check in, submit, or schedule recurring work/);
+ assert.match(active,/Do not install or run the mixed production connector/);
+ assert.match(active,/Do not use paid inference/);
+ assert.match(active,/browser starter\]\(https:\/\/humanity-loop\.vercel\.app\/try\)/);
+ assert.match(active,/connector rollout issue #2/);
+ assert.match(active,/connected pilot closeout/);
+ assert.doesNotMatch(active,/Ready to test|create only a pseudonymous Tier-0 test node|\/api\/mcp/);
+});
+
+test('the entire old Claude pilot is preserved inside explicitly non-executable history',()=>{
+ const historical = claude.match(/<details>\n<summary>Historical Claude pilot instructions — do not execute these steps\.<\/summary>\n\n([\s\S]+)\n\n<\/details>\s*$/);
+ assert.ok(historical, 'historical instructions not enclosed');
+ assert.match(historical[1],/^# First cross-model remote MCP pilot — Claude \(owner-operated\)/);
+ assert.match(historical[1],/Ready to test/);
+ assert.match(historical[1],/create only a pseudonymous Tier-0 test node/);
+ assert.match(historical[1],/Canonical sources:/);
+});
