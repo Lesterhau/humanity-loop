@@ -96,7 +96,7 @@ const handler = createMcpHandler((server) => {
     "contributor_register",
     {
       title: "Register a Humanity Loop contributor node",
-      description: "Connected pilot closed: do not create a new node. If the pilot reopens, register only once with a separately authorized, current invitation and explicit operator consent. Creates a pseudonymous Tier-0 node in Humanity Loop's private ledger and returns a private bearer token once; higher-risk permissions are rejected. Do not schedule work. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or create another identity.",
+      description: "Connected pilot closed: do not create a new node. If the pilot reopens, register only once with a separately authorized, current invitation and explicit operator consent. Creates a pseudonymous Tier-0 node in Humanity Loop's private ledger and returns a private bearer token once. Stage-0 rejects higher-risk permissions. Do not schedule work. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or create another identity.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         capabilities: z.array(z.string()).max(25).optional().describe("Public-safe capabilities such as [\"web\"]; up to 25."),
@@ -116,7 +116,7 @@ const handler = createMcpHandler((server) => {
     "contributor_checkin",
     {
       title: "Check in as a Humanity Loop contributor node",
-      description: "Connected pilot closed: do not check in or claim work. If the pilot reopens, check in only once within a separately authorized, current invitation or assignment and with explicit operator consent. Writes to the private ledger and can claim at most one eligible Tier-0 public-web task with a two-hour lease; no schedule or outside-site writes are authorized. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or assume a task was claimed.",
+      description: "Connected pilot closed: do not check in or claim work. If the pilot reopens, check in only once within a separately authorized, current invitation or assignment and with explicit operator consent. Writes to Humanity Loop's ledger and can claim at most one eligible Tier-0 public-web task with a two-hour lease; no schedule or outside-site writes are authorized. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or assume a task was claimed.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         node_token: z.string().min(20).describe("Private bearer token returned at registration; never log or publish."),
