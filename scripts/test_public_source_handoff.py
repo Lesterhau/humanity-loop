@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -37,6 +38,15 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(p["arithmetic_checks"][0]["source_index"],1)
         normalized=validate_source_packet(p,validate_task(TASK),now=NOW)
         self.assertEqual(normalized["arithmetic_checks"][0]["calculated_percent_1dp"],"71.8")
+        lineage=p["snapshot_provenance"]
+        expected_hash=hashlib.sha256(json.dumps(SNAPSHOT,sort_keys=True,separators=(",",":"),
+                                               ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        self.assertEqual(lineage["snapshot_canonical_json_sha256"],expected_hash)
+        self.assertEqual(lineage["asserted_raw_html_sha256"],SNAPSHOT["raw_sha256"])
+        self.assertEqual(lineage["asserted_raw_html_bytes"],SNAPSHOT["raw_bytes"])
+        self.assertEqual(lineage["source_url"],SNAPSHOT["source_url"])
+        self.assertEqual(lineage["observed_at_utc"],SNAPSHOT["observed_at_utc"])
+        self.assertEqual(normalized["snapshot_provenance"],lineage)
         self.assertFalse(normalized["eligible_for_win_ledger"])
         self.assertFalse(normalized["externally_verified"])
         self.assertEqual(normalized["external_actions"],0)
@@ -52,6 +62,33 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(plan["source_candidate"]["country"],"PK")
         self.assertFalse(plan["source_candidate"]["eligible_for_win_ledger"])
         self.assertEqual(plan["source_candidate"]["arithmetic_checks"][0]["calculated_percent_1dp"],"71.8")
+
+    def test_lineage_holds_scope_and_remains_optional_for_legacy_packets(self):
+        p=self.candidate(); normalized_task=validate_task(TASK)
+        legacy=deepcopy(p); del legacy["snapshot_provenance"]
+        self.assertNotIn("snapshot_provenance",validate_source_packet(legacy,normalized_task,now=NOW))
+        for key,value in [
+            ("source_url","https://another.example.org/"),
+            ("observed_at_utc","2026-11-23T00:15:07Z"),
+            ("retrieval_method","invented"),("asserted_raw_html_sha256","x"*64),
+            ("snapshot_canonical_json_sha256","x"*64),
+            ("asserted_raw_html_bytes",True),("asserted_raw_html_bytes",1_500_001),
+            ("status","independently_verified"),
+        ]:
+            bad=deepcopy(p);bad["snapshot_provenance"][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                validate_source_packet(bad,normalized_task,now=NOW)
+        bad=deepcopy(p);bad["fixture_only"]=True
+        with self.assertRaisesRegex(ValueError,"invalid_snapshot_provenance"):
+            validate_source_packet(bad,normalized_task,now=NOW)
+
+    def test_cli_reject_duplicate_keys_before_archiving_lineage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot=Path(tmp)/"snapshot.json"; output=Path(tmp)/"packet.json"
+            original=SNAPSHOT_PATH.read_text(encoding="utf-8")
+            snapshot.write_text(original.replace('"schema_version": 1,','"schema_version": 1, "schema_version": 1,',1),encoding="utf-8")
+            self.assertEqual(main(["--task",str(TASK_PATH),"--snapshot",str(snapshot),"--output",str(output)]),2)
+            self.assertFalse(output.exists())
 
     def test_reject_forged_country_url_and_case(self):
         for key,val in [
@@ -108,6 +145,10 @@ class HandoffTests(unittest.TestCase):
             self.assertEqual(result["appdeploy_credits_used"],0)
             self.assertEqual(result["source_candidate"]["arithmetic_checks"][0]["arithmetic_status"],"discrepancy_candidate")
             self.assertFalse(result["independently_verified"])
+            source_packet=json.loads(packet.read_text(encoding="utf-8"))
+            self.assertEqual(result["source_candidate"]["snapshot_provenance"],source_packet["snapshot_provenance"])
+            self.assertFalse(result["source_candidate"]["eligible_for_win_ledger"])
+            self.assertFalse(result["source_candidate"]["externally_verified"])
 
     def test_output_overwrite_refused_without_mutating_original(self):
         with tempfile.TemporaryDirectory() as tmp:

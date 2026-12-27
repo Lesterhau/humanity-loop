@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -107,6 +108,10 @@ def make_review_candidate(snapshot: Any, raw_task: Any,
     expected=(part*100/whole).quantize(Decimal("0.1"),rounding=ROUND_HALF_UP)
     if expected!=computed or abs(expected-claimed)<=Decimal("0.1"):
         raise ValueError("handoff_invalid_arithmetic")
+    # Canonical JSON object identity is separate from the source response digest;
+    # raw HTML was not archived here and its asserted digest is not reverified.
+    snapshot_hash=hashlib.sha256(json.dumps(snapshot,sort_keys=True,separators=(",",":"),
+                                             ensure_ascii=False,allow_nan=False).encode("utf-8")).hexdigest()
     candidate={
         "schema_version":1,"task_id":task["task_id"],"case_id":case,
         "country":"PK","languages":["en"],"tier":0,
@@ -114,6 +119,13 @@ def make_review_candidate(snapshot: Any, raw_task: Any,
         "review_state":"pending_independent_review",
         "fixture_only":False,
         "observations":observations,
+        "snapshot_provenance": {
+            "source_url":source,"observed_at_utc":timestamp,
+            "retrieval_method":"one_explicit_direct_https_get",
+            "snapshot_canonical_json_sha256":snapshot_hash,
+            "asserted_raw_html_sha256":digest,"asserted_raw_html_bytes":size,
+            "status":"operator_supplied_archival_lineage_not_independently_verified",
+        },
         "arithmetic_checks":[{
             "kind":"percentage","source_index":1,
             "part":str(part),"whole":str(whole),"claimed_percent":str(claimed)
@@ -122,6 +134,19 @@ def make_review_candidate(snapshot: Any, raw_task: Any,
     # This is intentionally STILL operator-submitted unverified context.
     validate_source_packet(candidate,task,now=now)
     return candidate
+
+
+def _unique_json_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("handoff_duplicate_json_key")
+        result[key]=value
+    return result
+
+
+def _reject_json_constant(_value):
+    raise ValueError("handoff_nonfinite_json_constant")
 
 
 def main(argv: list[str] | None=None) -> int:
@@ -136,8 +161,10 @@ def main(argv: list[str] | None=None) -> int:
             raise ValueError("handoff_output_exists_or_symlink")
         if source.stat().st_size>MAX_INPUT_BYTES or task.stat().st_size>MAX_INPUT_BYTES:
             raise ValueError("handoff_input_too_large")
-        packet=make_review_candidate(json.loads(source.read_text(encoding="utf-8")),
-                                     json.loads(task.read_text(encoding="utf-8")))
+        def load_input(path):
+            return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=_unique_json_object,
+                              parse_constant=_reject_json_constant)
+        packet=make_review_candidate(load_input(source),load_input(task))
         with dest.open("x",encoding="utf-8") as out:
             out.write(json.dumps(packet,indent=2,ensure_ascii=False)+"\n")
         print(json.dumps({

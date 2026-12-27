@@ -190,6 +190,8 @@ def offline_review_plan(task: dict[str, Any],
             "review_state": source_packet["review_state"],
             "review_questions": [x["review_question"] for x in source_packet["observations"]],
             "arithmetic_checks": source_packet["arithmetic_checks"],
+            **({"snapshot_provenance": dict(source_packet["snapshot_provenance"])}
+               if "snapshot_provenance" in source_packet else {}),
             "language_competence_required": source_packet["language_competence_required"],
             "source_candidate_coverage": source_packet["source_candidate_coverage"],
             "candidate_present_in_every_required_language": source_packet[

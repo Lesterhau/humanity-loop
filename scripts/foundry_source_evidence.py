@@ -175,6 +175,30 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         if any(x in excerpt.lower() for x in ("-----begin private key-----", "bearer eyj", "api_key=", "password=")):
             raise ValueError("sensitive_excerpt_forbidden")
         normalized.append(dict(obs))
+    # A lineage handle is optional for legacy packets, and never a source attestation.
+    provenance = raw.get("snapshot_provenance")
+    if "snapshot_provenance" in raw:
+        if (raw["fixture_only"] or case_id != "OT-013" or not isinstance(provenance,dict)
+            or set(provenance) != {"source_url","observed_at_utc","retrieval_method",
+                                  "snapshot_canonical_json_sha256","asserted_raw_html_sha256",
+                                  "asserted_raw_html_bytes","status"}):
+            raise ValueError("invalid_snapshot_provenance")
+        if (provenance["retrieval_method"] != "one_explicit_direct_https_get"
+            or provenance["status"] != "operator_supplied_archival_lineage_not_independently_verified"):
+            raise ValueError("invalid_snapshot_provenance")
+        for field in ("snapshot_canonical_json_sha256","asserted_raw_html_sha256"):
+            value=provenance[field]
+            if not isinstance(value,str) or not re.fullmatch(r"[0-9a-f]{64}",value):
+                raise ValueError("invalid_snapshot_provenance")
+        size=provenance["asserted_raw_html_bytes"]
+        # Match the existing public_source_snapshot.py acquisition ceiling.
+        if type(size) is not int or not 0 < size <= 1_500_000:
+            raise ValueError("invalid_snapshot_provenance")
+        source=public_https(provenance["source_url"])
+        utc_timestamp(provenance["observed_at_utc"],now=now)
+        if any((obs["source_url"],obs["observed_at_utc"],obs["method"]) !=
+               (source,provenance["observed_at_utc"],"public_text_retrieval") for obs in normalized):
+            raise ValueError("snapshot_provenance_observation_mismatch")
     # Report gaps without discarding partial packets or treating labels as proof.
     status_priority = {"missing": 0, "source_blocked": 1, "uncertain": 2, "candidate": 3}
     coverage = dict.fromkeys(languages, "missing")
@@ -197,6 +221,7 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         "externally_verified":False,"eligible_for_win_ledger":False,
         "external_actions":0,"model_calls":0,"new_schedulers":0,
         "observations":normalized,"arithmetic_checks":computed,
+        **({"snapshot_provenance":dict(provenance)} if provenance is not None else {}),
         "source_candidate_coverage": coverage,
         "candidate_present_in_every_required_language": all(
             status == "candidate" for status in coverage.values()
