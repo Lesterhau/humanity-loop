@@ -64,3 +64,8 @@ jobs:
         run: |
           python scripts/foundry_lite.py --input foundry-lite/fixtures/public-onboarding-review.json --mode inspect --output /tmp/foundry-lite-preflight.json
           python -c 'import json; p=json.load(open("/tmp/foundry-lite-preflight.json")); assert p["status"]=="preflight_only" and p["model_calls"]==0 and p["external_actions"]==0 and p["appdeploy_credits_used"]==0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0"
+      - name: Verify contributor gateway hardening (offline handler fixture)
+        run: node --test scripts/test_contributor_gateway.mjs
