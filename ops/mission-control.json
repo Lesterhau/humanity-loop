@@ -241,6 +241,14 @@
       "completed_utc": "2026-12-27T12:50:32Z",
       "timestamp_precision": "second",
       "decision": "no_signal"
+    },
+    {
+      "cell": "west-africa-fr-climate",
+      "path": "research/scout-mesh/2026-12-27-west-africa-fr-climate-jfm-2027-no-signal.md",
+      "sha256": "e762b2c17ee5f3670a50f808852a89b532ac828897b895099bb3a59a5b850196",
+      "completed_utc": "2026-12-27T14:10:40Z",
+      "timestamp_precision": "second",
+      "decision": "no_signal"
     }
   ],
   "focus_cases": [

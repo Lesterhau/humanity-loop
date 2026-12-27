@@ -17,6 +17,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/validate_ledger.py
+      - name: Verify offline WIC income-table comparison coverage (synthetic; no outreach)
+        run: python runtime/foundry-fallback/wic-income-table-compare.py --self-test
       - name: Enforce mission finish line and real win-ledger count (offline)
         run: |
           python -m unittest discover -s scripts -p test_mission_control.py -v
