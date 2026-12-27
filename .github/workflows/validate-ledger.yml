@@ -34,6 +34,8 @@ jobs:
         run: node --test scripts/test_first_independent_beta_contract.js
       - name: Verify MCP tool metadata and permission hints (offline)
         run: node --test scripts/test_mcp_tool_metadata.js
+      - name: Verify native connector rehearsal receipt and timing (offline)
+        run: node --test scripts/test_cowork_window.mjs scripts/test_native_connector_receipt.mjs
       - name: Foundry Lite local-only eight-stage safety tests
         run: python -m unittest discover -s scripts -p test_foundry_lite.py -v
       - name: Foundry Lite cross-platform laptop readiness safety tests
