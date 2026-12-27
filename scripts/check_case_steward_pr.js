@@ -20,8 +20,9 @@ function verifyFiles(files) {
   const file = files[0];
   ensure(file && file.filename === ALLOWED, "PR changes a non-allowlisted path");
   ensure(file.status === "added" || file.status === "modified", "Receipt must be added or modified, not renamed or removed");
-  ensure(Number.isInteger(file.changes) && file.changes <= 600, "Oversized or malformed PR patch");
-  return true;
+  ensure(Number.isInteger(file.changes) && file.changes > 0 && file.changes <= 600, "Oversized or malformed PR patch");
+  ensure(/^[a-f0-9]{40}$/.test(file.sha || ""), "Invalid changed-file blob SHA");
+  return file.sha;
 }
 
 function parseContent(blob) {
@@ -41,7 +42,8 @@ function verifyEvent(event, repo) {
   ensure(pr.base && pr.base.repo && pr.base.repo.full_name === repo, "PR base is not the canonical repository");
   ensure(Number.isInteger(pr.number) && pr.number > 0, "Invalid pull request number");
   ensure(pr.head && /^[a-f0-9]{40}$/.test(pr.head.sha || ""), "Invalid immutable PR head SHA");
-  return {number:pr.number, headSha:pr.head.sha};
+  ensure(/^[a-f0-9]{40}$/.test(pr.base.sha || ""), "Invalid immutable PR base SHA");
+  return {number:pr.number, baseSha:pr.base.sha, headSha:pr.head.sha};
 }
 
 function ghGet(path,token){
@@ -70,18 +72,24 @@ function ghGet(path,token){
 async function inspect({event,repo,token,get=ghGet,nowMs=Date.now()}){
   ensure(typeof token === "string" && token.length>0, "Missing read-only GitHub token");
   ensure(/^[-\w.]+\/[-\w.]+$/.test(repo||""), "Invalid repository");
-  const {number,headSha}=verifyEvent(event,repo);
+  const {number,baseSha,headSha}=verifyEvent(event,repo);
   const prefix="/repos/"+repo;
-  // Single changed-file constraint. Second page nonempty is automatic rejection.
-  const files=await get(prefix+"/pulls/"+number+"/files?per_page=100&page=1",token);
-  verifyFiles(files);
-  const next=await get(prefix+"/pulls/"+number+"/files?per_page=100&page=2",token);
-  ensure(Array.isArray(next) && next.length===0, "Extra PR files detected");
+  // Compare the same immutable event revisions used by the validator and blob read.
+  // GitHub returns changed files (up to 300) on page 1 only, independently of
+  // the commits page size. A one-file allowlist cannot pass a truncated 300-file response.
+  const comparison=await get(prefix+"/compare/"+baseSha+"..."+headSha+"?per_page=1&page=1",token);
+  ensure(comparison && comparison.base_commit?.sha===baseSha &&
+    /^[a-f0-9]{40}$/.test(comparison.merge_base_commit?.sha || "") &&
+    ["ahead","diverged"].includes(comparison.status) &&
+    Number.isSafeInteger(comparison.total_commits) && comparison.total_commits>0,
+    "Invalid pinned PR comparison");
+  const changedBlobSha=verifyFiles(comparison.files);
   // Read the PR content *as DATA*, while validator and this script come from
   // trusted BASE (checkout ref github.event.pull_request.base.sha).
   const blob=await get(prefix+"/contents/"+ALLOWED+"?ref="+headSha,token);
+  ensure(blob?.sha===changedBlobSha, "Changed-file and pinned receipt blob SHA mismatch");
   const accepted=validate(parseContent(blob),nowMs);
-  return {pr:number,headSha,checkedFile:ALLOWED,accepted,executedPrCode:false};
+  return {pr:number,baseSha,headSha,checkedFile:ALLOWED,accepted,executedPrCode:false};
 }
 async function main(){
   try{
