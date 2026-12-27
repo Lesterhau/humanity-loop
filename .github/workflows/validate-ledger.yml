@@ -67,5 +67,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24.24.0"
-      - name: Verify contributor gateway hardening (offline handler and client fixtures)
-        run: node --test scripts/test_contributor_gateway.mjs scripts/test_contributor_registration.mjs
+      - name: Verify contributor gateway and client safety (offline fixtures)
+        run: node --test scripts/test_contributor_gateway.mjs scripts/test_contributor_registration.mjs scripts/test_join_registration_dormant.mjs
