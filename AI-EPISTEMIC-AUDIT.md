@@ -1,6 +1,6 @@
 # AI Epistemic Audit — Grok Science Accountability pilot (DRAFT v0.1)
 
-**Status: design / pre-registration; NOT a live public reply campaign or completed experiment.**  
+**Status: pre-registration and incomplete read-only collection; NOT a live public reply campaign or completed experiment.**  
 **Owner:** Humanity Loop, governed by `GOVERNANCE.md` and `PROMPT-SECURITY.md`.  
 **Initial subject:** Public-facing @Grok replies on X; NOT customization of any individual's private Grok.  
 **Longer-term extension:** Replicable comparison with other AI assistants under the same scoring rules.
@@ -59,7 +59,7 @@ Secondary outcomes: citation verification rate, unjustified-confidence reduction
 7. Reassess the answer using a separate source reviewer who does not know which challenge wording was used when practicable. Record reviewer disagreement; unblinded-only evaluations are provisional.
 8. Report negative/null results, corrections to our own research, platform selection bias and unobservable cases. No false promise of a clinical-grade or peer-reviewed study from 16 small observations.
 
-The pilot is **not yet sampled**. The numbers above are a design target; zero Grok observations and zero model corrections have been independently verified by this initiative.
+The pilot remains **incomplete**, with two captured original public observations out of 16 target slots: [AEA-2026-001](research/ai-epistemic-audit/cases/AEA-2026-001.json) is unreviewed and [AEA-2026-002](research/ai-epistemic-audit/cases/AEA-2026-002.json) has provisional source findings. Its updated December 27 source review distinguishes generating reactors from all operable reactors and verifies a weather-resilience caveat; it does not establish an independent blinded reviewer. Two contested records, zero controls; 14 target slots unfilled. The A2 ordered candidate/exclusion log is not present in the canonical tree, so collection completeness remains unverified. Zero public challenges, zero scored corrections, ECR undefined. The frozen window, sampling rule and denominator remain unchanged. No broader population inference.
 
 ## Fixed challenge checklist (adapted from the source handoff)
 
