@@ -149,3 +149,36 @@ test("an open legacy Evidence Integrity warning refreshes once without repeat no
   const differentCounts = {...partial,failuresCount:1,failures:partial.failures.slice(0,1)};
   assert.equal(needsRefresh(oldIssue,s.evaluate(NOW+60000,fixture({[path]:differentCounts}))),false);
 });
+
+test("corrupt saved watchdog receipt cannot stop subsequent checks", () => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"hl-sentinel-persist-"));
+  const output = path.join(dir,"latest.json"), next = s.evaluate(NOW, fixture());
+  try {
+    for (const old of [{}, {runAt:null}, {runAt:123}, {runAt:[]},
+      {runAt:next.runAt.slice(0,10)+"bogus",fingerprint:next.fingerprint},
+      {...next, runAt:new Date(NOW+3600000).toISOString()},
+      {runAt:next.runAt,fingerprint:next.fingerprint}]) {
+      fs.writeFileSync(output,JSON.stringify(old));
+      assert.equal(s.persistReport(next,output),true,JSON.stringify(old));
+      assert.deepEqual(JSON.parse(fs.readFileSync(output,"utf8")),next);
+    }
+    fs.writeFileSync(output,"{broken");
+    assert.equal(s.persistReport(next,output),true);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+test("valid old reports retain daily and fingerprint deduplication", () => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"hl-sentinel-day-"));
+  const output = path.join(dir,"latest.json"), first = s.evaluate(NOW, fixture());
+  try {
+    assert.equal(s.persistReport(first,output),true);
+    const sameDay=s.evaluate(NOW+3600000,fixture());
+    assert.equal(s.persistReport(sameDay,output),false);
+    assert.deepEqual(JSON.parse(fs.readFileSync(output,"utf8")),first);
+    const change=s.evaluate(NOW+3600000,fixture({[s.WORKER]:null}));
+    assert.equal(s.persistReport(change,output),true);
+    const nextDay=s.evaluate(NOW+86400000,fixture({[s.WORKER]:null}));
+    assert.equal(s.persistReport(nextDay,output),true);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
