@@ -507,10 +507,10 @@ Follow `OUTCOME-TRACKER.md` and `MOTHER.md`.
 - send future project follow-ups from MOTHER unless Ryan explicitly directs otherwise.
 
 ### README/state freshness — daily check + event-driven refresh
-- compare `PROJECT-STATE.md` and current runtime/ledger state against the Humanity Loop README at least daily;
-- **immediately refresh the Humanity Loop README after any verified win, major public release/distribution milestone, material capability launch, major external outcome, or meaningful change in onboarding/runtime status** rather than waiting for the next daily pass;
-- keep a compact, high-visibility `Latest verified milestones` section near the top of the Humanity Loop README; replace or advance stale milestones as stronger verified outcomes accumulate instead of letting the section become an unbounded activity log;
-- update `Lesterhau/humanity-loop` README when material live-project/runtime/win/onboarding information drifts;
+- the Humanity Loop README is the public front page, **not a status log**: never add dated operations notes, incident or handoff passdowns, scheduler/cron/credit states, gate narratives, PR or merge readbacks, task-expiry dates, or chat-restart instructions to it. That state belongs in `PROJECT-STATE.md`, `MISSION-CONTROL.md`, the operating dashboard [#66](https://github.com/Lesterhau/humanity-loop/issues/66), or the site's `/status` page, which the README links;
+- compare `PROJECT-STATE.md` and current runtime/ledger state against the Humanity Loop README at least daily, and edit the README only when one of its public facts or safety caveats has become wrong;
+- write it for a first-time visitor in plain language: what the project is, what it has done, tools to use, how to help. Do not add milestone feeds, dates, issue-number status notes, internal gate or node terms, or stacked disclaimers; put new documentation links in `DOCS.md`, not the README;
+- after a verified win, add or replace one row in the README's `What it has done so far` table (keep at most six rows; the full record stays in `WIN-LEDGER.md`), and add a tool only when it is publicly usable. Any other README change to structure or tone needs Ryan's approval;
 - Ryan has explicitly authorized ongoing maintenance of **only** `README.md` in `Lesterhau/Lesterhau`; keep its Humanity Loop section current without changing unrelated profile content unless needed for factual consistency;
 - do not churn READMEs for cosmetic edits when nothing changed; updates should be evidence-backed and materially useful to a new visitor.
 

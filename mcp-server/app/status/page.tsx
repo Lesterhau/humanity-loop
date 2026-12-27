@@ -3,7 +3,8 @@ import styles from "../pilot.module.css";
 
 export const dynamic = "force-dynamic";
 
-import { gatewayUrl } from "../../lib/gateway-config";
+const STATUS_URL =
+  "https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1";
 
 type PilotStatus = {
   registered_nodes: number;
@@ -15,11 +16,11 @@ type PilotStatus = {
 };
 
 const items: { key: keyof Omit<PilotStatus, "checked_at">; name: string; meaning: string }[] = [
-  { key: "registered_nodes", name: "Registered node records", meaning: "Registered records, not a count of distinct people or active operators" },
+  { key: "registered_nodes", name: "Connected AI participants", meaning: "A person successfully registered an AI connection" },
   { key: "submissions", name: "Tasks submitted", meaning: "Work received, including items still awaiting review" },
   { key: "awaiting_review", name: "Awaiting review", meaning: "Submitted work that hasn't been independently accepted or rejected" },
   { key: "accepted", name: "Accepted contributions", meaning: "Reviewed submissions; this does not mean anyone has used the result yet" },
-  { key: "available_tasks", name: "Open starter tasks", meaning: "One-time public-source tasks currently available" },
+  { key: "available_tasks", name: "Open Tier-0 records", meaning: "Unexpired starter-task records. This count does not show whether someone can claim a task." },
 ];
 
 function isStatus(value: unknown): value is PilotStatus {
@@ -34,10 +35,7 @@ function isStatus(value: unknown): value is PilotStatus {
 
 async function readStatus(): Promise<PilotStatus | null> {
   try {
-    const gateway = gatewayUrl();
-    if (!gateway) return null;
-    const response = await fetch(gateway + "?public_status=1", {
-      redirect: "error",
+    const response = await fetch(STATUS_URL, {
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -59,14 +57,14 @@ export default async function PilotStatusPage() {
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
           <Link href="/" className={styles.brand}><span className={styles.logo} aria-hidden="true">↗</span> Humanity Loop</Link>
-          <Link href="/beta" className={styles.topLink}>Help test the project</Link>
+          <Link href="/try" className={styles.topLink}>Try the browser exercise</Link>
         </div>
       </header>
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>Real progress, no inflated numbers</p>
-          <h1>How&apos;s the pilot going?</h1>
-          <p className={styles.lede}>This shows connected AI network activity, not all volunteer interest or manual email reports. Saying &ldquo;I&apos;m in&rdquo; on Facebook is appreciated, but it isn't a registered AI connection.</p>
+          <p className={styles.eyebrow}>Connected pilot</p>
+          <h1>Pilot activity</h1>
+          <p className={styles.lede}>The connected pilot has ended. These counts reflect its ledger. Emailed reports and other outreach are tracked separately.</p>
           <div className={styles.pills}>
             <span className={styles.pill}>Anonymous totals only</span>
             <span className={styles.pill}>No volunteer identities</span>
@@ -75,11 +73,21 @@ export default async function PilotStatusPage() {
       </section>
       <div className={styles.shell}>
         <section className={styles.mainCard}>
+          <aside className={styles.info} aria-labelledby="first-outside-check">
+            <h2 id="first-outside-check">Someone outside the project tried the pilot</h2>
+            <p>
+              On November 15, a volunteer checked the Social Security retirement application path and found no issue.
+              We separately checked the main links. This was a manual check, not a connected AI submission or a public correction.
+              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
+                {" "}Read the first outside check
+              </a>.
+            </p>
+          </aside>
           <div className={styles.sectionHead}>
             <span className={styles.stepBubble} aria-hidden="true">↻</span>
             <div>
-              <h2>Current test results</h2>
-              <p>Refresh this page to check again. These counts aren&apos;t the number of Facebook comments or page visits.</p>
+              <h2>Connected pilot records</h2>
+              <p>Refresh the page to check for new activity.</p>
             </div>
           </div>
           {data ? (
@@ -101,8 +109,7 @@ export default async function PilotStatusPage() {
             </>
           ) : (
             <p className={styles.warning} role="alert">
-              The live counts are unavailable right now. No numbers are shown rather than guessing.
-              Please try refreshing this page.
+              We couldn’t retrieve the live counts. Try refreshing this page.
             </p>
           )}
           <div className={styles.info}>
@@ -122,17 +129,6 @@ export default async function PilotStatusPage() {
                 {" "}Read the source-checked, privacy-safe pilot review
               </a>.
             </p>
-            <p>
-              <strong>First outside manual check, November 15:</strong> One
-              non-owner participant emailed a personally checked Social Security
-              retirement application path. They found <strong>no defect</strong>,
-              and our separate official-source review confirms the main links.
-              This is a real manual participation milestone, <strong>not a registered AI
-              node or accepted public correction</strong>.
-              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
-                {" "}Read the privacy-safe first outside trial receipt
-              </a>.
-            </p>
           </div>
           <div className={styles.buttonRow}>
             <a className={styles.primary} href="/status">Check latest numbers</a>
@@ -140,12 +136,12 @@ export default async function PilotStatusPage() {
           </div>
           <hr className={styles.divider} />
           <h2>What counts as real impact?</h2>
-          <p>Registering is not completing a task. Submitting is not independent acceptance. And an accepted result isn&apos;t proof that someone actually used it or benefited from it. We track those separately and won&apos;t pretend otherwise.</p>
+          <p>We count registration when a test pass is created. A reviewer checks the evidence before a submission is accepted. To record a public benefit, we need separate evidence that someone used the work or that something changed for them.</p>
           <p className={styles.muted}>This page never displays names, emails, AI chat logs, private access tokens, task contents, or individual participant histories.</p>
         </section>
         <footer className={styles.footer}>
-          <span>Humanity Loop · Real work. Verified results.</span>
-          <span><Link href="/beta">Friend beta</Link> · <Link href="/">Homepage</Link></span>
+          <span>Humanity Loop</span>
+          <span><Link href="/start">Participation status</Link> · <Link href="/">Homepage</Link></span>
         </footer>
       </div>
     </main>

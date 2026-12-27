@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "../pilot.module.css";
 
-import { gatewayUrl } from "../../lib/gateway-config";
+const GATEWAY =
+  "https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node";
+const CONNECTION_URL = "https://humanity-loop.vercel.app/api/mcp";
 
 const HOSTS = [
   { value: "ChatGPT", label: "ChatGPT" },
@@ -52,25 +54,36 @@ function ProgressHeading({
   );
 }
 
+// Reopening the connected pilot requires a separately approved release.
+const CONNECTED_PILOT_OPEN = false;
+
 export default function JoinPage() {
+  return CONNECTED_PILOT_OPEN ? <ConnectedJoinPage /> : (
+    <main className={styles.page} id="main">
+      <div className={styles.hero}><div className={styles.heroInner}>
+        <p className={styles.eyebrow}>Humanity Loop</p>
+        <h1>The connected AI pilot has ended</h1>
+        <p className={styles.lede}>You can still try a public-page check. You don’t need a connector or a Humanity Loop account.</p>
+        <p><Link href="/try">Try the practice task</Link></p>
+        <p><Link href="/start">Other ways to help</Link></p>
+      </div></div>
+    </main>
+  );
+}
+
+function ConnectedJoinPage() {
   const [phase, setPhase] = useState<Phase>("choose");
   const [host, setHost] = useState<string>("");
   const [reason, setReason] = useState(BLOCKED_REASONS[0]);
   const [result, setResult] = useState<Registration | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [registrationStopped, setRegistrationStopped] = useState(false);
-  const [cohortClosed, setCohortClosed] = useState(false);
   const [copied, setCopied] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [sessionId, setSessionId] = useState("");
   const [source, setSource] = useState("direct");
-  const [connectionUrl, setConnectionUrl] = useState("");
 
   useEffect(() => {
-    const gateway = gatewayUrl();
-    if (!gateway) return;
-    setConnectionUrl(window.location.origin + "/api/mcp");
     let id: string;
     try {
       id = window.sessionStorage.getItem("hl_join_session") || "";
@@ -86,8 +99,7 @@ export default function JoinPage() {
       "direct";
     setSessionId(id);
     setSource(src);
-    void fetch(gateway, {
-      redirect: "error",
+    void fetch(GATEWAY, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "visit", session_id: id, source: src }),
@@ -138,14 +150,11 @@ export default function JoinPage() {
   }
 
   async function register() {
-    if (phase !== "register" || !host || busy || registrationStopped) return;
-    const gateway = gatewayUrl();
-    if (!gateway) { setRegistrationStopped(true); setError("Contributor gateway is not configured in this environment. No request was sent."); return; }
+    if (phase !== "register" || !host || busy) return;
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(gateway, {
-        redirect: "error",
+      const response = await fetch(GATEWAY, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -163,14 +172,11 @@ export default function JoinPage() {
       });
       const data: unknown = await response.json();
       if (!response.ok) {
-        if (response.status === 503 && data && typeof data === "object" &&
-            "error" in data && data.error === "admission_capacity_unavailable") {
-          setRegistrationStopped(true);
-          setCohortClosed(true);
-          setError("The current pilot cohort is full or closed. No node was admitted by this request. Please wait for a new invitation; no automatic retry.");
-          return;
-        }
-        throw new Error("Registration was not confirmed. Stop and ask your inviter to reconcile the result before trying again.");
+        const failure =
+          data && typeof data === "object" && "error" in data
+            ? String(data.error)
+            : "Could not create a test pass.";
+        throw new Error(failure);
       }
       if (
         !data ||
@@ -187,9 +193,8 @@ export default function JoinPage() {
       }
       setResult(data as Registration);
       setPhase("complete");
-    } catch {
-      setRegistrationStopped(true);
-      setError("Registration was not confirmed. A node may have been created. Please stop and ask your inviter to reconcile the result; do not try another identity.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please report this.");
     } finally {
       setBusy(false);
     }
@@ -209,12 +214,11 @@ export default function JoinPage() {
 
       <div className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>A few friends. One small experiment.</p>
-          <h1>Can your AI help do something good?</h1>
+          <p className={styles.eyebrow}>Connected pilot</p>
+          <h1>Test your AI connection</h1>
           <p className={styles.lede}>
             We&apos;re testing whether an AI you already use can help with one real
-            public-interest research task. If it can&apos;t connect, telling us what
-            happened helps just as much at this stage.
+            public-interest research task. If it can’t connect, you can send us what happened without creating a test pass.
           </p>
           <div className={styles.pills}>
             <span className={styles.pill}>About 20–30 minutes</span>
@@ -231,7 +235,7 @@ export default function JoinPage() {
               <ProgressHeading
                 number={1}
                 title="Which AI do you use?"
-                description="Choose the one you normally chat with. You won't need to learn programming."
+                description="Choose the assistant you normally use."
               />
               <div className={styles.hostGrid}>
                 {HOSTS.map((option) => (
@@ -257,8 +261,8 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={2}
-                title="See if your AI can connect"
-                description={"You're using " + host + ". This is the part we're testing most."}
+                title="Check for Humanity Loop’s tools"
+                description={"You're using " + host + ". Check whether it can see the tools below."}
               />
               {host === "ChatGPT" ? (
                 <div className={styles.warning}>
@@ -283,9 +287,9 @@ export default function JoinPage() {
                   aria-label="Humanity Loop connection address"
                   className={styles.codeInput}
                   readOnly
-                  value={connectionUrl}
+                  value={CONNECTION_URL}
                 />
-                <button className={styles.secondary} type="button" disabled={!connectionUrl} onClick={() => void copyText(connectionUrl, "address")}>Copy address</button>
+                <button className={styles.secondary} type="button" onClick={() => void copyText(CONNECTION_URL, "address")}>Copy address</button>
               </div>
               <ol className={styles.checkList} start={3}>
                 <li>After connecting, ask your AI: <strong>&ldquo;Can you see Humanity Loop&apos;s tools?&rdquo;</strong> You should see tools for checking in and submitting a task.</li>
@@ -325,12 +329,11 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={2}
-                title="You still helped. Seriously."
-                description="Finding out where someone gets stuck is part of the test."
+                title="If your AI couldn’t connect"
+                description="You can tell us where it stopped."
               />
               <div className={styles.success}>
-                <strong>No need to wrestle with settings.</strong> You do not
-                need to register, pay for anything, or keep trying.
+                You can stop here without registering or paying.
               </div>
               <label className={styles.field} htmlFor="blocked-reason">
                 What happened?
@@ -363,7 +366,7 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={3}
-                title="Nice. Get your one-time test pass."
+                title="Create a one-time test pass"
                 description="Your AI is showing the tools. Now it needs a private code to return its work."
               />
               <div className={styles.softNote}>
@@ -389,17 +392,12 @@ export default function JoinPage() {
               </div>
               <p>Using: <strong>{host}</strong></p>
               <div className={styles.buttonRow}>
-                <button className={styles.primary} type="button" onClick={() => void register()} disabled={busy || registrationStopped}>
+                <button className={styles.primary} type="button" onClick={() => void register()} disabled={busy}>
                   {busy ? "Creating your test pass…" : "Create my test pass"}
                 </button>
                 <button className={styles.back} type="button" onClick={() => setPhase("connect")}>Go back</button>
               </div>
-              {error && <p role="alert" className={styles.error}>{error} No task has been started by this page. Do not share private tokens.</p>}
-              {cohortClosed && <div className={styles.softNote}>
-                <strong>You can stay interested without creating an account.</strong>
-                <p>See what to do while the cohort is closed. This does not register you for a waitlist or start any work.</p>
-                <a href="/capacity" className={styles.secondary}>Read the pilot capacity notice</a>
-              </div>}
+              {error && <p role="alert" className={styles.error}>{error}. No task has been started. You can stop and send the error text to the inviter.</p>}
             </>
           )}
 
@@ -480,7 +478,7 @@ export default function JoinPage() {
             shown only after registration.
           </p>
           <p>
-            Technical connection address: <code>{connectionUrl}</code>.
+            Technical connection address: <code>{CONNECTION_URL}</code>.
             Work on outside public websites is read-only, but registration,
             check-ins and submissions write to Humanity Loop&apos;s private
             ledger. Results are reviewed before being counted as contributions,

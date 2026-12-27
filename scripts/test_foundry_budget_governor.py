@@ -101,6 +101,20 @@ class BudgetGovernorTests(unittest.TestCase):
             flags[omission] = False
             self.assertEqual(decide(snapshot, self.request, now=self.now, **flags).reason, expected)
 
+    def test_each_required_verification_must_be_literal_true(self):
+        snapshot = replace(self.snapshot, remaining_credits="400")
+        for field, reason in [
+            ("provider_spending_cap_verified", "provider_hard_stop_unverified"),
+            ("provider_cost_upper_bound_verified", "provider_cost_bound_unverified"),
+            ("atomic_lease_verified", "authoritative_atomic_lease_unverified"),
+        ]:
+            for value in (None, False, "", "false", "true", 0, 1, {}):
+                with self.subTest(field=field, value=value):
+                    flags = dict(self.all_verified, **{field:value})
+                    result = decide(snapshot, self.request, now=self.now, **flags)
+                    self.assertFalse(result.permitted)
+                    self.assertEqual(result.reason, reason)
+
     def test_bad_budgets_and_non_finite_values_denied(self):
         snapshot = replace(self.snapshot, remaining_credits="400")
         for ceiling in ("NaN", "Infinity", "-2", "0", "6"):

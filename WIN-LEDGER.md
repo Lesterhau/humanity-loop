@@ -103,3 +103,17 @@ Wins are evidence that the loop works and should be communicated accordingly.
 - **Scope limitations:** This is **ONE** correction across six language variants, not six wins. Separate OT-005 EITC prior-year list and CP27 mailing instructions remain unresolved. By November 22 English IRS guidance had already advanced to 2026 while the translations remained on explicitly 2025 figures; that new cross-year difference is **unadjudicated**, not proof of a repeat correction or defect.
 - **Follow-on monitoring:** Compare tax-year labeling and numeric parity on next targeted IRS update, rather than assuming all-year multilingual synchronization.
 - **MOTHER post status:** Candidate only; external publication requires separate review, no automatic announcement.
+
+## WIN-005 — IRS corrected the list of prior years for which the EITC can still be claimed
+- **Source Outcome Tracker item:** OT-005 (**partial case outcome**, not whole-case closure).
+- **Problem:** The IRS page on claiming the EITC listed tax year 2022, whose April 15, 2026 deadline had passed, and left out tax year 2025.
+- **Humanity Loop action:** Reported the page and both faults to the IRS on 2026-09-18. An independent recheck on 2026-11-10 found both still present.
+- **External actor:** Internal Revenue Service. No acknowledgment of the report was located.
+- **Verified change:** The [page](https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/how-to-claim-the-earned-income-tax-credit-eitc) now lists 2025, 2024 and 2023. The expired 2022 entry is gone. The page is dated December 22, 2026.
+- **Evidence / receipt:** [Before, report and after record](runtime/case-steward/ot005-2026-12-24-irs-eitc-prior-year-list-corrected.md).
+- **Date independently verified:** 2026-12-24 UTC.
+- **Attribution confidence:** **Low / unproven causation.** The report came before the correction, but this may be a routine annual update. Appropriate claim: "We reported an outdated IRS deadline list; the IRS later updated it."
+- **Potential public benefit:** People with an unclaimed 2025 credit can now see that year listed. No reader use or money recovered is known.
+- **Scope limitations:** One correction on one page, separate from WIN-004. The CP27 mailing instruction in OT-005 remains unresolved.
+- **Follow-on monitoring:** None routine. Reopen on regression.
+- **MOTHER post status:** Candidate only; external publication requires separate review.

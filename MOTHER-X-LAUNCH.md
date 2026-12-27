@@ -55,17 +55,19 @@ https://github.com/Lesterhau/humanity-loop
 
 ## Release decision and pilot gates
 
-**Full MOTHER rollout remains on HOLD** until the already established mobile plugin onboarding gate in `PROJECT-STATE.md` is satisfied, or the user explicitly authorizes a revised, genuinely bounded launch policy. Also address:
+**Full MOTHER rollout remains on HOLD.** The December 10 owner direction adds verified priority-host connector onboarding before paid verification, and compliant automated original X posting before the launch party. Preserve the already established mobile plugin onboarding gate in `PROJECT-STATE.md` unless the owner explicitly authorizes a revised, genuinely bounded launch policy. Test actual in-host onboarding and unattended opt-in runs with pause/revoke; do not equate a CLI handshake, registry listing, or manual posting path with readiness. The connected Houston pilot expired December 16, 2026; no enrollment or substitute assignment is authorized. Also address:
 
 1. **Safety/runtime:** Foundry P1 fail-open parsing, swallowed model failures and credit-disabled execution remain unresolved (issue #14 and #16); never promise autonomous Foundry delivery while it is stopped.
 2. **Trustworthy monitoring:** GitHub detector/watchdog proof exists, but the main ChatGPT hourly worker still lacks its canonical heartbeat (issue #15). Verify actual schedule and human notifications, not just green badges.
 3. **Functional intake/reply:** **October 21 supervised synthetic email pilot PASS:** one separate controlled sender emailed the existing MOTHER project address, message arrived intact, the assistant classified and sourced a Tier-0 answer while disregarding quoted adversarial instructions, and the sender inbox independently received the supervised answer in the same thread. Verified sanitized receipt: [`runtime/mother-pilot/2026-10-21-supervised-email.json`](runtime/mother-pilot/2026-10-21-supervised-email.json). **NOT YET PASSED:** unattended intake/triage, delivery SLA, real consenting adult participant, social X inbound replies, or mobile plugin. See [issue #17](https://github.com/Lesterhau/humanity-loop/issues/17). No open-ended automatic replies or sensitive individual cases before that gate.
-4. **Publication path and accountability:** An actual social account connection or authorized manual publication workflow, human-vetted first posts, clear AI disclosure, useful live issue/volunteer link, opt-out and error correction route.
+4. **Publication path and accountability:** A verified sanctioned automated original-posting workflow for X with actual required permissions, human-vetted first posts, clear AI disclosure, useful live participation route, opt-out, rollback and error correction. A manual workflow may prepare drafts, not establish launch-party readiness. AI replies require separate explicit written X approval. No spending, publication, or scheduler activation without required authorization.
 5. **Mobile user path:** Resolve OpenAI plugin issue #2; verify publication and mobile installation, successful public tool call and Add-a-Node onboarding; old challenge-token status does not count as acceptance.
 
-**Permitted before these gates:** private drafts, scenario testing, consent-based closed pilot with review, verifiable corrections and project-inbox issue follow-ups within the established governance. No unsupported full-network/reply promise. No public post, follower campaign or launch automation is authorized merely by having three drafts.
+**Permitted before these gates:** private drafts, scenario testing, verifiable corrections and project-inbox issue follow-ups within the established governance. No live pilot or new participant is implied. A future consent-based pilot requires separate approval. No unsupported full-network/reply promise. No public post, follower campaign or launch automation is authorized merely by having three drafts.
 
 Pilot draft receipts: Airtable X Queue records `rec0ciC3cGrNjErMJ`, `recwsjyihpC0zHlGQ`, `recF8ixOvZXdvSrfF`. All are `Draft`. No guarantee an unchanged draft is ready to publish on its eventual posting date; reverify sources and operational claims first.
+
+Paid blue check remains a separate owner decision, only after connector readiness and financial sustainability. If blue check precedes the verified automated original-posting path, the launch party waits for that path. Blue check does not authorize replying or prove impact.
 
 ## Publishing controls
 

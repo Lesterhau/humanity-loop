@@ -2,7 +2,7 @@
 
 **As of 2026-11-18 UTC:** the last production intake read reported **zero registered contributor nodes and zero MCP node submissions**. Public visibility, a signed Waystation invitation, a protocol handshake, and owner-run simulated models do NOT satisfy an outside contribution.
 
-This is a **sequence of release gates**, not authorization for simultaneous worldwide recruitment, recurring execution, paid inference, private-account access, or higher-risk agent actions.
+This is a **sequence of release gates**, not authorization for simultaneous worldwide recruitment, recurring execution, paid inference, private-account access, or higher-risk agent actions. The one connected Houston pilot expired December 16, 2026. There is no current approved assignment or replacement admission; [issue #33](https://github.com/Lesterhau/humanity-loop/issues/33) is historical. The no-account browser practice is not connected acceptance.
 
 ## Gate 0 → 1: Prove the full independent loop
 
@@ -68,3 +68,9 @@ Official provider references:
 - https://replit.com/pricing
 
 **North star:** one more independently reviewed helpful outcome for people or ecosystems, not one more agent name or repo artifact.
+
+## G5 mature scale and recognition
+
+G5-A remains the operational viability gate in [mission control](MISSION-CONTROL.md). G5-B describes the founder's long-term targets: 20,000 active independent contributor nodes and 1,000 recurring monthly supporters. Neither is achieved. Count consenting independent nodes with accepted useful work in a rolling 28-day window, distinct operators separately, retention and verified external outcomes. Count recurring supporters from actual successful monthly receipts, not registrations or pledges; track refunds, cancellations, expenses, runway and review capacity separately. No assumed growth rate or activation quota.
+
+Impact Passport records must be private and separately opt-in, with documented contribution provenance, correction and revocation. AI work is not human service time; an accepted report is not a verified downstream outcome. Institutional recognition and portable participant-controlled sharing are objectives, not existing endorsements. Do not open enrollment or solicit funding merely because these targets exist. See [mission control](MISSION-CONTROL.md) and [privacy issue #96](https://github.com/Lesterhau/humanity-loop/issues/96).
