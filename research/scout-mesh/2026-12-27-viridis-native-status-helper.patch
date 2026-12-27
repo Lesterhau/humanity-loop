@@ -1,0 +1,197 @@
+diff --git a/web/README.md b/web/README.md
+index 16a08d7..d2fd75b 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -26,6 +26,22 @@ Open http://127.0.0.1:4173/map. Local mode has one local owner, binds to loopbac
+ 
+ Alternatively `docker compose up --build` provides the same loopback-only workspace and a durable named volume. Docker execution has not been verified on this machine.
+ 
++## Native-status checklist for restoration planting
++
++This optional offline helper prepares the `species` and `native_status_source` fields of a restoration-planting treatment. It does not assess a species, verify a checklist's scope or establish site suitability.
++
++Start with a user-supplied regional checklist, such as a state flora or the [USDA PLANTS database](https://plants.usda.gov/). Check the geography, source date, reuse terms and native status before preparing a CSV with headers `name,native`. Use scientific names and literal `true` (native to the relevant region) or `false` (not native). The [USDA help](https://plants.usda.gov/assets/docs/PLANTS_Help_Document_2022.pdf#page=17) explains state searches; occurrence and broader regional native status are not proof of nativity in your state or site. Review them separately, do not auto-map unknown or ambiguous codes. Keep real checklists and planting data outside the repository.
++
++From `web/`, run:
++
++```sh
++node scripts/native-status.mjs planting.txt checklist.csv treatment-species.json "Regional checklist name" 2026-01-01
++```
++
++For a planting CSV with a header called `scientific_name`, add `--column scientific_name` at the end. Text input lists one scientific name per line. CSV supports quoted comma-separated fields. The helper trims leading/trailing whitespace and compares exact names; it does not guess synonyms, fuzzy-correct, or change case. It refuses invalid or conflicting checklist statuses, blank names, malformed rows, 0 or more than 200 planting entries, and any unmatched names (listed on stderr). It exits nonzero without creating an output when validation fails, and never overwrites a file. Known non-native species remain `native: false`. Provide the actual checklist date (YYYY-MM-DD); the supplied source name and date are recorded, not independently verified.
++
++Use the resulting fields only after checking the geographic provenance. See [dfm-core's native planting rule](../packages/dfm-core/README.md#native-old-growth-not-plantations); a corridor planting recorded with any non-native species is not permitted by that rule. No claim is made about field ecology or regulatory compliance.
++
+ ## Hosted private website
+ 
+ The current Sites deployment serves a bundled Worker with a D1 database. Authentication uses the platform's authenticated user ID, and every API query is scoped to that owner. Mutations require a same-origin JSON request. The original informational website and mapping UI are preserved. Sites applies the committed Drizzle migrations before deployment. Never expose the Worker through a route that bypasses the Sites authenticated gateway or trusts browser-supplied identity headers.
+diff --git a/web/scripts/native-status.mjs b/web/scripts/native-status.mjs
+new file mode 100644
+index 0000000..1f097a3
+--- /dev/null
++++ b/web/scripts/native-status.mjs
+@@ -0,0 +1,99 @@
++#!/usr/bin/env node
++import {readFile, writeFile} from 'node:fs/promises';
++import {pathToFileURL} from 'node:url';
++
++// Strict comma-separated records, including quoted fields, doubled quotes and CRLF.
++// Reject malformed input rather than interpreting a shifted column as native status.
++export function parseCsv(text) {
++  const rows = [];
++  let row = [], field = '', state = 'start';
++  const finishField = () => { row.push(field); field = ''; state = 'start'; };
++  const finishRow = () => { finishField(); rows.push(row); row = []; };
++  text = text.replace(/^\uFEFF/, '');
++  for (let i = 0; i < text.length; i++) {
++    const c = text[i];
++    if (state === 'quoted') {
++      if (c === '"') {
++        if (text[i+1] === '"') { field += '"'; i++; }
++        else state = 'closed';
++      } else field += c;
++      continue;
++    }
++    if (c === ',') { finishField(); continue; }
++    if (c === '\n' || c === '\r') {
++      if (c === '\r' && text[i+1] === '\n') i++;
++      finishRow(); continue;
++    }
++    if (c === '"' && state === 'start') { state = 'quoted'; continue; }
++    if (state === 'closed' || c === '"') throw Error('Malformed CSV quoting.');
++    field += c; state = 'bare';
++  }
++  if (state === 'quoted') throw Error('Unterminated CSV quoted field.');
++  if (row.length || field.length || state !== 'start') finishRow();
++  return rows;
++}
++
++function columnRows(text, columns) {
++  const [header, ...rows] = parseCsv(text);
++  if (!header || !rows.length) throw Error('CSV must contain a header and data.');
++  const keys = header.map(x => x.trim());
++  if (new Set(keys).size !== keys.length || keys.some(x => !x)) throw Error('Duplicate or blank CSV header.');
++  const indices = columns.map(key => {
++    const i = keys.indexOf(key);
++    if (i < 0) throw Error('Missing CSV column: ' + key);
++    return i;
++  });
++  return rows.map((row,i) => {
++    if (row.length !== keys.length) throw Error('Wrong number of fields on CSV record ' + (i+2));
++    return indices.map(j => row[j].trim());
++  });
++}
++
++function validName(name) {
++  // Trim only the boundary; no case, spelling, synonym or Unicode match inference.
++  if (!name || /[\u0000-\u001f\u007f]/.test(name)) throw Error('Blank or invalid species name.');
++  return name;
++}
++
++export function plantingNames(text, csvColumn) {
++  text = text.replace(/^\uFEFF/, '');
++  const names = csvColumn === undefined
++    ? text.replace(/(?:\r\n|\n|\r)$/, '').split(/\r\n|\n|\r/).map(s => s.trim())
++    : columnRows(text, [csvColumn]).map(([name]) => name);
++  if (names.length < 1 || names.length > 200) throw Error('Planting list must contain 1–200 entries.');
++  return names.map(validName);
++}
++
++export function nativeStatus(planting, checklistText, source, date) {
++  if (!source || source !== source.trim() || /[\u0000-\u001f\u007f]/.test(source)) throw Error('Provide a nonblank checklist name.');
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Provide the checklist date as YYYY-MM-DD.');
++  const time = new Date(date + 'T00:00:00Z');
++  if (!Number.isFinite(time.getTime()) || time.toISOString().slice(0,10) !== date) throw Error('Invalid checklist date.');
++  if (!Array.isArray(planting) || !planting.length || planting.length > 200) throw Error('Planting list must contain 1–200 entries.');
++  const checklist = new Map();
++  for (const [name, status] of columnRows(checklistText, ['name','native'])) {
++    validName(name);
++    if (status !== 'true' && status !== 'false') throw Error('Checklist status must be true or false for ' + name);
++    const native = status === 'true';
++    if (checklist.has(name) && checklist.get(name) !== native) throw Error('Conflicting checklist status for ' + name);
++    checklist.set(name, native);
++  }
++  const names = planting.map(validName);
++  const unmatched = [...new Set(names.filter(name => !checklist.has(name)))];
++  if (unmatched.length) throw Error('Unmatched scientific names:\n' + unmatched.map(name => '- ' + name).join('\n'));
++  return {species: names.map(name => ({name, native: checklist.get(name)})), native_status_source: source + ' (' + date + ')'};
++}
++
++const usage = 'Usage: node scripts/native-status.mjs PLANTING CHECKLIST.csv OUTPUT.json CHECKLIST_NAME YYYY-MM-DD [--column CSV_COLUMN]';
++export async function run(args) {
++  if (args.length !== 5 && (args.length !== 7 || args[5] !== '--column' || !args[6])) throw Error(usage);
++  const [planting, checklist, output, source, date] = args;
++  const [plantingText, checklistText] = await Promise.all([readFile(planting,'utf8'), readFile(checklist,'utf8')]);
++  const result = nativeStatus(plantingNames(plantingText, args[6]), checklistText, source, date);
++  // Exclusive create: validation failures leave no potentially safe-looking partial result.
++  await writeFile(output, JSON.stringify(result,null,2)+'\n', {flag:'wx'});
++}
++if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
++  try { await run(process.argv.slice(2)); }
++  catch (e) { console.error(e.message); process.exitCode = 1; }
++}
+diff --git a/web/tests/native-status.test.mjs b/web/tests/native-status.test.mjs
+new file mode 100644
+index 0000000..5ffb872
+--- /dev/null
++++ b/web/tests/native-status.test.mjs
+@@ -0,0 +1,59 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtemp, writeFile, readFile, access, rm} from 'node:fs/promises';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {spawnSync} from 'node:child_process';
++import {fileURLToPath} from 'node:url';
++import {nativeStatus, plantingNames, parseCsv} from '../scripts/native-status.mjs';
++
++const checklist = 'name,native\nFictiona alba,true\nFictiona rubra,false\n';
++const convert = names => nativeStatus(names, checklist, 'Fictional regional checklist', '2026-01-01');
++test('exact matches return recorded booleans and source date in planting order', () => {
++  assert.deepEqual(convert(['Fictiona rubra','Fictiona alba']),{
++    species:[{name:'Fictiona rubra',native:false},{name:'Fictiona alba',native:true}],
++    native_status_source:'Fictional regional checklist (2026-01-01)'
++  });
++});
++test('text, BOM, CRLF and CSV column with quotes, commas and embedded newlines', () => {
++  assert.deepEqual(plantingNames('\uFEFFFictiona alba\r\nFictiona rubra\r\n'),['Fictiona alba','Fictiona rubra']);
++  assert.deepEqual(plantingNames('scientific,notes\r\n"Fictiona alba","a, ""b""\r\nc"\r\n','scientific'),['Fictiona alba']);
++});
++test('unmatched, including case and spelling differences, are all reported', () => {
++  assert.throws(()=>convert(['fictiona alba','Fictiona albo','Fictiona alba']), e=>/fictiona alba/.test(e.message)&&/Fictiona albo/.test(e.message));
++});
++test('conflicting duplicates, blanks, unknown statuses and malformed rows fail', () => {
++  for (const csv of [checklist+'Fictiona alba,false\n', 'name,native\n,true\n', 'name,native\nFictiona alba,unknown\n','name,native\nFictiona alba,TRUE\n','name,native\nFictiona alba,\n','name,native\nFictiona alba,true,extra\n','name,name,native\nFictiona alba,Fictiona alba,true\n']) {
++    assert.throws(()=>nativeStatus(['Fictiona alba'],csv,'Fictional','2026-01-01'));
++  }
++  assert.throws(()=>parseCsv('"name"junk,native'));
++  assert.throws(()=>parseCsv('"unclosed'));
++  assert.throws(()=>plantingNames('name,label\nFictiona alba,a\n','missing'));
++  assert.throws(()=>plantingNames('Fictiona alba\n\nFictiona rubra'));
++});
++test('same exact duplicate status does not infer a new value', () => {
++  assert.equal(nativeStatus(['Fictiona alba'],checklist+'Fictiona alba,true\n','Fictional','2026-01-01').species[0].native,true);
++});
++test('source and date validated; species list count constrained', () => {
++  assert.throws(()=>nativeStatus(['Fictiona alba'],checklist,'','2026-01-01'));
++  assert.throws(()=>nativeStatus(['Fictiona alba'],checklist,'Fictional','2026-02-30'));
++  assert.throws(()=>convert([]));
++  assert.throws(()=>convert(Array(201).fill('Fictiona alba')));
++  assert.equal(convert(Array(200).fill('Fictiona alba')).species.length,200);
++});
++test('CLI emits exact JSON, refuses partial output or overwriting existing file', async () => {
++  const dir=await mkdtemp(join(tmpdir(),'dfm-native-test-'));
++  try {
++    const plant=join(dir,'plant.txt'), table=join(dir,'check.csv'), output=join(dir,'out.json'), fail=join(dir,'fail.json');
++    const cli=fileURLToPath(new URL('../scripts/native-status.mjs',import.meta.url));
++    const run=out=>spawnSync(process.execPath,[cli,plant,table,out,'Fictional regional checklist','2026-01-01'],{encoding:'utf8'});
++    await writeFile(plant,'Fictiona alba\nFictiona rubra\n');await writeFile(table,checklist);
++    const first=run(output);assert.equal(first.status,0,first.stderr);
++    assert.deepEqual(JSON.parse(await readFile(output,'utf8')),convert(['Fictiona alba','Fictiona rubra']));
++    await writeFile(plant,'Fictiona alba\nFictiona unknown\n');
++    const bad=run(fail);assert.notEqual(bad.status,0);assert.match(bad.stderr,/Fictiona unknown/);await assert.rejects(access(fail));
++    await writeFile(plant,'Fictiona alba\n');
++    assert.notEqual(run(output).status,0);
++    assert.deepEqual(JSON.parse(await readFile(output,'utf8')),convert(['Fictiona alba','Fictiona rubra']));
++  } finally {await rm(dir,{recursive:true,force:true});}
++});

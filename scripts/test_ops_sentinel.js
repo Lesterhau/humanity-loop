@@ -102,3 +102,50 @@ test("known Europe PMC coverage gaps remain visible without a false outage",() =
   assert.equal(result.status,"healthy");
   assert.match(result.checks.find(x=>x.name==="Evidence Integrity Backup").detail,/2 known index coverage gap/);
 });
+
+test("a worker warning that changes cause refreshes the open issue", () => {
+  const old = new Date(NOW-7*3600000).toISOString();
+  const worker = [
+    null,
+    {schemaVersion:1,runAt:old,status:"worked",lastVerifiedAt:old},
+    {schemaVersion:1,runAt:fresh,status:"blocked"},
+    {schemaVersion:1,runAt:fresh,status:"worked"},
+    {schemaVersion:1,runAt:fresh,status:"worked",lastVerifiedAt:new Date(NOW-34*3600000).toISOString()},
+    {schemaVersion:1,runAt:"invalid",status:"worked"}
+  ];
+  const snapshots = worker.map(w => s.evaluate(NOW,fixture({[s.WORKER]:w})));
+  const reasons=snapshots.map(r=>r.checks.at(-1).reason);
+  assert.deepEqual(reasons,["heartbeat_missing","heartbeat_stale","worker_reported_blocked","success_evidence_missing","success_evidence_stale","heartbeat_invalid"]);
+  assert.ok(snapshots.every(r=>r.status==="warning"));
+  assert.equal(new Set(snapshots.map(r=>r.fingerprint)).size,snapshots.length);
+});
+
+test("the same stale heartbeat does not churn the alert by aging", () => {
+  const old = new Date(NOW-7*3600000).toISOString();
+  const read = fixture({[s.WORKER]:{schemaVersion:1,runAt:old,status:"worked",lastVerifiedAt:old}});
+  const previous=s.evaluate(NOW,read);
+  const later=s.evaluate(NOW+60000,read);
+  assert.equal(previous.fingerprint,later.fingerprint);
+});
+
+test("an open legacy Evidence Integrity warning refreshes once without repeat notices", () => {
+  const crypto = require("node:crypto");
+  const path = s.CHECKS.find(x => x[0] === "Evidence Integrity Backup")[1];
+  const partial = {runAt:fresh,status:"partial",candidateFindingsCount:0,candidateFindings:[],
+    failuresCount:2,failures:Array.from({length:2},()=>({stage:"network"})),
+    coverageGapsCount:9,coverageGaps:Array.from({length:9},()=>({stage:"not_indexed"}))};
+  const read = fixture({[path]:partial});
+  const first = s.evaluate(NOW,read);
+  const legacySignature = first.checks.map(x => x.reason && x.path !== path ? [x.name,x.status,x.reason] : [x.name,x.status]);
+  const legacyFingerprint = crypto.createHash("sha256").update(JSON.stringify(legacySignature)).digest("hex").slice(0,12);
+  const marker = fingerprint => "<!-- sentinel:" + fingerprint + " -->";
+  const oldIssue = {state:"open",body:"Old wording\n" + marker(legacyFingerprint)};
+  const needsRefresh = (issue, report) => report.status !== "healthy" && issue.state === "open" && !issue.body.includes(marker(report.fingerprint));
+  assert.equal(first.status,"warning");
+  assert.match(s.alertBody(first),/2 source failure\(s\) and 9 known index coverage gap\(s\)/);
+  assert.equal(needsRefresh(oldIssue,first),true);
+  oldIssue.body=s.alertBody(first);
+  assert.equal(needsRefresh(oldIssue,s.evaluate(NOW+60000,read)),false);
+  const differentCounts = {...partial,failuresCount:1,failures:partial.failures.slice(0,1)};
+  assert.equal(needsRefresh(oldIssue,s.evaluate(NOW+60000,fixture({[path]:differentCounts}))),false);
+});

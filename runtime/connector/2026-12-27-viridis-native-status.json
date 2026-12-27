@@ -1,0 +1,68 @@
+{
+  "run_id": "connector-2026-12-27-viridis-native-status",
+  "timestamp": "2026-12-27T02:41:54Z",
+  "candidate": {
+    "name": "Viridis / Dendritic Forest Model",
+    "public_source": "https://github.com/jdhart81/hdfm-framework/issues/49",
+    "verification": "Public open maintainer request; issue open and unassigned at review; no overlapping implementation found. Repository MIT-licensed."
+  },
+  "explicit_need": {
+    "needs": [
+      "Offline native-status checklist helper for planting lists, documented regional source, source dates and unmatched species; no inferred status."
+    ],
+    "source": "https://github.com/jdhart81/hdfm-framework/issues/49"
+  },
+  "matched_resources": [
+    {
+      "name": "Humanity Loop technical contribution",
+      "source": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.patch",
+      "fit": "Three-file implementation, documentation and fictional test fixtures against exact public upstream revision."
+    }
+  ],
+  "action": {
+    "type": "prepared_external_code_contribution",
+    "stage": "DELIVERED",
+    "upstream_base": "bcbac212ed522f67a93a3fb1fdee9f509cb29ab5",
+    "patch_sha256": "ea5cb20e5ace4ce5fe30953b5978a69abd6a895d4c439b1a728f8207b49b8466",
+    "evidence": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.md",
+    "verification": [
+      "Independent patch review PASS; seven new tests passed twice",
+      "Exact pinned local upstream checkout: npm ci exit 0; npm test 40/40 passed; npm run build exit 0; git diff --check passed, Node v24.24.0.",
+      "Vendored dfm-core 0.4.17 package pin and extracted archive parity passed; fictional watershed CLI analysis exited 0, seven data warnings and geometric-screening-only designation; output SHA256 1d5c4a840b8443227595d143c83494e4e7585b4ae6d2ca01dc34fb51d153f4ae.",
+      "Upstream web workspace CI-equivalent scope passed on Node 24, not CI Node 22. Other CI jobs are untested."
+    ],
+    "verified": true,
+    "external_delivered": true,
+    "external_accepted": false,
+    "delivery": {
+      "timestamp": "2026-12-27T04:05:24Z",
+      "method": "Owner-authorized public issue comment with exact tested patch, AI disclosure and Ryan Lester byline; not a signed-off PR or DCO certification.",
+      "url": "https://github.com/jdhart81/hdfm-framework/issues/49#issuecomment-8111457154",
+      "verified_readback": true
+    }
+  },
+  "tenth_man": {
+    "fatal_flaws": [],
+    "manageable_risks": [
+      "Regional checklists do not establish local native status everywhere.",
+      "Unmatched names may obscure input gaps.",
+      "Upstream contribution requires authentic DCO sign-off; no agent may add a human sign-off."
+    ],
+    "mitigations": [
+      "No guessed status, no partial output for unmatched taxa; input source and dates required, fictional test data only.",
+      "Share patch for maintainer review by authorized issue comment; hold signed fork/PR until personal sign-off. No inferred ecological benefits."
+    ]
+  },
+  "safety": {
+    "decision": "DELIVERED_FOR_REVIEW_HOLD_SIGNED_PR",
+    "reason": "Owner authorized sharing tested contribution on existing upstream issue. Actual fork/PR remains subject to authentic personal DCO sign-off; no agent sign-off.",
+    "contribution_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/CONTRIBUTING.md",
+    "agent_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/AGENTS.md",
+    "new_spending": false,
+    "external_writes": true
+  },
+  "next_review": "Substantive maintainer response, actual upstream implementation change, or ordinary follow-up on or after 2026-12-29 UTC; no duplicate outreach.",
+  "stale_threshold": null,
+  "outcome_status": "delivered-awaiting-maintainer-review",
+  "success_condition": "External maintainer accepts or independently verifies useful adoption of the requested helper. No outcome, win, or G2 credit yet."
+}

@@ -68,6 +68,33 @@ class SourceCandidateTests(unittest.TestCase):
         self.assertTrue(r["language_competence_required"])
         self.assertEqual(len(r["observations"]),2)
 
+    def test_one_language_cannot_stand_in_for_a_bilingual_source_packet(self):
+        t,p=fixture("US")
+        p["observations"]=[obs for obs in p["observations"] if obs["language"]=="en"]
+        r=self.check("US",raw=p,task=t)
+        self.assertEqual(r["source_candidate_coverage"], {"en":"candidate","es":"missing"})
+        self.assertFalse(r["candidate_present_in_every_required_language"])
+        self.assertFalse(r["eligible_for_win_ledger"])
+
+    def test_blocked_and_uncertain_observations_do_not_complete_language_coverage(self):
+        for status in ("source_blocked","uncertain"):
+            t,p=fixture("US")
+            for obs in p["observations"]:
+                if obs["language"]=="es":
+                    obs["status"]=status
+            with self.subTest(status=status):
+                r=self.check("US",raw=p,task=t)
+                self.assertEqual(r["source_candidate_coverage"],{"en":"candidate","es":status})
+                self.assertFalse(r["candidate_present_in_every_required_language"])
+
+    def test_full_candidate_coverage_is_still_not_source_verification(self):
+        t,p=fixture("US")
+        r=offline_review_plan(t,p)["source_candidate"]
+        self.assertEqual(r["source_candidate_coverage"],{"en":"candidate","es":"candidate"})
+        self.assertTrue(r["candidate_present_in_every_required_language"])
+        self.assertFalse(r["externally_verified"])
+        self.assertFalse(r["eligible_for_win_ledger"])
+
     def test_country_and_case_cannot_be_swapped(self):
         for change in [{"country":"US"},{"case_id":"OT-003"},{"languages":["en","es"]}]:
             t,p=fixture("PK")
@@ -89,6 +116,30 @@ class SourceCandidateTests(unittest.TestCase):
         p["observations"][0]["source_url"]="https://127.0.0.1/internal"
         with self.assertRaisesRegex(ValueError,"numeric_source_host_forbidden"):
             validate_source_packet(p,t,now=NOW)
+
+    def test_control_characters_and_fragments_rejected_even_if_task_lists_url(self):
+        for suffix, error in [("\n", "control_character_in_source_url"),
+                              ("\r", "control_character_in_source_url"),
+                              ("\t", "control_character_in_source_url"),
+                              ("#", "fragment_in_source_url_forbidden"),
+                              ("#access_token=secret", "fragment_in_source_url_forbidden")]:
+            t,p=fixture("PK")
+            url=p["observations"][0]["source_url"]+suffix
+            p["observations"][0]["source_url"]=url
+            t["public_source_urls"].append(url)
+            with self.subTest(suffix=repr(suffix)), self.assertRaisesRegex(ValueError,error):
+                validate_source_packet(p,t,now=NOW)
+
+    def test_encoded_hash_remains_literal_source_url_data(self):
+        for suffix in ("%23", "?label=%23"):
+            t,p=fixture("PK")
+            url=p["observations"][0]["source_url"]+suffix
+            p["observations"][0]["source_url"]=url
+            t["public_source_urls"].append(url)
+            with self.subTest(suffix=suffix):
+                r=validate_source_packet(p,t,now=NOW)
+                self.assertEqual(r["observations"][0]["source_url"],url)
+                self.assertFalse(r["externally_verified"])
 
     def test_future_timestamp_rejected(self):
         t,p=fixture("PK")

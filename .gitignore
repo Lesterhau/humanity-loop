@@ -1,1 +1,5 @@
 PROMPTS.md
+node_modules/
+.next/
+*.tsbuildinfo
+__pycache__/

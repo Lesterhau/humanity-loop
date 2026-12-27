@@ -44,7 +44,13 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
       out.detail = "No fresh receipt for " + age.toFixed(1) + " hours (limit " + limitHours + ")";
     } else if ((r.failuresCount || 0) > 0 || r.status === "failed") {
       out.status = "warning";
-      out.detail = "Latest run recorded " + (r.failuresCount || 0) + " source or coverage gap(s)";
+      if (path.includes("evidence-integrity-backup")) {
+        // A stable reason refreshes legacy warning wording once, without count-based notification churn.
+        out.reason = "evidence_source_failure_and_index_coverage_v1";
+        out.detail = "Latest run recorded " + r.failuresCount + " source failure(s) and " + r.coverageGapsCount + " known index coverage gap(s)";
+      } else {
+        out.detail = "Latest run recorded " + (r.failuresCount || 0) + " source or coverage gap(s)";
+      }
     } else {
       out.detail = "Receipt " + r.runAt + " (" + age.toFixed(1) + "h old)" +
         (path.includes("evidence-integrity-backup") && r.coverageGapsCount > 0 ?
@@ -57,10 +63,11 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
   return out;
 }
 function heartbeatCheck(nowMs, read = readJSON) {
-  const out = { name: "ChatGPT hourly worker", path: WORKER, status: "ok", detail: "" };
+  const out = { name: "ChatGPT hourly worker", path: WORKER, status: "ok", reason: "fresh_self_report", detail: "" };
   let r;
   try { r = read(WORKER); } catch (_) {
     out.status = nowMs < GRACE_END ? "info" : "warning";
+    out.reason = "heartbeat_missing";
     out.detail = "No verifiable heartbeat. This does not prove that the worker stopped.";
     return out;
   }
@@ -70,6 +77,7 @@ function heartbeatCheck(nowMs, read = readJSON) {
     if (age < -5 / 60) throw Error("future time");
     if (age > 6) {
       out.status = "warning";
+      out.reason = "heartbeat_stale";
       out.detail = "Last reported activity " + age.toFixed(1) + "h ago; cannot verify current worker health.";
     } else {
       out.detail = "Heartbeat " + age.toFixed(1) + "h ago; does not independently prove productivity.";
@@ -79,19 +87,22 @@ function heartbeatCheck(nowMs, read = readJSON) {
       if (verifiedAge < -5 * 60000) throw Error("future success time");
       if (verifiedAge > 30 * 3600000 && out.status === "ok") {
         out.status = "warning";
+        out.reason = "success_evidence_stale";
         out.detail = "No independently confirmed action reported by worker in over 30h.";
       }
     }
     if (!r.lastVerifiedAt && nowMs > GRACE_END + 86400000 && out.status === "ok") {
       out.status = "warning";
+      out.reason = "success_evidence_missing";
       out.detail = "Worker reports activity but has supplied no independent success evidence.";
     }
-    if (r.status === "blocked" && out.status === "ok") {
+    if (r.status === "blocked" && age <= 6) {
       out.status = "warning";
+      out.reason = "worker_reported_blocked";
       out.detail = "Worker explicitly reported blocked activity; inspect underlying failure.";
     }
   } catch (e) {
-    out.status = "warning"; out.detail = "Invalid hourly-worker heartbeat; activity not verified.";
+    out.status = "warning"; out.reason = "heartbeat_invalid"; out.detail = "Invalid hourly-worker heartbeat; activity not verified.";
   }
   return out;
 }
@@ -100,7 +111,9 @@ function evaluate(nowMs = Date.now(), read = readJSON) {
   checks.push(heartbeatCheck(nowMs, read));
   const status = checks.some(x => x.status === "critical") ? "critical" :
     checks.some(x => x.status === "warning") ? "warning" : "healthy";
-  const signature = checks.map(x => [x.name, x.status]);
+  // An actionable worker-state change should refresh the alert even at the same severity.
+  // Do not include elapsed hours or timestamps; an unchanged state must not churn.
+  const signature = checks.map(x => x.reason ? [x.name, x.status, x.reason] : [x.name, x.status]);
   const fingerprint = crypto.createHash("sha256").update(JSON.stringify(signature)).digest("hex").slice(0, 12);
   return {
     schemaVersion: 1, runAt: new Date(nowMs).toISOString(), status, fingerprint, checks,
