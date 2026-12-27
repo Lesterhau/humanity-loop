@@ -1,6 +1,7 @@
 """Offline checks: these tests MUST NOT call an AI provider or external API."""
 import unittest
 from dataclasses import replace
+from decimal import Inexact, localcontext
 from datetime import datetime, timedelta, timezone
 
 from foundry_budget_governor import (
@@ -274,6 +275,41 @@ class BudgetGovernorTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.assertFalse(deterministic_only(task_id=bad).permitted)
         self.assertFalse(deterministic_only(task_id="safe", external_actions=0).permitted)
+
+    def test_sub_reserve_balance_cannot_round_up(self):
+        snapshot = replace(self.snapshot, remaining_credits="350.999999999999999999999999999999999999")
+        decision = decide(snapshot, self.request, now=self.now, **self.all_verified)
+        self.assertEqual(decision.reason, "protected_reserve")
+        exact_reserve = replace(snapshot, remaining_credits="350")
+        tiny = replace(self.request, max_total_credits="1e-28")
+        self.assertEqual(decide(exact_reserve, tiny, now=self.now, **self.all_verified).reason,
+                         "protected_reserve")
+
+    def test_ambient_context_cannot_change_credit_decision(self):
+        with localcontext() as context:
+            context.prec = 2
+            context.Emax = 1
+            context.Emin = -1
+            context.traps[Inexact] = True
+            snapshot = replace(self.snapshot, remaining_credits="350.999")
+            self.assertEqual(decide(snapshot, self.request, now=self.now, **self.all_verified).reason,
+                             "protected_reserve")
+            valid = replace(snapshot, remaining_credits="351.000000000001")
+            result = decide(valid, self.request, now=self.now, **self.all_verified)
+            self.assertTrue(result.permitted)
+            self.assertEqual(result.remaining_after_ceiling, "350.000000000001")
+
+    def test_extreme_exponents_or_coefficients_fail_closed(self):
+        snapshot = replace(self.snapshot, remaining_credits="400")
+        for bad in ("1e1000000", "1e-1000000", "4" * 65, "0" * 129, "garbage"):
+            with self.subTest(value=bad):
+                self.assertEqual(decide(replace(snapshot, remaining_credits=bad), self.request,
+                                        now=self.now, **self.all_verified).reason, "invalid_credit_budget")
+                self.assertEqual(decide(snapshot, replace(self.request, max_total_credits=bad),
+                                        now=self.now, **self.all_verified).reason, "invalid_credit_budget")
+                self.assertEqual(decide(snapshot, self.request, now=self.now,
+                                        config=GovernorConfig(reserve_credits=bad),
+                                        **self.all_verified).reason, "unsafe_governor_override")
 
     def test_deterministic_path_can_skip_model_cost_but_not_scope_controls(self):
         self.assertTrue(deterministic_only(task_id="approved_tier0").permitted)

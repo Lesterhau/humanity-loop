@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 from typing import Optional
 
 
@@ -28,13 +28,8 @@ class AccountSnapshot:
     source: str
 
     def parsed_balance(self) -> Decimal:
-        if not isinstance(self.remaining_credits, str):
-            raise ValueError("Invalid credit balance")
-        try:
-            result = Decimal(self.remaining_credits)
-        except (InvalidOperation, ValueError, TypeError):
-            raise ValueError("Invalid credit balance")
-        if not result.is_finite() or result < 0:
+        result = _decimal_str(self.remaining_credits)
+        if result < 0:
             raise ValueError("Invalid credit balance")
         return result
 
@@ -92,14 +87,19 @@ def _bounded_int(value: object, low: int, high: int) -> bool:
 
 
 def _decimal_str(value: object) -> Decimal:
-    if not isinstance(value, str):
-        raise ValueError("Money must be a decimal string, not a float/bool")
+    if not isinstance(value, str) or len(value) > 128:
+        raise ValueError("Money must be a bounded decimal string")
     try:
-        result = Decimal(value)
+        # Independent context also prevents ambient traps from parsing malformed data.
+        with localcontext(Context(prec=256, Emin=-999, Emax=999, traps=[InvalidOperation])):
+            result = Decimal(value)
     except (InvalidOperation, ValueError, TypeError):
         raise ValueError("Invalid decimal value")
     if not result.is_finite():
         raise ValueError("Non-finite decimal")
+    parts = result.as_tuple()
+    if len(parts.digits) > 64 or not -64 <= parts.exponent <= 64:
+        raise ValueError("Decimal precision or exponent out of bounds")
     return result
 
 
@@ -184,7 +184,12 @@ def decide(
         return deny("invalid_credit_budget")
     if reserve < MINIMUM_RESERVE or cap <= 0 or cap > MAXIMUM_CREDIT_COST or ceiling <= 0 or ceiling > cap:
         return deny("credit_run_limit")
-    if balance - ceiling < reserve:
+    # With <=64 coefficient digits and exponents in [-64, 64], the
+    # aligned difference needs at most 193 digits. Do not let the caller's
+    # decimal context round a sub-reserve balance up to the minimum.
+    with localcontext(Context(prec=256, Emin=-999, Emax=999, traps=[InvalidOperation])):
+        remaining = balance - ceiling
+    if remaining < reserve:
         return deny("protected_reserve")
     if provider_spending_cap_verified is not True:
         return deny("provider_hard_stop_unverified")
@@ -192,7 +197,7 @@ def decide(
         return deny("provider_cost_bound_unverified")
     if atomic_lease_verified is not True:
         return deny("authoritative_atomic_lease_unverified")
-    return Admission(True, "eligible_for_atomic_reservation", str(balance - ceiling))
+    return Admission(True, "eligible_for_atomic_reservation", str(remaining))
 
 
 def deterministic_only(*, task_id: str, external_actions: bool = False) -> Admission:
