@@ -192,7 +192,7 @@ It provides:
 - event history;
 - read-only snapshot data for active agents, current tasks, recent outcomes, failures, and usage.
 
-`scripts/foundry_status_api.py` exposes a minimal read-only JSON status surface for serialized snapshots.
+`scripts/foundry_status_api.py` exposes a minimal read-only JSON status surface for serialized snapshots. `/` and `/status` return HTTP 200 with the six snapshot collections only when the serialized reference snapshot is readable and structurally valid (including a genuinely empty snapshot). Missing, unreadable, or invalid snapshots return HTTP 503 with a fixed `snapshot_unavailable` error; they must not be treated as zero workload or activity. `/health` is process liveness only and does not verify snapshot freshness, authority, or availability.
 
 Regression coverage lives in `scripts/test_foundry_control_plane.py`, including a complete bounded task flow through:
 Scout → Verify → Assign → Build/Act → Dissent → Safety → Revision → Outcome.

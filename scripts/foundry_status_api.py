@@ -9,6 +9,23 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
+SNAPSHOT_FIELDS = frozenset({
+    "active_agents", "current_tasks", "recent_outcomes", "failures", "usage", "events",
+})
+
+
+def snapshot_body(path: Path) -> bytes:
+    """Serialize the existing reference snapshot shape, never fabricated counts."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or set(payload) != SNAPSHOT_FIELDS:
+        raise ValueError("invalid snapshot fields")
+    if any(not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows)
+           for rows in payload.values()):
+        raise ValueError("invalid snapshot collections")
+    # Refuse JSON-incompatible nonfinite numbers rather than serve a broken body.
+    return json.dumps(payload, allow_nan=False).encode()
+
+
 class StatusHandler(BaseHTTPRequestHandler):
     state_path: Path
 
@@ -17,22 +34,18 @@ class StatusHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
+        status = 200
         if self.path == "/health":
-            payload = {"ok": True}
+            # Process liveness only; this does not attest to snapshot availability.
+            body = json.dumps({"ok": True}).encode()
         else:
             try:
-                payload = json.loads(self.state_path.read_text())
-            except FileNotFoundError:
-                payload = {
-                    "active_agents": [],
-                    "current_tasks": [],
-                    "recent_outcomes": [],
-                    "failures": [],
-                    "usage": [],
-                    "events": [],
-                }
-        body = json.dumps(payload, default=str).encode()
-        self.send_response(200)
+                body = snapshot_body(self.state_path)
+            except (OSError, ValueError):
+                # Do not expose local paths, parse details, or invented empty counts.
+                status = 503
+                body = json.dumps({"ok": False, "error": "snapshot_unavailable"}).encode()
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
