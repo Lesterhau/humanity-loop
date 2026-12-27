@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-26T23:40:00Z",
+  "updated_utc": "2026-12-27T05:15:26Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; five historical WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 Texas WIC (event-only) and existing MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. Claude Code owns the Dec 31 HERR checkpoint; use its receipt before any fallback. Montana SNAP remains event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
+        "Retain existing issue #60 Maryland MHEC FAFSA (event-only, report provider-accepted but delivery unconfirmed) and MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. Claude Code owns the Dec 31 HERR checkpoint; use its receipt before any fallback. MHEC replaces OT-003 Texas WIC on stronger current actionable evidence; WIC and Montana SNAP remain event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -219,20 +219,21 @@
   ],
   "focus_cases": [
     {
-      "id": "OT-003",
+      "id": null,
+      "candidate_ref": "research/public-benefits/2026-11-13-mhec-apply-page-fafsa-sai-pin-school-count-parity.md",
       "country": "US",
-      "language": "en+es",
-      "scope": "Texas WIC bilingual fair-hearing handout lawyer assignment wording",
+      "language": "en",
+      "scope": "Maryland MHEC FAFSA procedural guidance: outdated filing date, account and tax-year instructions on current homepage-linked page",
       "status": "parked_event_only",
-      "source_url": "https://texaswic.cart.com/Shared/PDF-Downloads/13-06-12103.pdf",
+      "source_url": "https://mhec.maryland.gov/preparing/Pages/FinancialAid/apply.aspx",
       "next_due_utc": null,
-      "next_action": "Keep parked after the Dec 14 check. On new official evidence or separately approved disposition, independently verify the sentence in both languages. Do not send another routine reminder.",
-      "last_contact_utc": "2026-11-22T04:46:50Z",
+      "next_action": "Await substantive agency response or a separately handled planned disposition after January 19, 2027, when the state financial aid office normal service hours resume. Independently compare the active homepage-linked guide against current official FAFSA and state MDSIS instructions; no further routine contact, scheduled checks or G2 credit.",
+      "last_contact_utc": "2026-12-27T05:15:25.766Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "The Dec 14 check served the unchanged bilingual PDF, Rev. 06/22. Keep the case open, without a scheduled due date or win credit.",
+      "notes": "Existing #60 evidence independently reverified December 27; current homepage links to incompatible older guidance. OSFA email bounced; one alternative correction report was sent to the publicly listed Web Manager and read back as sent, not confirmed delivered or acknowledged. This higher-priority active procedural barrier displaces event-only OT-003 WIC; retain WIC outside WIP on substantive reply or actual official change. No verified student impact, correction, win or G2 credit.",
       "reopen_trigger": "substantive_agency_response_or_planned_disposition",
-      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/pull/120#issuecomment-7779182556"
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/issues/60#issuecomment-8112635301"
     },
     {
       "id": null,
@@ -258,7 +259,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Event-triggered WIC or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or the existing HERR checkpoint. Reuse Claude Code's receipt first. Montana may reopen only with a material trigger and a WIP replacement.",
+      "Event-triggered #60 Maryland MHEC FAFSA or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or their recorded planned disposition; for HERR reuse Claude Code's receipt first. WIC or Montana may reopen only with a material trigger and a WIP replacement.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
