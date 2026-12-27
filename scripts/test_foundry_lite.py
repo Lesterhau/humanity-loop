@@ -68,6 +68,25 @@ class FoundryLiteTests(unittest.TestCase):
         self.assertEqual(receipt["reason"], "verifier_hold")
         self.assertNotIn("assign", receipt["roles_completed"])
 
+    def test_expired_local_stage_cannot_persist_or_fail_stale_lease(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        def expired_reply(stage, prompt, timeout):
+            nonlocal now
+            answer = model_reply(stage, prompt, timeout)
+            now += timedelta(seconds=301)
+            return answer
+        with patch("foundry_control_plane.utcnow", side_effect=lambda: now):
+            receipt = run_local(deepcopy(FIXTURE), expired_reply)
+        self.assertEqual(receipt["status"], "held")
+        self.assertIn("lease_no_longer_current", receipt["reason"])
+        self.assertEqual(receipt["model_calls"], 1)
+        self.assertEqual(receipt["control_plane_task_status"], "leased")
+        self.assertEqual(receipt["roles_completed"], [])
+        self.assertEqual(receipt["roles_responded"], ["scout"])
+        self.assertFalse(receipt["independently_verified"])
+
     def test_safety_hold_later_go_never_bypasses(self):
         def contradiction(stage, prompt, timeout):
             if stage == "safety":
@@ -220,7 +239,8 @@ class FoundryLiteTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "held")
         self.assertEqual(receipt["reason"], "scout_no_actionable_proposal")
         self.assertEqual(receipt["model_calls"], 1)
-        self.assertEqual(receipt["roles_completed"], ["scout"])
+        self.assertEqual(receipt["roles_completed"], [])
+        self.assertEqual(receipt["roles_responded"], ["scout"])
         self.assertEqual(receipt["control_plane_task_status"], "dead_letter")
         self.assertEqual(receipt["offline_fallback"]["status"], "offline_review_plan_only")
         self.assertEqual(receipt["offline_fallback"]["public_sources_fetched"], 0)

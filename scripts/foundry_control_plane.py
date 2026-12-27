@@ -51,6 +51,7 @@ class TaskRecord:
     status: str = "queued"
     lease_owner: Optional[str] = None
     lease_expires_at: Optional[datetime] = None
+    lease_generation: int = 0
     attempts: int = 0
     max_attempts: int = 3
     stage_results: Dict[str, Any] = field(default_factory=dict)
@@ -62,6 +63,18 @@ class TaskRecord:
         if self.stage_index >= len(self.stages):
             return None
         return self.stages[self.stage_index]
+
+
+class LeaseError(ValueError):
+    """An invalid or no-longer-current lease cannot mutate the reference task."""
+
+
+@dataclass(frozen=True)
+class LeaseGrant:
+    task_id: str
+    agent_id: str
+    lease_generation: int
+    lease_expires_at: datetime
 
 
 class FoundryControlPlane:
@@ -184,6 +197,8 @@ class FoundryControlPlane:
             stages=list(stages or STAGES),
             max_attempts=max_attempts,
         )
+        if task.task_id in self.tasks:
+            raise ValueError("task ID already exists")
         self.tasks[task.task_id] = task
         self._event("task_submitted", task_id=task.task_id, project_id=project_id)
         return task
@@ -195,12 +210,14 @@ class FoundryControlPlane:
         *,
         lease_seconds: int = 300,
         now: Optional[datetime] = None,
-    ) -> TaskRecord:
+    ) -> LeaseGrant:
         now = now or utcnow()
         task = self.tasks[task_id]
         agent = self.agents[agent_id]
-        if agent.status != "active":
-            raise ValueError("inactive agent cannot claim tasks")
+        if type(lease_seconds) is not int or not 1 <= lease_seconds <= 300:
+            raise ValueError("lease duration must be an integer from 1 to 300 seconds")
+        if agent.status != "active" or (agent.expires_at is not None and agent.expires_at <= now):
+            raise ValueError("inactive or expired agent cannot claim tasks")
         if task.status in {"completed", "dead_letter"}:
             raise ValueError("task is not claimable")
         if task.lease_owner and task.lease_expires_at and task.lease_expires_at > now:
@@ -208,8 +225,24 @@ class FoundryControlPlane:
         task.status = "leased"
         task.lease_owner = agent_id
         task.lease_expires_at = now + timedelta(seconds=lease_seconds)
-        self._event("task_claimed", task_id=task_id, agent_id=agent_id, stage=task.current_stage)
-        return task
+        task.lease_generation += 1
+        self._event("task_claimed", task_id=task_id, agent_id=agent_id, stage=task.current_stage,
+                    lease_generation=task.lease_generation)
+        return LeaseGrant(task_id, agent_id, task.lease_generation, task.lease_expires_at)
+
+    def _require_active_lease(self, task: TaskRecord, agent_id: str,
+                              lease_generation: int, now: datetime) -> None:
+        """Validate the captured generation, never a mutable lease record reference."""
+        if task.status != "leased" or task.lease_owner != agent_id:
+            raise LeaseError("agent does not own an active task lease")
+        if (type(lease_generation) is not int or lease_generation < 1 or
+                task.lease_generation != lease_generation):
+            raise LeaseError("stale or invalid lease generation")
+        if task.lease_expires_at is None or task.lease_expires_at <= now:
+            raise LeaseError("task lease expired")
+        agent = self.agents[agent_id]
+        if agent.status != "active" or (agent.expires_at is not None and agent.expires_at <= now):
+            raise LeaseError("agent is not active")
 
     def advance_task(
         self,
@@ -217,14 +250,12 @@ class FoundryControlPlane:
         agent_id: str,
         result: Any,
         *,
+        lease_generation: int,
         now: Optional[datetime] = None,
     ) -> TaskRecord:
         now = now or utcnow()
         task = self.tasks[task_id]
-        if task.lease_owner != agent_id:
-            raise ValueError("agent does not own task lease")
-        if task.lease_expires_at and task.lease_expires_at < now:
-            raise ValueError("task lease expired")
+        self._require_active_lease(task, agent_id, lease_generation, now)
         stage = task.current_stage
         if stage is None:
             raise ValueError("task has no remaining stage")
@@ -241,10 +272,10 @@ class FoundryControlPlane:
             self._event("task_advanced", task_id=task_id, next_stage=task.current_stage)
         return task
 
-    def fail_task(self, task_id: str, agent_id: str, reason: str) -> TaskRecord:
+    def fail_task(self, task_id: str, agent_id: str, reason: str, *,
+                  lease_generation: int, now: Optional[datetime] = None) -> TaskRecord:
         task = self.tasks[task_id]
-        if task.lease_owner != agent_id:
-            raise ValueError("agent does not own task lease")
+        self._require_active_lease(task, agent_id, lease_generation, now or utcnow())
         task.attempts += 1
         task.lease_owner = None
         task.lease_expires_at = None

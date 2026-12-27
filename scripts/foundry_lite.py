@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Callable, Any
 
 from foundry_budget_governor import deterministic_only
-from foundry_control_plane import FoundryControlPlane, STAGES
+from foundry_control_plane import FoundryControlPlane, LeaseError, STAGES
 from foundry_source_evidence import public_https, validate_source_packet
 
 ROLE_GUIDANCE = {
@@ -262,12 +262,16 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
         remaining = max_seconds - (clock() - started)
         if remaining <= 0:
             agent = children[stage]
-            cp.claim_task(run.task_id, agent.agent_id, lease_seconds=1)
-            cp.fail_task(run.task_id, agent.agent_id, "run_deadline_exhausted")
+            grant = cp.claim_task(run.task_id, agent.agent_id, lease_seconds=1)
             failure = "run_deadline_exhausted"
+            try:
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
+            except LeaseError:
+                failure += ":lease_no_longer_current"
             break
         agent = children[stage]
-        cp.claim_task(run.task_id, agent.agent_id, lease_seconds=min(max_seconds, 300))
+        grant = cp.claim_task(run.task_id, agent.agent_id, lease_seconds=min(max_seconds, 300))
         try:
             prompt = make_prompt(stage, task, responses, source_packet)
             attempted_calls += 1
@@ -280,22 +284,34 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
                 raise ValueError("model_output_too_large")
             responses[stage] = response
             if stage == "scout" and not proposal_is_actionable(response):
-                cp.fail_task(run.task_id, agent.agent_id, "scout_no_actionable_proposal")
                 failure = "scout_no_actionable_proposal"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             if stage == "verify" and not strict_first_line(response, "VERDICT = PROCEED"):
-                cp.fail_task(run.task_id, agent.agent_id, "verifier_hold")
                 failure = "verifier_hold"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             if stage == "safety" and not strict_first_line(response, "GO"):
-                cp.fail_task(run.task_id, agent.agent_id, "safety_hold")
                 failure = "safety_hold"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             cp.advance_task(run.task_id, agent.agent_id,
-                            {"role": stage, "draft": response, "reviewed": False})
+                            {"role": stage, "draft": response, "reviewed": False},
+                            lease_generation=grant.lease_generation)
+        except LeaseError:
+            failure = (failure or "local_model_or_stage_failed:LeaseError") + ":lease_no_longer_current"
+            break
         except Exception as exc:
-            cp.fail_task(run.task_id, agent.agent_id, "local_model_or_stage_failed")
             failure = "local_model_or_stage_failed:" + type(exc).__name__
+            try:
+                cp.fail_task(run.task_id, agent.agent_id, "local_model_or_stage_failed",
+                             lease_generation=grant.lease_generation)
+            except LeaseError:
+                # No expired/fenced-out claimant may write a failure receipt.
+                failure += ":lease_no_longer_current"
             break
     else:
         status = "draft_review_pending"
@@ -304,7 +320,8 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
         "reason": failure, "model_provider": "operator_local_ollama",
         "model_calls": attempted_calls, "appdeploy_credits_used": 0,
         "external_actions": 0, "scheduled": False,
-        "roles_completed": list(responses), "role_drafts": responses,
+        "roles_completed": list(run.stage_results),
+        "roles_responded": list(responses), "role_drafts": responses,
         "offline_fallback": offline_review_plan(task, raw_source_packet),
         "source_candidate_status": (
             "operator_supplied_not_independently_verified"

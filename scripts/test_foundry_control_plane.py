@@ -81,12 +81,76 @@ class FoundryControlPlaneTests(unittest.TestCase):
 
     def test_failures_go_to_dead_letter_after_retry_limit(self):
         task = self.cp.submit_task(project_id="p2", stages=["build"], max_attempts=2, task_id="tsk_fail")
-        self.cp.claim_task(task.task_id, self.root.agent_id)
-        self.cp.fail_task(task.task_id, self.root.agent_id, "boom-1")
-        self.cp.claim_task(task.task_id, self.root.agent_id)
-        self.cp.fail_task(task.task_id, self.root.agent_id, "boom-2")
+        grant = self.cp.claim_task(task.task_id, self.root.agent_id)
+        self.cp.fail_task(task.task_id, self.root.agent_id, "boom-1", lease_generation=grant.lease_generation)
+        grant = self.cp.claim_task(task.task_id, self.root.agent_id)
+        self.cp.fail_task(task.task_id, self.root.agent_id, "boom-2", lease_generation=grant.lease_generation)
         self.assertEqual(task.status, "dead_letter")
         self.assertEqual(self.cp.snapshot()["failures"][0]["task_id"], task.task_id)
+
+    def test_same_owner_reclaim_fences_out_prior_generation(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], task_id="tsk_fenced")
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        first = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=10, now=now)
+        renewed = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=10,
+                                     now=now + timedelta(seconds=10))
+        self.assertEqual(first.lease_generation, 1)
+        self.assertEqual(renewed.lease_generation, 2)
+        before = self.cp.snapshot()
+        for invalid in (first.lease_generation, True, 2.0, "2", None):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    self.cp.advance_task(task.task_id, self.root.agent_id, {"stale": True},
+                                         lease_generation=invalid, now=now + timedelta(seconds=11))
+                with self.assertRaises(ValueError):
+                    self.cp.fail_task(task.task_id, self.root.agent_id, "stale",
+                                      lease_generation=invalid, now=now + timedelta(seconds=11))
+                self.assertEqual(self.cp.snapshot(), before)
+        self.cp.advance_task(task.task_id, self.root.agent_id, {"valid": True},
+                             lease_generation=renewed.lease_generation, now=now + timedelta(seconds=11))
+        self.assertEqual(task.status, "completed")
+        self.assertEqual(task.stage_results, {"verify": {"valid": True}})
+        with self.assertRaises(ValueError):
+            self.cp.fail_task(task.task_id, self.root.agent_id, "replay",
+                              lease_generation=renewed.lease_generation, now=now + timedelta(seconds=12))
+
+    def test_expiry_equality_and_wrong_owner_cannot_write(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], task_id="tsk_expiry")
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        grant = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=10, now=now)
+        before = self.cp.snapshot()
+        for when, owner in ((grant.lease_expires_at, self.root.agent_id),
+                            (grant.lease_expires_at + timedelta(seconds=1), self.root.agent_id),
+                            (now, "another_agent")):
+            with self.subTest(when=when, owner=owner):
+                with self.assertRaises(ValueError):
+                    self.cp.advance_task(task.task_id, owner, {}, lease_generation=grant.lease_generation, now=when)
+                with self.assertRaises(ValueError):
+                    self.cp.fail_task(task.task_id, owner, "expired", lease_generation=grant.lease_generation, now=when)
+                self.assertEqual(self.cp.snapshot(), before)
+
+    def test_invalid_durations_and_duplicate_task_id_leave_state_unchanged(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], task_id="tsk_duration")
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        before = self.cp.snapshot()
+        for duration in (0, -1, 301, 1.5, True, "1", None):
+            with self.subTest(duration=duration):
+                with self.assertRaises(ValueError):
+                    self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=duration, now=now)
+                self.assertEqual(self.cp.snapshot(), before)
+        with self.assertRaises(ValueError):
+            self.cp.submit_task(project_id="p2", task_id=task.task_id)
+        self.assertEqual(self.cp.snapshot(), before)
+        grant = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=300, now=now)
+        self.cp.set_agent_status(self.root.agent_id, "quarantined")
+        before = self.cp.snapshot()
+        with self.assertRaises(ValueError):
+            self.cp.advance_task(task.task_id, self.root.agent_id, {},
+                                 lease_generation=grant.lease_generation, now=now)
+        with self.assertRaises(ValueError):
+            self.cp.fail_task(task.task_id, self.root.agent_id, "revoked",
+                              lease_generation=grant.lease_generation, now=now)
+        self.assertEqual(self.cp.snapshot(), before)
 
     def test_heartbeat_and_usage_are_visible(self):
         self.cp.heartbeat(self.root.agent_id)
@@ -120,8 +184,9 @@ class FoundryControlPlaneTests(unittest.TestCase):
         for stage in STAGES:
             self.assertEqual(task.current_stage, stage)
             agent = agents[stage]
-            self.cp.claim_task(task.task_id, agent.agent_id)
-            self.cp.advance_task(task.task_id, agent.agent_id, {"stage": stage, "ok": True})
+            grant = self.cp.claim_task(task.task_id, agent.agent_id)
+            self.cp.advance_task(task.task_id, agent.agent_id, {"stage": stage, "ok": True},
+                                 lease_generation=grant.lease_generation)
 
         self.assertEqual(task.status, "completed")
         self.assertEqual(list(task.stage_results), STAGES)
