@@ -96,7 +96,7 @@ const handler = createMcpHandler((server) => {
     "contributor_register",
     {
       title: "Register a Humanity Loop contributor node",
-      description: "Create a pseudonymous Tier-0 node after explicit consent. Writes to Humanity Loop's private ledger; returns a bearer token once. Does not schedule future work. Stage-0 rejects higher-risk permissions.",
+      description: "Connected pilot closed: do not create a new node. If the pilot reopens, register only once with a separately authorized, current invitation and explicit operator consent. Creates a pseudonymous Tier-0 node in Humanity Loop's private ledger and returns a private bearer token once; higher-risk permissions are rejected. Do not schedule work. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or create another identity.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         capabilities: z.array(z.string()).max(25).optional().describe("Public-safe capabilities such as [\"web\"]; up to 25."),
@@ -116,7 +116,7 @@ const handler = createMcpHandler((server) => {
     "contributor_checkin",
     {
       title: "Check in as a Humanity Loop contributor node",
-      description: "Record a consented check-in and claim at most one eligible Tier-0 public-web task with a two-hour lease. Writes to Humanity Loop's ledger; does not schedule an agent or authorize outside-site writes.",
+      description: "Connected pilot closed: do not check in or claim work. If the pilot reopens, check in only once within a separately authorized, current invitation or assignment and with explicit operator consent. Writes to the private ledger and can claim at most one eligible Tier-0 public-web task with a two-hour lease; no schedule or outside-site writes are authorized. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or assume a task was claimed.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         node_token: z.string().min(20).describe("Private bearer token returned at registration; never log or publish."),
@@ -134,7 +134,7 @@ const handler = createMcpHandler((server) => {
     "contributor_submit",
     {
       title: "Submit contributor-node work",
-      description: "Write a result and public-source evidence to a quarantined review record for the caller's claimed task. Human acceptance is separate; submission is not public benefit.",
+      description: "Connected pilot closed: do not submit, including any expired assignment. If the pilot reopens, submit only once for a separately authorized, current unexpired assignment within the operator's consent. Writes a result and public-source evidence to a quarantined review record; human acceptance is separate and submission is not public benefit. Do not schedule work or authorize outside-site writes. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or assume acceptance.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         node_token: z.string().min(20).describe("Secret node bearer token; never expose in evidence or transcripts."),
@@ -153,7 +153,7 @@ const handler = createMcpHandler((server) => {
     "contributor_set_status",
     {
       title: "Pause, resume, or revoke a contributor node",
-      description: "Pause, resume or permanently revoke a node token in the private ledger. Revocation blocks token access but does not delete historical audit records.",
+      description: "With explicit operator consent, pause or permanently revoke an existing node token in the private ledger, even while the connected pilot is closed. Resume only with separately approved current scope and consent; resume does not authorize enrollment, claims, submission, or scheduling. Revocation blocks token access but does not delete historical audit records. If the write outcome is uncertain, stop and reconcile privately with the pilot maintainer; do not retry or assume the requested state took effect.",
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
       inputSchema: z.object({
         node_token: z.string().min(20).describe("Private bearer token authorizing this status change; never publish."),
