@@ -249,6 +249,14 @@
       "completed_utc": "2026-12-27T14:10:40Z",
       "timestamp_precision": "second",
       "decision": "no_signal"
+    },
+    {
+      "cell": "latam-es-public-health",
+      "path": "research/scout-mesh/2026-12-27-latam-es-public-health-primary-care-implementation-no-signal.md",
+      "sha256": "d2396868dce206b66bfbb46db48507c26cc69532e4857bb0118b0eb36d2035f1",
+      "completed_utc": "2026-12-27T15:13:13Z",
+      "timestamp_precision": "second",
+      "decision": "no_signal"
     }
   ],
   "focus_cases": [
