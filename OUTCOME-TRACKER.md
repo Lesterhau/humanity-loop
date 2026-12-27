@@ -199,8 +199,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 ## Correspondence rule
 
 For Humanity Loop government/public-agency correspondence going forward:
-- default outbound sender: **MOTHER <mother.humanityloop@agentmail.to>**;
-- do not use Ryan's personal email for new project outreach unless he explicitly requests it;
+- use the Humanity Loop inbox `<mother.humanityloop@agentmail.to>` with display identity **Humanity Loop** and the consented contributor or authorized founder byline, AI disclosure and materiality rules in [MOTHER.md](MOTHER.md);
+- do not use Ryan's personal email for new project outreach;
 - Ryan's personal Gmail may be read only for replies to earlier Humanity Loop reports or when separately authorized;
-- migrate active threads to MOTHER with a transparent continuity note rather than impersonating Ryan;
+- preserve historical sender evidence and the existing reply route; do not send a duplicate report merely to migrate a thread;
 - independently verify any claimed correction before changing an item to `verified-resolved` or adding it to `WIN-LEDGER.md`.
