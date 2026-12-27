@@ -4,6 +4,17 @@
 set -euo pipefail
 set +x
 
+# Restrict the only destructive fault injection below to this exact CI fixture.
+# PGHOSTADDR or a libpq service could otherwise change the connection target.
+if [[ "${GITHUB_ACTIONS:-}" != true || "${PGHOST:-}" != 127.0.0.1 ||
+      "${PGPORT:-}" != 5432 || "${PGDATABASE:-}" != foundry_ci ||
+      "${PGUSER:-}" != postgres || "${PGPASSWORD:-}" != test_only_ephemeral_local_db ||
+      -n "${PGHOSTADDR:-}" || -n "${PGSERVICE:-}" || -n "${PGOPTIONS:-}" ]]; then
+  echo "FAIL: this fixture requires the disposable GitHub Actions foundry_ci service" >&2
+  exit 1
+fi
+export PGCONNECT_TIMEOUT=5
+
 : "$PGPASSWORD"
 admin_password="$PGPASSWORD"
 password_a="$(openssl rand -hex 24)"
@@ -291,6 +302,281 @@ SELECT public.assert_true(
    FROM hl_control.tasks WHERE task_id='fenced_password_login_durable'),
   'expired_committed_work_dead_letters_without_requeue');
 SQL
+
+# Fault injection: terminate ONLY our authenticated backend after an explicit
+# commit has made its lease visible to another connection, but before it can
+# advance a stage. This is distinct from a normal client exit above.
+crash_app="hl_fenced_crash_$(openssl rand -hex 12)"
+crash_client=''
+cleanup_crash_client() {
+  if [[ -n "$crash_client" ]]; then
+    kill "$crash_client" 2>/dev/null || true
+    wait "$crash_client" 2>/dev/null || true
+  fi
+}
+trap cleanup_crash_client EXIT
+trap 'exit 1' INT TERM
+
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT public.assert_true(
+  current_database()='foundry_ci' AND current_user='postgres'
+  AND current_setting('server_version_num')::integer BETWEEN 170000 AND 179999
+  AND EXISTS (SELECT 1 FROM hl_control.tasks WHERE task_id='fenced_password_login_a'
+               AND status='completed'),
+  'fault_injection_disposable_pg17_fixture_only');
+INSERT INTO hl_control.tasks
+  (task_id,project_id,payload,risk_tier,status,stages,current_stage,max_attempts)
+VALUES ('fenced_password_crash','humanity-loop',
+  '{"fencing_required":"true","idempotency_key":"login-crash-first-20261227",
+    "execution_mode":"deterministic_only","external_actions":false,
+    "model_calls":0,"max_provider_credits":0}'::jsonb,
+  0,'held','["scout","outcome"]','scout',3);
+SQL
+
+# Keep the same backend alive after COMMIT, waiting in a bounded no-op.
+# Nothing in this session advances the task. Do not log its output/credentials.
+PGUSER=hl_test_executor_a PGPASSWORD="$password_a" PGAPPNAME="$crash_app" \
+  timeout --kill-after=2s 35s psql -X -q -v ON_ERROR_STOP=1 >/dev/null 2>&1 <<'SQL' &
+BEGIN;
+SELECT lease_epoch FROM hl_control.fenced_executor_claim_v1(
+ 'fenced_password_crash','login-crash-first-20261227',60);
+COMMIT;
+SELECT pg_sleep(30);
+SQL
+crash_client=$!
+
+# An independently visible leased row plus a uniquely tagged restricted
+# backend in PgSleep proves the CLAIM committed before the crash injection.
+# No fixed sleep race: use a 10-second polling deadline and bounded queries.
+crash_pid=''
+deadline=$((SECONDS + 10))
+while (( SECONDS < deadline )); do
+  crash_pid="$(PGUSER=postgres PGPASSWORD="$admin_password" \
+    timeout --kill-after=1s 3s psql -X -Atq -v ON_ERROR_STOP=1 -v crash_app="$crash_app" <<'SQL'
+SELECT a.pid FROM pg_catalog.pg_stat_activity a
+WHERE a.datname='foundry_ci' AND a.usename='hl_test_executor_a'
+  AND a.application_name=:'crash_app' AND a.backend_type='client backend'
+  AND a.state='active' AND a.wait_event_type='Timeout' AND a.wait_event='PgSleep'
+  AND strpos(a.query,'SELECT pg_sleep(30)')=1
+  AND a.pid<>pg_backend_pid()
+  AND EXISTS (SELECT 1 FROM hl_control.tasks
+    WHERE task_id='fenced_password_crash' AND status='leased'
+      AND fenced_epoch=1 AND fenced_token IS NOT NULL AND lease_owner='fenced_worker_a'
+      AND current_stage='scout' AND stage_results='{}'::jsonb
+      AND lease_expires_at>clock_timestamp());
+SQL
+)"
+  if [[ "$crash_pid" =~ ^[1-9][0-9]*$ ]]; then break; fi
+  if [[ -n "$crash_pid" ]]; then
+    echo "FAIL: fault-injection session identity is ambiguous" >&2
+    exit 1
+  fi
+  sleep 0.2
+done
+if [[ ! "$crash_pid" =~ ^[1-9][0-9]*$ ]]; then
+  echo "FAIL: no independently committed claim and waiting restricted backend" >&2
+  exit 1
+fi
+
+# Retain only the synthetic old fence in shell state to emulate a paused
+# executor's surviving credential. Neither token nor database output is logged.
+old_token="$(PGUSER=postgres PGPASSWORD="$admin_password" \
+  psql -X -Atq -v ON_ERROR_STOP=1 <<'SQL'
+SELECT fenced_token FROM hl_control.tasks WHERE task_id='fenced_password_crash'
+  AND status='leased' AND fenced_epoch=1 AND lease_owner='fenced_worker_a';
+SQL
+)"
+[[ "$old_token" =~ ^[0-9a-f-]{36}$ ]]
+
+# Re-check the PID, app tag, role, DB, waiting statement and the committed
+# lease in the termination statement itself; never terminate arbitrary PIDs.
+terminated="$(PGUSER=postgres PGPASSWORD="$admin_password" \
+  timeout --kill-after=1s 8s psql -X -Atq -v ON_ERROR_STOP=1 -v kill_pid="$crash_pid" -v crash_app="$crash_app" <<'SQL'
+SELECT pg_catalog.pg_terminate_backend(a.pid,5000)
+FROM pg_catalog.pg_stat_activity a
+WHERE a.pid=:'kill_pid'::integer AND a.pid<>pg_backend_pid()
+  AND a.datname='foundry_ci' AND a.usename='hl_test_executor_a'
+  AND a.application_name=:'crash_app' AND a.backend_type='client backend'
+  AND a.state='active' AND a.wait_event_type='Timeout' AND a.wait_event='PgSleep'
+  AND strpos(a.query,'SELECT pg_sleep(30)')=1
+  AND EXISTS (SELECT 1 FROM hl_control.tasks
+    WHERE task_id='fenced_password_crash' AND status='leased'
+      AND fenced_epoch=1 AND fenced_token IS NOT NULL AND lease_owner='fenced_worker_a'
+      AND current_stage='scout' AND stage_results='{}'::jsonb
+      AND lease_expires_at>clock_timestamp());
+SQL
+)"
+[[ "$terminated" == t ]]
+crash_status=0
+wait "$crash_client" || crash_status=$?
+crash_client=''
+# psql reports 2 for a broken noninteractive connection, or 3 for an
+# ON_ERROR_STOP script error. A timeout wrapper exit (124/137) is not proof.
+if [[ "$crash_status" != 2 && "$crash_status" != 3 ]]; then
+  echo "FAIL: terminated backend client did not report a psql connection/script error" >&2
+  exit 1
+fi
+trap - EXIT INT TERM
+
+# The actual terminated session must be gone; the claim must still be durable
+# and no result or attempt was invented merely because transport was lost.
+PGUSER=postgres PGPASSWORD="$admin_password" HL_TEST_TOKEN="$old_token" \
+  psql -X -q -v ON_ERROR_STOP=1 -v crash_app="$crash_app" <<'SQL'
+\getenv old_token HL_TEST_TOKEN
+SELECT public.assert_true(
+  NOT EXISTS (SELECT 1 FROM pg_catalog.pg_stat_activity
+              WHERE application_name=:'crash_app' AND datname='foundry_ci'),
+  'fault_injection_restricted_backend_is_gone');
+SELECT public.assert_true(
+  (SELECT status='leased' AND fenced_epoch=1 AND fenced_token=:'old_token'::uuid
+      AND current_stage='scout' AND stage_results='{}'::jsonb AND attempts=0
+      AND lease_owner='fenced_worker_a' AND lease_expires_at>clock_timestamp()
+   FROM hl_control.tasks WHERE task_id='fenced_password_crash')
+  AND (SELECT count(*)=1 FROM hl_control.events
+       WHERE task_id='fenced_password_crash' AND event_type='fenced_task_claimed')
+  AND NOT EXISTS (SELECT 1 FROM hl_control.dead_letters
+                  WHERE task_id='fenced_password_crash'),
+  'committed_claim_survived_abrupt_backend_termination');
+SQL
+
+# Even a fresh password-authenticated connection for the same worker cannot
+# claim the task while its old generation remains leased.
+if error="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  psql -X -q -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+SELECT lease_epoch FROM hl_control.fenced_executor_claim_v1(
+ 'fenced_password_crash','login-crash-first-20261227',60);
+SQL
+)"; then
+  echo "FAIL: second claim accepted before explicit recovery" >&2
+  exit 1
+fi
+case "$error" in
+  *fenced_task_unavailable_or_already_leased*) ;;
+  *) echo "FAIL: second claim rejected for an unexpected reason" >&2; exit 1 ;;
+esac
+unset error
+
+# Deterministically expire ONLY this synthetic row. The old legacy expiry
+# path must not auto-requeue it; explicit admin expiration must dead-letter it.
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE hl_control.tasks SET lease_expires_at=clock_timestamp()-interval '1 second'
+WHERE task_id='fenced_password_crash' AND status='leased' AND fenced_epoch=1;
+SELECT hl_control.release_expired_leases();
+SELECT public.assert_true(
+  (SELECT status='leased' AND fenced_epoch=1 AND attempts=0
+   FROM hl_control.tasks WHERE task_id='fenced_password_crash'),
+  'crashed_fenced_task_cannot_be_automatically_requeued');
+SELECT public.assert_true(
+  (hl_control.expire_fenced_task_v1('fenced_password_crash')).status='dead_letter',
+  'expired_crashed_generation_dead_letters_without_replay');
+SELECT public.assert_true(
+  (SELECT status='dead_letter' AND fenced_token IS NULL AND lease_owner IS NULL
+       AND lease_expires_at IS NULL AND fenced_epoch=1 AND attempts=1
+   FROM hl_control.tasks WHERE task_id='fenced_password_crash'),
+  'terminated_generation_is_revoked_once');
+SQL
+
+if error="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  psql -X -q -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+SELECT lease_epoch FROM hl_control.fenced_executor_claim_v1(
+ 'fenced_password_crash','login-crash-first-20261227',60);
+SQL
+)"; then
+  echo "FAIL: dead-lettered task auto-claimed without review" >&2
+  exit 1
+fi
+case "$error" in
+  *fenced_task_unavailable_or_already_leased*) ;;
+  *) echo "FAIL: dead-letter claim rejected for an unexpected reason" >&2; exit 1 ;;
+esac
+unset error
+
+# Explicit SYNTHETIC admin review/rearm only. Use the same authenticated
+# worker with a fresh operation key; no new live retry authority is implied.
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE hl_control.tasks
+SET status='held',payload=jsonb_set(payload,'{idempotency_key}',
+    '"login-crash-reviewed-20261227"')
+WHERE task_id='fenced_password_crash' AND status='dead_letter' AND fenced_epoch=1
+  AND fenced_token IS NULL AND lease_owner IS NULL;
+SQL
+new_lease="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" \
+  psql -X -Atq -v ON_ERROR_STOP=1 <<'SQL'
+SELECT lease_epoch,lease_token FROM hl_control.fenced_executor_claim_v1(
+ 'fenced_password_crash','login-crash-reviewed-20261227',60);
+SQL
+)"
+IFS='|' read -r new_epoch new_token <<< "$new_lease"
+[[ "$new_epoch" == 2 && "$new_token" =~ ^[0-9a-f-]{36}$ && "$new_token" != "$old_token" ]]
+unset new_lease
+
+# Even with the same worker identity and current stage, the stale credential
+# from before backend termination must not commit under the new generation.
+if error="$(PGUSER=hl_test_executor_a PGPASSWORD="$password_a" HL_TEST_TOKEN="$old_token" \
+  psql -X -q -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+\getenv old_token HL_TEST_TOKEN
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_crash',1,:'old_token'::uuid,
+ 'scout','{"stale_result":true}'::jsonb,'outcome',false);
+SQL
+)"; then
+  echo "FAIL: terminated generation advanced the rearmed task" >&2
+  exit 1
+fi
+case "$error" in
+  *fenced_stage_stale_or_unauthorized*) ;;
+  *) echo "FAIL: stale generation rejected for an unexpected reason" >&2; exit 1 ;;
+esac
+unset error old_token
+
+# Only the explicit new receipt can complete the bounded synthetic stages.
+PGUSER=hl_test_executor_a PGPASSWORD="$password_a" HL_TEST_TOKEN="$new_token" \
+  psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+\getenv new_token HL_TEST_TOKEN
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_crash',2,:'new_token'::uuid,
+ 'scout','{"review_plan_only":true}'::jsonb,'outcome',false);
+SELECT status FROM hl_control.fenced_executor_advance_v1(
+ 'fenced_password_crash',2,:'new_token'::uuid,
+ 'outcome','{"human_review_required":true,"external_actions":0}'::jsonb,NULL,true);
+SQL
+unset new_epoch new_token
+
+# Validate actual audit counts and contents before removing only this test's
+# synthetic records. Other fixture rows/roles remain untouched for later CI.
+PGUSER=postgres PGPASSWORD="$admin_password" psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT public.assert_true(
+  (SELECT status='completed' AND fenced_epoch=2 AND fenced_token IS NULL
+       AND lease_owner IS NULL AND lease_expires_at IS NULL AND attempts=1
+       AND stage_results='{"scout":{"review_plan_only":true},
+         "outcome":{"human_review_required":true,"external_actions":0}}'::jsonb
+   FROM hl_control.tasks WHERE task_id='fenced_password_crash')
+  AND (SELECT count(*)=2 FROM hl_control.events
+       WHERE task_id='fenced_password_crash' AND event_type='fenced_task_claimed')
+  AND (SELECT count(*)=1 FROM hl_control.events
+       WHERE task_id='fenced_password_crash' AND event_type='fenced_lease_expired_dead_letter')
+  AND (SELECT count(*)=1 FROM hl_control.events
+       WHERE task_id='fenced_password_crash' AND event_type='fenced_stage_advanced'
+         AND payload->>'epoch'='2')
+  AND (SELECT count(*)=1 FROM hl_control.events
+       WHERE task_id='fenced_password_crash' AND event_type='fenced_task_completed'
+         AND payload->>'epoch'='2')
+  AND (SELECT count(*)=1 FROM hl_control.dead_letters
+       WHERE task_id='fenced_password_crash'),
+  'only_reviewed_new_generation_completed_after_real_backend_crash');
+
+BEGIN;
+DELETE FROM hl_control.events WHERE task_id='fenced_password_crash';
+DELETE FROM hl_control.dead_letters WHERE task_id='fenced_password_crash';
+DELETE FROM hl_control.tasks WHERE task_id='fenced_password_crash';
+SELECT public.assert_true(
+  NOT EXISTS (SELECT 1 FROM hl_control.tasks WHERE task_id='fenced_password_crash')
+  AND NOT EXISTS (SELECT 1 FROM hl_control.events WHERE task_id='fenced_password_crash')
+  AND NOT EXISTS (SELECT 1 FROM hl_control.dead_letters WHERE task_id='fenced_password_crash'),
+  'isolated_crash_fixture_cleaned');
+COMMIT;
+SQL
+echo "G3_RESTRICTED_COMMITTED_CLAIM_BACKEND_CRASH_RECOVERY_PASSED"
 
 unset password_a password_b password_unbound admin_password
 echo "G3_REAL_PASSWORD_AUTHENTICATED_RESTRICTED_LOGIN_PASSED"
