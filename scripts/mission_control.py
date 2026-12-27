@@ -7,6 +7,7 @@ due public-source check, not a new schedule or autonomous external write.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -31,6 +32,112 @@ def utc_date(value: Any) -> datetime:
     if date.tzinfo is None or date.utcoffset() != timezone.utc.utcoffset(date):
         raise ValueError("timestamp_not_utc")
     return date
+
+
+SCOUT_CELLS = ("global-en-ai-infra", "latam-es-public-health", "west-africa-fr-climate",
+               "se-asia-id-civic", "south-asia-en-education", "global-en-science-integrity")
+SCOUT_REVIEW_CADENCE = timedelta(hours=24)
+SCOUT_RECEIPT_MAX_BYTES = 131072
+
+
+def read_scout_receipt(relative_path: str) -> bytes:
+    """Read a bounded canonical checkout file, never follow a symlink."""
+    root = Path(__file__).resolve().parent.parent
+    path = root / relative_path
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError("scout_receipt_not_regular_checkout_file")
+    with path.open("rb") as source:
+        return source.read(SCOUT_RECEIPT_MAX_BYTES + 1)
+
+
+def bind_scout_receipt_header(raw: bytes, record: dict[str, Any]) -> None:
+    """Match the indexed metadata to a supported exact receipt header."""
+    lines = [line.rstrip() for line in raw.decode("utf-8").splitlines()[:8]]
+    if len(lines) < 5 or lines[1] != "":
+        raise ValueError("receipt_header_binding_invalid")
+    cell = re.fullmatch(r"\*\*Cell:\*\* \x60([a-z-]+)\x60(?: \([^\n]+\))?", lines[2])
+    time = re.fullmatch(r"\*\*Public-source review completed:\*\* (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)", lines[3])
+    decision = re.fullmatch(r"\*\*Decision:\*\* \x60(no_signal|verified_candidate|rejected)\x60(?: — .+)?", lines[4])
+    if lines[0].startswith("# Scout Mesh — ") and cell and time and decision:
+        bound = (cell[1], time[1], "second", decision[1])
+    else:
+        legacy_cell = re.fullmatch(r"# (se-asia-id-civic) — .+", lines[0])
+        legacy_time = re.fullmatch(r"\*\*Completed UTC:\*\* (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC \(Director reviewed with independent source readback\)\.", lines[2])
+        legacy_decision = re.fullmatch(r"\*\*Disposition:\*\* NO QUALIFIED DISTINCT ACTIONABLE SIGNAL in two bounded project reviews\. This is a public research receipt, not Worker completion, private Scout clock advancement, adoption, or evidence that Indonesian civic-access needs are absent\.", lines[3])
+        if not (legacy_cell and legacy_time and legacy_decision):
+            raise ValueError("receipt_header_binding_invalid")
+        bound = (legacy_cell[1], f"{legacy_time[1]}T{legacy_time[2]}:00Z", "minute", "no_signal")
+    if bound != (record["cell"], record["completed_utc"], record["timestamp_precision"], record["decision"]):
+        raise ValueError("receipt_header_binding_invalid")
+
+
+def scout_public_review_advisory(records: Any, *, now: datetime,
+                                 read=read_scout_receipt) -> dict[str, Any]:
+    """Public receipt nonduplication advice only, not private completion.
+
+    An indexed, independently read-back record binds reviewed metadata to exact
+    checkout bytes; it does not authenticate the investigation, read a private
+    due list, or authorize assignment.
+    """
+    result = {
+        "status": "not_configured" if records is None else "indexed_public_receipts",
+        "active_cell_exclusions": [], "receipts": [], "errors": [],
+        "private_completion_verified": False, "private_due_order_checked": False,
+        "worker_completion_verified": False, "durable_scheduler_recovery_verified": False,
+        "assignment_authorized": False,
+        "scope": "Advisory only: apply to a separately observed private due list, not its completion clock. No outcome, G2, worker, or cadence credit.",
+    }
+    if records is None:
+        return result
+    if not isinstance(records, list) or len(records) > len(SCOUT_CELLS):
+        result.update(status="invalid_index", errors=["invalid_receipt_index"])
+        return result
+    seen_cells = set()
+    fields = {"cell", "path", "sha256", "completed_utc", "timestamp_precision", "decision"}
+    for index, record in enumerate(records):
+        try:
+            if not isinstance(record, dict) or set(record) != fields:
+                raise ValueError("invalid_receipt_fields")
+            cell = record["cell"]
+            if not isinstance(cell, str) or cell not in SCOUT_CELLS or cell in seen_cells:
+                raise ValueError("unknown_or_duplicate_cell")
+            seen_cells.add(cell)
+            path, digest, timestamp, precision = (record[k] for k in ("path", "sha256", "completed_utc", "timestamp_precision"))
+            if not isinstance(timestamp, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", timestamp):
+                raise ValueError("invalid_completion_timestamp")
+            completed = utc_date(timestamp)
+            if precision not in ("second", "minute") or (precision == "minute" and completed.second != 0):
+                raise ValueError("invalid_timestamp_precision")
+            if record["decision"] not in ("no_signal", "verified_candidate", "rejected"):
+                raise ValueError("noncompleted_review_decision")
+            prefix = f"research/scout-mesh/{completed.date().isoformat()}-{cell}-"
+            if not isinstance(path, str) or not re.fullmatch(re.escape(prefix) + r"[a-z0-9][a-z0-9-]*\.md", path):
+                raise ValueError("receipt_path_cell_or_date_mismatch")
+            if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+                raise ValueError("invalid_receipt_digest")
+            raw = read(path)
+            if not isinstance(raw, bytes) or not raw or len(raw) > SCOUT_RECEIPT_MAX_BYTES:
+                raise ValueError("receipt_size_or_type_invalid")
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError("receipt_digest_mismatch")
+            bind_scout_receipt_header(raw, record)
+            upper = completed + (timedelta(minutes=1) if precision == "minute" else timedelta())
+            expiry = upper + SCOUT_REVIEW_CADENCE
+            state = "future_or_unclosed_completion_minute" if now < upper else "expired" if now >= expiry else "active"
+            result["receipts"].append({
+                "cell": cell, "receipt_path": path, "sha256": digest,
+                "completion_timestamp_as_indexed": timestamp, "timestamp_precision": precision,
+                "decision": record["decision"], "exclude_until_utc": expiry.isoformat().replace("+00:00", "Z"),
+                "status": state,
+            })
+            if state == "active":
+                result["active_cell_exclusions"].append(cell)
+        except (OSError, ValueError, TypeError, OverflowError, RuntimeError):
+            result["errors"].append(f"invalid_receipt_at_index_{index}")
+    if result["errors"]:
+        result["status"] = "invalid_index"
+        result["active_cell_exclusions"] = []
+    return result
 
 
 def ledger_win_ids(text: str) -> list[str]:
@@ -135,7 +242,7 @@ def validate_g2_receipts(stage: dict[str, Any]) -> None:
 
 
 def validate_and_select(config: dict[str, Any], win_ledger: str,
-                        *, now: datetime) -> dict[str, Any]:
+                        *, now: datetime, scout_read_receipt=read_scout_receipt) -> dict[str, Any]:
     if not isinstance(config, dict) or config.get("schema_version") != 1:
         raise ValueError("unrecognized_schema")
     if now.tzinfo is None:
@@ -311,6 +418,9 @@ def validate_and_select(config: dict[str, Any], win_ledger: str,
         "verified_win_records": len(wins),
         "rolling_28_day_ledger": rolling_win_record_summary(
             win_ledger, now=now, target=acceptance["verified_outcomes_per_rolling_28_days"]
+        ),
+        "scout_public_review_advisory": scout_public_review_advisory(
+            config.get("scout_public_review_receipts"), now=now, read=scout_read_receipt
         ),
         "focus_case_count": len(cases),
         "external_volunteers_required": False,

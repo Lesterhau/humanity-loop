@@ -1,5 +1,6 @@
 """Offline mission-control gates: structural constraints are not impact verification."""
 import json
+import hashlib
 import sys
 import unittest
 from copy import deepcopy
@@ -7,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from mission_control import validate_and_select, rolling_win_record_summary
+from mission_control import validate_and_select, rolling_win_record_summary, scout_public_review_advisory
 
 ROOT=Path(__file__).resolve().parent.parent
 # Pinned regression inputs, never a live status source.
@@ -19,11 +20,104 @@ WINS="""## WIN-001 — Fixture win
 ## WIN-004 — IRS corrected tax-year-2025 EITC
 """
 
+SCOUT_RECEIPTS = [
+    {
+        "cell": "global-en-ai-infra",
+        "path": "research/scout-mesh/2026-12-27-global-en-ai-infra-kepler-current-triage-no-signal.md",
+        "sha256": "3afd6e136c9aae3a5ec6bd1ae27ec80c99b57cc9941e73ca01734399219b3209",
+        "completed_utc": "2026-12-27T10:12:32Z",
+        "timestamp_precision": "second",
+        "decision": "no_signal"
+    },
+    {
+        "cell": "se-asia-id-civic",
+        "path": "research/scout-mesh/2026-12-27-se-asia-id-civic-implementation-requests-no-signal.md",
+        "sha256": "6b2ec90c47a00ac988c23c89b7a3de848f13a9e59b720166e51fa3f266981693",
+        "completed_utc": "2026-12-27T11:52:00Z",
+        "timestamp_precision": "minute",
+        "decision": "no_signal"
+    }
+]
+
+
 def at(s): return datetime.fromisoformat(s.replace("Z","+00:00"))
 
 class MissionTests(unittest.TestCase):
     def call(self,cfg=None,wins=WINS,at_time="2026-11-22T05:00:00Z"):
         return validate_and_select(deepcopy(CONFIG if cfg is None else cfg),wins,now=at(at_time))
+
+
+    def test_public_scout_advisory_exact_canonical_receipts_and_expiry(self):
+        # Historical pins: independent of future changes to the bounded current index.
+        rows = SCOUT_RECEIPTS
+        cases = [
+            ("2026-12-27T10:12:31Z", []),
+            ("2026-12-27T10:12:32Z", ["global-en-ai-infra"]),
+            ("2026-12-27T11:52:59Z", ["global-en-ai-infra"]),
+            ("2026-12-27T12:10:00Z", ["global-en-ai-infra", "se-asia-id-civic"]),
+            ("2026-12-28T10:12:32Z", ["se-asia-id-civic"]),
+            ("2026-12-28T11:53:00Z", []),
+        ]
+        for moment, expected in cases:
+            with self.subTest(moment=moment):
+                r = scout_public_review_advisory(rows, now=at(moment))
+                self.assertEqual(r["status"], "indexed_public_receipts")
+                self.assertEqual(r["errors"], [])
+                self.assertEqual(r["active_cell_exclusions"], expected)
+                self.assertEqual([x["exclude_until_utc"] for x in r["receipts"]],
+                                 ["2026-12-28T10:12:32Z", "2026-12-28T11:53:00Z"])
+                for key in ("private_completion_verified", "private_due_order_checked", "worker_completion_verified",
+                            "durable_scheduler_recovery_verified", "assignment_authorized"):
+                    self.assertIs(r[key], False)
+
+    def test_scout_advisory_index_refuses_mismatches_and_duplicates(self):
+        first, second = deepcopy(SCOUT_RECEIPTS)
+        variants = [
+            [dict(first, cell="unknown")], [dict(first, decision="source_blocked")],
+            [dict(first, path="../../private.md")], [dict(first, path=second["path"])],
+            [dict(first, sha256="0"*64)], [dict(first, completed_utc="2026-12-26T10:12:32Z")],
+            [dict(first, timestamp_precision="minute")], [first, first], [None], {},
+            [dict(first, completed_utc="2026-12-27T10:12:33Z")],
+            [dict(first, decision="rejected")], [dict(second, timestamp_precision="second")],
+        ]
+        for rows in variants:
+            with self.subTest(rows=rows):
+                r = scout_public_review_advisory(rows, now=at("2026-12-27T12:10:00Z"))
+                self.assertEqual(r["status"], "invalid_index")
+                self.assertEqual(r["active_cell_exclusions"], [])
+
+    def test_scout_advisory_failed_file_digest_size_or_semantic_header(self):
+        row = deepcopy(SCOUT_RECEIPTS[0])
+        raw = (ROOT / row["path"]).read_bytes()
+        def missing(_):
+            raise FileNotFoundError("private detail not reported")
+        for reader in (missing, lambda _: b"", lambda _: b"x" * 131073,
+                       lambda _: raw+b"changed", lambda _: None):
+            with self.subTest(reader=reader):
+                r = scout_public_review_advisory([row], now=at("2026-12-27T12:10:00Z"), read=reader)
+                self.assertEqual(r["status"], "invalid_index")
+                self.assertEqual(r["active_cell_exclusions"], [])
+                self.assertEqual(r["errors"], ["invalid_receipt_at_index_0"])
+        for original, replacement in ((b"\x60global-en-ai-infra\x60", b"\x60se-asia-id-civic\x60"),
+                                      (b"2026-12-27T10:12:32Z", b"2026-12-27T10:12:33Z"),
+                                      (b"\x60no_signal\x60", b"\x60rejected\x60")):
+            modified = raw.replace(original, replacement, 1)
+            self.assertNotEqual(raw, modified)
+            r = scout_public_review_advisory([dict(row, sha256=hashlib.sha256(modified).hexdigest())],
+                                            now=at("2026-12-27T12:10:00Z"), read=lambda _: modified)
+            self.assertEqual(r["status"], "invalid_index")
+            self.assertEqual(r["active_cell_exclusions"], [])
+
+    def test_scout_advisory_does_not_change_case_selection_even_when_invalid(self):
+        cfg = deepcopy(CONFIG)
+        before = self.call(cfg, at_time="2026-12-14T18:00:00Z")
+        self.assertEqual(before.pop("scout_public_review_advisory")["status"], "not_configured")
+        for rows in (SCOUT_RECEIPTS, [None]):
+            cfg["scout_public_review_receipts"] = rows
+            after = self.call(cfg, at_time="2026-12-14T18:00:00Z")
+            advisory = after.pop("scout_public_review_advisory")
+            self.assertEqual(advisory["active_cell_exclusions"], [])
+            self.assertEqual(before, after)
 
     def test_live_canonical_file_valid_without_freezing_progress(self):
         cfg=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))

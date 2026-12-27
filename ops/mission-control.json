@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-27T05:15:26Z",
+  "updated_utc": "2026-12-27T12:17:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -215,6 +215,24 @@
         "impact_passport": "Private, separately consented, evidence-backed contribution records; distinguish AI work, actual documented human service and verified outcomes. Portable sharing, correction and revocation require verified privacy and governance controls. Institutional recognition is a future objective, not an existing agreement.",
         "authority": "Passive reporting targets only; no admission, recruitment, fundraising, scheduling, spending, gate promotion or publication authority."
       }
+    }
+  ],
+  "scout_public_review_receipts": [
+    {
+      "cell": "global-en-ai-infra",
+      "path": "research/scout-mesh/2026-12-27-global-en-ai-infra-kepler-current-triage-no-signal.md",
+      "sha256": "3afd6e136c9aae3a5ec6bd1ae27ec80c99b57cc9941e73ca01734399219b3209",
+      "completed_utc": "2026-12-27T10:12:32Z",
+      "timestamp_precision": "second",
+      "decision": "no_signal"
+    },
+    {
+      "cell": "se-asia-id-civic",
+      "path": "research/scout-mesh/2026-12-27-se-asia-id-civic-implementation-requests-no-signal.md",
+      "sha256": "6b2ec90c47a00ac988c23c89b7a3de848f13a9e59b720166e51fa3f266981693",
+      "completed_utc": "2026-12-27T11:52:00Z",
+      "timestamp_precision": "minute",
+      "decision": "no_signal"
     }
   ],
   "focus_cases": [
