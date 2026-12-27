@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-26T10:13:02.803291Z",
+  "runAt": "2026-12-27T10:26:56.214230Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,42 +8,47 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 9,
-  "citationsExamined": 46,
+  "newRetractionsChecked": 8,
+  "citationsExamined": 97,
   "candidateFindingsCount": 0,
   "candidateFindings": [],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 6,
+  "coverageGapsCount": 7,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2024.01.234",
+      "doi": "10.59343/yuyay.v5i3.126",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2023.05.161",
+      "doi": "10.1016/j.ijhydene.2024.06.019",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.matchemphys.2025.131947",
+      "doi": "10.1016/j.ijhydene.2025.152532",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2023.03.381",
+      "doi": "10.1016/j.ceramint.2024.06.119",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.caeai.2025.100492",
+      "doi": "10.1016/j.ceramint.2023.06.025",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.iliver.2023.03.001",
+      "doi": "10.1016/j.ceramint.2019.04.105",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.eij.2022.10.004",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
