@@ -124,7 +124,9 @@ async function rpc(name: string, body: Record<string, unknown>) {
   return text ? JSON.parse(text) : null;
 }
 
-Deno.serve(async (req: Request) => {
+// Direct synthetic tests may exercise the dormant future path; HTTP has no
+// environment, query, header or body switch that can enable it.
+export async function handleContributorRequest(req: Request, connectedPilotOpen: boolean): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
 
   if (req.method === "GET") {
@@ -153,10 +155,11 @@ Deno.serve(async (req: Request) => {
       service: "Humanity Loop Contributor Node Gateway",
       version: "0.3.3-stage0",
       automatic_after_opt_in: false,
-      note: "Stage-0 is one manually authorized task only. Connecting or registering does not create or authorize a recurring runner. Do not schedule background work.",
-      actions: ["register", "checkin", "submit", "pause", "resume", "revoke"],
+      connected_pilot_open: false,
+      note: "The connected pilot is closed. Do not register, check in, submit or resume. Existing tokens may be paused or revoked with operator consent. Do not schedule background work.",
+      actions: ["pause", "revoke"],
       telemetry: "Optional visit measurement is disabled. Bounded node lifecycle and abuse-prevention records are separate. Raw IP addresses, full user-agent strings, emails, and node tokens are not stored in funnel events.",
-      permissions: "Stage-0 registration is Tier-0 only: manual reversible public-source work, no recurring scheduling or external action. Tier-1 and Tier-2 onboarding are on hold pending later authorization. Contributor submissions remain quarantined for review.",
+      permissions: "No new connected enrollment or contributor work is authorized. Any future Stage-0 reopening requires a separately approved current invitation and assignment, Tier-0 only. Contributor submissions remain quarantined for review.",
     });
   }
 
@@ -172,6 +175,19 @@ Deno.serve(async (req: Request) => {
 
   const action = cleanString(body?.action, 40);
   if (!action) return json({ error: "missing_action" }, 400);
+
+  // No admission/claim/submission/resume path while closed, even for an old
+  // cached client or a valid token. Refuse before fingerprint, hash or RPC.
+  // The registration denial has the exact existing definitive receipt shape
+  // already understood by the hardened MCP adapter.
+  if (connectedPilotOpen !== true) {
+    if (action === "register") {
+      return json({ error: "admission_capacity_unavailable", retry_automatically: false }, 503);
+    }
+    if (["checkin", "submit", "resume"].includes(action)) {
+      return json({ error: "connected_pilot_closed", retry_automatically: false }, 403);
+    }
+  }
 
   let registrationAttempted = false;
   try {
@@ -279,4 +295,8 @@ Deno.serve(async (req: Request) => {
     console.error("node-gateway internal failure");
     return json({ error: "request_failed" }, 500);
   }
-});
+}
+
+// Sole network entry point. Reopening requires a separately reviewed source
+// release with invitation/admission enforcement, not a configuration change.
+Deno.serve((req: Request) => handleContributorRequest(req, false));
