@@ -8,20 +8,18 @@ No Supabase/AppDeploy calls, autonomous scheduling, or public-site writes.
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import json
 import re
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable, Any
 
 from foundry_budget_governor import deterministic_only
 from foundry_control_plane import FoundryControlPlane, STAGES
-from foundry_source_evidence import validate_source_packet
+from foundry_source_evidence import public_https, validate_source_packet
 
 ROLE_GUIDANCE = {
     "scout": "Make a proposed manual review checklist from the task description; NO source retrieval needed. Output QUESTION: one concrete question, then at least two lines starting CHECK: with specific observable checks, then HUMAN_REVIEW: required. Never claim anything was observed.",
@@ -65,20 +63,7 @@ def validate_task(raw: Any) -> dict[str, Any]:
     if not isinstance(sources, list) or not 1 <= len(sources) <= 6:
         raise ValueError("public_sources_required")
     for url in sources:
-        if not isinstance(url, str) or len(url) > 800:
-            raise ValueError("invalid_source_url")
-        parsed = urllib.parse.urlsplit(url)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or not host or parsed.username or parsed.password:
-            raise ValueError("https_public_urls_only")
-        if host in {"localhost", "127.0.0.1"} or host.endswith(".local"):
-            raise ValueError("private_source_forbidden")
-        try:
-            ipaddress.ip_address(host)
-        except ValueError:
-            pass
-        else:
-            raise ValueError("numeric_source_host_forbidden")
+        public_https(url)
     optional = ("case_id", "country", "languages")
     context = {}
     if any(k in raw for k in optional):

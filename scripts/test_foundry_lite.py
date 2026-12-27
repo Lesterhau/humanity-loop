@@ -118,6 +118,37 @@ class FoundryLiteTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_task(bad)
 
+    def test_manifest_and_review_plan_reject_ambiguous_or_sensitive_urls(self):
+        for url in ["https://localhost./",
+            "https://8.8.8.8./",
+            "https://8。8。8。8/",
+            "https://[2606:4700:4700::1111]/",
+            "https://2130706433/",
+            "https://0x7f000001/",
+            "https://127.1/",
+            "https://0177.0.0.1/",
+            "https://127。0。0。1/",
+            "https://host.docker.internal/",
+            "https://foo.internal/",
+            "https://%6cocalhost/",
+            "https://example.org:abc/",
+            "https://example.org:65536/",
+            "https://@example.org/",
+            "https://example.org\\\\path",
+            "https://example.org/?token=private",
+            "https://example.org/#private",
+            "https://example.org/with space"]:
+            with self.subTest(url=url):
+                bad = deepcopy(FIXTURE)
+                bad["public_source_urls"] = [url]
+                with self.assertRaises(ValueError):
+                    offline_review_plan(bad)
+                with self.assertRaises(ValueError):
+                    run_local(bad, lambda *args: self.fail("Model must not be called"))
+        good = deepcopy(FIXTURE)
+        good["public_source_urls"] = ["https://example.org/benefits?language=es"]
+        self.assertEqual(offline_review_plan(good)["sources_to_check"], good["public_source_urls"])
+
     def test_inspect_cli_creates_read_only_receipt_and_no_model(self):
         with tempfile.TemporaryDirectory() as d:
             input_path = Path(d) / "input.json"

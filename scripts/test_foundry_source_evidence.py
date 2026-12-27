@@ -117,6 +117,32 @@ class SourceCandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"numeric_source_host_forbidden"):
             validate_source_packet(p,t,now=NOW)
 
+    def test_ambiguous_or_sensitive_source_url_refused_even_if_approved(self):
+        for url in ["https://localhost./",
+            "https://8.8.8.8./",
+            "https://8。8。8。8/",
+            "https://[2606:4700:4700::1111]/",
+            "https://2130706433/",
+            "https://0x7f000001/",
+            "https://127.1/",
+            "https://0177.0.0.1/",
+            "https://127。0。0。1/",
+            "https://host.docker.internal/",
+            "https://foo.internal/",
+            "https://%6cocalhost/",
+            "https://example.org:abc/",
+            "https://example.org:65536/",
+            "https://@example.org/",
+            "https://example.org\\\\path",
+            "https://example.org/?token=private",
+            "https://example.org/#private",
+            "https://example.org/with space"]:
+            t,p=fixture("PK")
+            p["observations"][0]["source_url"]=url
+            t["public_source_urls"].append(url)
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                validate_source_packet(p,t,now=NOW)
+
     def test_control_characters_and_fragments_rejected_even_if_task_lists_url(self):
         for suffix, error in [("\n", "control_character_in_source_url"),
                               ("\r", "control_character_in_source_url"),

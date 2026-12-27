@@ -13,6 +13,8 @@ import re
 import urllib.parse
 from typing import Any
 
+from triage_node_submission import _url_flags
+
 MAX_OBSERVATIONS = 6
 MAX_EXCERPT_CHARS = 700
 LANGUAGE_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z]{2,8})?$")
@@ -43,14 +45,25 @@ def public_https(url: Any) -> str:
         raise ValueError("control_character_in_source_url")
     if "#" in url:
         raise ValueError("fragment_in_source_url_forbidden")
-    parsed = urllib.parse.urlsplit(url)
-    host = (parsed.hostname or "").lower()
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        _ = parsed.port  # Force validation of malformed or out-of-range ports.
+    except ValueError:
+        raise ValueError("invalid_public_url") from None
     if parsed.scheme != "https" or not host or parsed.username or parsed.password:
         raise ValueError("public_https_required")
     if host == "localhost" or host.endswith((".local", ".internal", ".localhost", ".test")):
         raise ValueError("nonpublic_source_forbidden")
     try:
-        ipaddress.ip_address(host)
+        # Retain Foundry's stricter no-IP-literal rule after DNS/IDNA
+        # normalization too, including globally routable numeric hosts.
+        numeric_host = host.rstrip(".")
+        if ":" not in numeric_host:
+            numeric_host = numeric_host.encode("idna").decode("ascii").lower().rstrip(".")
+        ipaddress.ip_address(numeric_host)
+    except UnicodeError:
+        raise ValueError("invalid_public_url") from None
     except ValueError:
         pass
     else:
@@ -58,6 +71,17 @@ def public_https(url: Any) -> str:
     if any(key in k.lower() for k,_ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
            for key in SENSITIVE_KEYS):
         raise ValueError("secret_bearing_url_forbidden")
+    # Reuse the canonical offline contributor triage screening. No checking
+    # DNS, redirects or source content is implied by this syntactic guard.
+    flags = _url_flags(url)
+    if "credentials_in_source_url" in flags:
+        raise ValueError("public_https_required")
+    if "sensitive_query_in_source_url" in flags:
+        raise ValueError("secret_bearing_url_forbidden")
+    if "nonpublic_source_url" in flags:
+        raise ValueError("nonpublic_source_forbidden")
+    if flags:
+        raise ValueError("invalid_public_url")
     return url
 
 
