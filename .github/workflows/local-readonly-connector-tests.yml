@@ -1,0 +1,36 @@
+name: Local read-only connector source check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'connectors/local-readonly/**'
+      - '.github/workflows/local-readonly-connector-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source-smoke:
+    if: github.repository == 'Lesterhau/humanity-loop' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: connectors/local-readonly
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install exact lock from public registry, without lifecycle scripts
+        run: |
+          node --version
+          npm --version
+          npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
+      - name: Verify local read-only tool without model or live endpoint
+        run: node check.mjs
+      - name: Verify tracked source and lock remain unchanged
+        run: git diff --exit-code -- .
