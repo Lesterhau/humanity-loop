@@ -152,5 +152,42 @@ class TriageTests(unittest.TestCase):
         self.assertIn("evidence_truncated_for_triage", triage(self.data)["warnings"])
 
 
+    def test_trusted_tier_requires_exact_integer(self):
+        for tier in (False, True, 0.0, "0"):
+            with self.subTest(tier=tier):
+                result = triage(self.data, trusted_risk_tier=tier)
+                self.assertIn("outside_tier0_review_scope", result["blockers"])
+                self.assertFalse(result["accepted"])
+
+    def test_cli_rejects_ambiguous_json_without_echo(self):
+        for raw in (
+            '{"result":{"node_token":"private-example-token","node_token":"safe"}}',
+            '{"result":{"nested":{"x":"private-example-token","x":1}}}',
+            '{"result":{"number":NaN}}',
+            '{"result":{"number":Infinity}}',
+            '{"result":{"number":-Infinity}}',
+            '{"result":{"number":1e9999}}',
+            '{"result":{"number":-1e9999}}',
+        ):
+            with self.subTest(raw=raw):
+                capture = io.StringIO()
+                with contextlib.redirect_stdout(capture), unittest.mock.patch("sys.stdin", io.StringIO(raw)):
+                    self.assertEqual(main(["-", "--trusted-risk-tier", "0"]), 2)
+                self.assertEqual(json.loads(capture.getvalue()), {
+                    "status": "human_review_required", "accepted": False,
+                    "blockers": ["input_unavailable_or_invalid_json"], "warnings": [],
+                })
+                self.assertNotIn("private-example-token", capture.getvalue())
+
+    def test_cli_preserves_finite_json_numbers(self):
+        self.data["result"]["metrics"] = [0, -2, 1.25, -0.5, 1e-6]
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture), unittest.mock.patch("sys.stdin", io.StringIO(json.dumps(self.data))):
+            self.assertEqual(main(["-", "--trusted-risk-tier", "0"]), 0)
+        report = json.loads(capture.getvalue())
+        self.assertEqual(report["blockers"], [])
+        self.assertFalse(report["accepted"])
+
+
 if __name__ == "__main__":
     unittest.main()

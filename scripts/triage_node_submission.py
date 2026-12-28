@@ -9,6 +9,7 @@ its JSON report. Do not commit raw participant submissions to this repository.
 import argparse
 import ipaddress
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -113,7 +114,7 @@ def triage(record, *, trusted_risk_tier=None):
         blockers.add("missing_structured_result")
     if trusted_risk_tier is None:
         warnings.add("risk_tier_not_verified")
-    elif trusted_risk_tier != 0:
+    elif type(trusted_risk_tier) is not int or trusted_risk_tier != 0:
         blockers.add("outside_tier0_review_scope")
 
     evidence = record.get("evidence")
@@ -162,6 +163,26 @@ def triage(record, *, trusted_risk_tier=None):
     }
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON property")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_constant(_value):
+    raise ValueError("nonfinite JSON constant")
+
+
+def _finite_json_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("nonfinite JSON number")
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Local private redacted submission JSON path or '-' for stdin")
@@ -170,7 +191,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
-        record = json.loads(raw)
+        record = json.loads(raw, object_pairs_hook=_unique_json_object,
+                            parse_constant=_reject_nonfinite_constant,
+                            parse_float=_finite_json_float)
     except (OSError, ValueError, UnicodeError) as exc:
         # No exception message: file paths and raw inputs may contain secrets.
         print(json.dumps({"status": "human_review_required", "accepted": False,
