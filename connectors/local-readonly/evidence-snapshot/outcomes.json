@@ -1,0 +1,42 @@
+{
+  "ledgerBlob": "d30aa1f08d4d0925075ae29e34ed51ea6db0525b",
+  "snapshotCheckedOn": "2026-12-12",
+  "rows": [
+    {
+      "winId": "WIN-001",
+      "caseId": "OT-001",
+      "actor": "Texas HHS",
+      "verifiedOn": "2026-09-30",
+      "attribution": "agency_confirmed_correction",
+      "finding": "Texas HHS corrected the published Medicaid Buy-In premium range and confirmed the correction.",
+      "source": "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/appendix-xxxi-budget-reference-chart"
+    },
+    {
+      "winId": "WIN-002",
+      "caseId": "OT-002",
+      "actor": "U.S. Department of Veterans Affairs",
+      "verifiedOn": "2026-10-27",
+      "attribution": "report_preceded_verified_change",
+      "finding": "The VA updated links on its Spanish index to the current published rate tables. No agency credit to Humanity Loop or exclusive causation was established.",
+      "source": "https://www.benefits.va.gov/Benefits/espanol/compensation_rates-index.asp"
+    },
+    {
+      "winId": "WIN-003",
+      "caseId": "OT-008",
+      "actor": "Centers for Medicare & Medicaid Services",
+      "verifiedOn": "2026-11-01",
+      "attribution": "agency_acknowledged_contribution",
+      "finding": "CMS corrected the Medicare.gov helper and acknowledged the report's role. No exclusive causation or measured beneficiary reach is claimed.",
+      "source": "https://www.medicare.gov/prescription-payment-plan/will-this-help-me"
+    },
+    {
+      "winId": "WIN-004",
+      "caseId": "OT-005",
+      "actor": "Internal Revenue Service",
+      "verifiedOn": "2026-11-22",
+      "attribution": "report_preceded_verified_change",
+      "finding": "The IRS updated the 2025 guidance across six translations. This is one correction, and agency acknowledgment was not established.",
+      "source": "https://github.com/Lesterhau/humanity-loop/blob/main/runtime/case-steward/ot005-2026-11-22-irs-outcome-adjudication.md"
+    }
+  ]
+}

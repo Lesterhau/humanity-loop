@@ -14,6 +14,10 @@ The manifest files under `templates/` are exact earlier package inputs, not comp
 
 The earlier [isolated Codex CLI test](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7651755151) established install/readback/remove and conflict retention, not native tool execution or scheduled operation. This recovery does not repeat or authorize those live profile actions.
 
+## Separate dated public outcome connector
+
+The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.
+
 ## Earlier artifact provenance
 
 | Artifact | SHA-256 |
