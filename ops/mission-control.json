@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T10:13:15Z",
+  "updated_utc": "2026-12-28T12:13:12Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -228,10 +228,10 @@
     },
     {
       "cell": "se-asia-id-civic",
-      "path": "research/scout-mesh/2026-12-27-se-asia-id-civic-implementation-requests-no-signal.md",
-      "sha256": "6b2ec90c47a00ac988c23c89b7a3de848f13a9e59b720166e51fa3f266981693",
-      "completed_utc": "2026-12-27T11:52:00Z",
-      "timestamp_precision": "minute",
+      "path": "research/scout-mesh/2026-12-28-se-asia-id-civic-opensid-current-triage-no-signal.md",
+      "sha256": "8ad238443d8750d3d6cc45dbdf61d4ea0fad3506d9a396a78671ce28998a8664",
+      "completed_utc": "2026-12-28T12:13:12Z",
+      "timestamp_precision": "second",
       "decision": "no_signal"
     },
     {
