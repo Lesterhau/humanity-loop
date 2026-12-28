@@ -137,8 +137,19 @@ class FoundryControlPlane:
         agent_id: Optional[str] = None,
     ) -> AgentRecord:
         parent = self.agents[parent_id]
-        if parent.status != "active":
+        now = utcnow()
+        if parent.status != "active" or (parent.expires_at is not None and parent.expires_at <= now):
             raise ValueError("parent is not active")
+        if expires_at is not None:
+            if (not isinstance(expires_at, datetime) or expires_at.tzinfo is None or
+                    expires_at.utcoffset() is None or expires_at <= now):
+                raise ValueError("child expiry must be a future timezone-aware datetime")
+        # A child cannot retain authority after its parent's authorized window.
+        if parent.expires_at is not None:
+            if expires_at is None:
+                expires_at = parent.expires_at
+            elif expires_at > parent.expires_at:
+                raise ValueError("child expiry exceeds parent expiry")
         if parent.child_count >= parent.max_children:
             raise ValueError("parent child-count limit reached")
         child_depth = parent.depth + 1

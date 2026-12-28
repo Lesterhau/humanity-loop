@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from foundry_control_plane import FoundryControlPlane, STAGES
 
@@ -257,6 +258,63 @@ class FoundryControlPlaneTests(unittest.TestCase):
                                  lease_generation=grant.lease_generation, now=now)
         self.assertEqual(self.cp.snapshot(), before)
         self.assertIs(self.cp.agents[child.agent_id], child)
+
+
+
+    def test_child_expiry_cannot_exceed_parent_authority(self):
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        end = now + timedelta(seconds=30)
+        with patch("foundry_control_plane.utcnow", return_value=now):
+            parent = self.cp.spawn_child(
+                "agt_root", role="bounded", mission="Test expiry",
+                tools={"repo-read"}, permissions={"tier0"},
+                max_children=3, compute_budget=5, expires_at=end,
+                agent_id="agt_expiring",
+            )
+            before = self.cp.snapshot()
+            for expiry in (end + timedelta(seconds=1), now, now.replace(tzinfo=None)):
+                with self.subTest(expiry=expiry):
+                    with self.assertRaises(ValueError):
+                        self.cp.spawn_child(
+                            parent.agent_id, role="child", mission="Test expiry",
+                            tools={"repo-read"}, permissions={"tier0"},
+                            compute_budget=1, expires_at=expiry,
+                        )
+                    self.assertEqual(self.cp.snapshot(), before)
+            inherited = self.cp.spawn_child(
+                parent.agent_id, role="child", mission="Inherit expiry",
+                tools={"repo-read"}, permissions={"tier0"}, compute_budget=1,
+            )
+            explicit = self.cp.spawn_child(
+                parent.agent_id, role="child", mission="Shorter expiry",
+                tools={"repo-read"}, permissions={"tier0"}, compute_budget=1,
+                expires_at=end - timedelta(seconds=10),
+            )
+            self.assertEqual(inherited.expires_at, end)
+            self.assertEqual(explicit.expires_at, end - timedelta(seconds=10))
+        task = self.cp.submit_task(project_id="p", stages=["verify"])
+        grant = self.cp.claim_task(task.task_id, inherited.agent_id, now=now)
+        with self.assertRaises(ValueError):
+            self.cp.advance_task(task.task_id, inherited.agent_id, {},
+                                 lease_generation=grant.lease_generation, now=end)
+
+    def test_expired_parent_cannot_spawn_even_without_child_expiry(self):
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        end = now + timedelta(seconds=10)
+        with patch("foundry_control_plane.utcnow", return_value=now):
+            parent = self.cp.spawn_child(
+                "agt_root", role="bounded", mission="Test expiry",
+                tools={"repo-read"}, permissions={"tier0"}, max_children=1,
+                compute_budget=5, expires_at=end,
+            )
+        before = self.cp.snapshot()
+        with patch("foundry_control_plane.utcnow", return_value=end):
+            with self.assertRaises(ValueError):
+                self.cp.spawn_child(
+                    parent.agent_id, role="child", mission="No expired parent",
+                    tools={"repo-read"}, permissions={"tier0"}, compute_budget=1,
+                )
+        self.assertEqual(self.cp.snapshot(), before)
 
 
 if __name__ == "__main__":
