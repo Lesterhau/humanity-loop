@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T14:13:02Z",
+  "updated_utc": "2026-12-28T15:43:11Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -252,11 +252,11 @@
     },
     {
       "cell": "latam-es-public-health",
-      "path": "research/scout-mesh/2026-12-27-latam-es-public-health-primary-care-implementation-no-signal.md",
-      "sha256": "d2396868dce206b66bfbb46db48507c26cc69532e4857bb0118b0eb36d2035f1",
-      "completed_utc": "2026-12-27T15:13:13Z",
+      "path": "research/scout-mesh/2026-12-28-latam-es-public-health-sivirep-import-review-candidate.md",
+      "sha256": "cd02ebd2c2d40cbe14932480b70a4776fb1534deb98ab51e85e88ccd9964b334",
+      "completed_utc": "2026-12-28T15:43:11Z",
       "timestamp_precision": "second",
-      "decision": "no_signal"
+      "decision": "verified_candidate"
     },
     {
       "cell": "global-en-science-integrity",
