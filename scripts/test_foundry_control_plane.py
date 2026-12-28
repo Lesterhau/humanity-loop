@@ -193,5 +193,71 @@ class FoundryControlPlaneTests(unittest.TestCase):
         self.assertEqual(len(self.cp.snapshot()["recent_outcomes"]), 1)
 
 
+
+    def test_agent_ids_cannot_be_reused(self):
+        def register(agent_id):
+            return self.cp.register_root(
+                role="replacement", mission="No identity reuse",
+                tools={"repo-read"}, permissions={"tier0"},
+                max_depth=2, max_children=1, compute_budget=10,
+                agent_id=agent_id,
+            )
+
+        def spawn(agent_id):
+            return self.cp.spawn_child(
+                "agt_root", role="replacement", mission="No identity reuse",
+                tools={"repo-read"}, permissions={"tier0"},
+                compute_budget=1, agent_id=agent_id,
+            )
+
+        child = spawn("agt_child")
+        for original in (self.root, child):
+            for status in ("active", "quarantined", "retired"):
+                self.cp.set_agent_status(original.agent_id, status)
+                # Use an active parent for child registration attempts.
+                if original is self.root and status != "active":
+                    creators = (register,)
+                else:
+                    creators = (register, spawn)
+                before = self.cp.snapshot()
+                counter = self.root.child_count
+                for creator in creators:
+                    with self.subTest(agent=original.agent_id, status=status,
+                                      creator=creator.__name__):
+                        with self.assertRaisesRegex(ValueError, "agent ID already exists"):
+                            creator(original.agent_id)
+                        self.assertIs(self.cp.agents[original.agent_id], original)
+                        self.assertEqual(original.status, status)
+                        self.assertEqual(self.root.child_count, counter)
+                        self.assertEqual(self.cp.snapshot(), before)
+                # Restore root for the subsequent child subcases.
+                if original is self.root:
+                    self.cp.set_agent_status(original.agent_id, "active")
+
+    def test_duplicate_agent_id_cannot_reactivate_quarantined_lease_holder(self):
+        child = self.cp.spawn_child(
+            "agt_root", role="verifier", mission="Verify",
+            tools={"repo-read"}, permissions={"tier0"},
+            compute_budget=1, agent_id="agt_lease_holder",
+        )
+        task = self.cp.submit_task(project_id="p", stages=["verify"], task_id="tsk_identity")
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        grant = self.cp.claim_task(task.task_id, child.agent_id, now=now)
+        self.cp.set_agent_status(child.agent_id, "quarantined")
+        before = self.cp.snapshot()
+        with self.assertRaisesRegex(ValueError, "agent ID already exists"):
+            self.cp.register_root(
+                role="replacement", mission="No identity reuse",
+                tools={"repo-read"}, permissions={"tier0"},
+                max_depth=1, max_children=0, compute_budget=1,
+                agent_id=child.agent_id,
+            )
+        with self.assertRaisesRegex(ValueError, "agent is not active"):
+            self.cp.advance_task(task.task_id, child.agent_id, {},
+                                 lease_generation=grant.lease_generation, now=now)
+        self.assertEqual(self.cp.snapshot(), before)
+        self.assertIs(self.cp.agents[child.agent_id], child)
+
+
 if __name__ == "__main__":
     unittest.main()

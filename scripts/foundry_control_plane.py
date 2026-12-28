@@ -116,6 +116,8 @@ class FoundryControlPlane:
             max_children=max_children,
             compute_budget=compute_budget,
         )
+        if agent.agent_id in self.agents:
+            raise ValueError("agent ID already exists")
         self.agents[agent.agent_id] = agent
         self._event("agent_created", agent_id=agent.agent_id, parent_id=None, role=role)
         return agent
@@ -165,6 +167,8 @@ class FoundryControlPlane:
             compute_budget=compute_budget,
             expires_at=expires_at,
         )
+        if child.agent_id in self.agents:
+            raise ValueError("agent ID already exists")
         self.agents[child.agent_id] = child
         parent.child_count += 1
         self._event("agent_created", agent_id=child.agent_id, parent_id=parent.agent_id, role=role)
