@@ -11,7 +11,7 @@ function fixture(overrides = {}) {
       {runAt:fresh, findingsCount:0, findings:[]} :
       path.includes("evidence-integrity-backup") ?
         {runAt:fresh, candidateFindingsCount:0, candidateFindings:[], failuresCount:0, failures:[], coverageGapsCount:0, coverageGaps:[], status:"ok"} :
-        {runAt:fresh, changesDetected:0, changes:[], failuresCount:0};
+        {runAt:fresh, changesDetected:0, changes:[], failuresCount:0, failures:[]};
   }
   records[s.WORKER] = {schemaVersion:1,runAt:fresh,status:"worked",lastVerifiedAt:fresh};
   return (p) => {
@@ -26,7 +26,7 @@ function fixture(overrides = {}) {
 test("all fresh checks healthy",() => assert.equal(s.evaluate(NOW,fixture()).status,"healthy"));
 test("missing critical receipt alarms",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[2][1]]:null})).status,"critical"));
 test("stale CAP alarms",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[0][1]]:{runAt:new Date(NOW - 42*3600000).toISOString(),findingsCount:0,findings:[]}})).status,"critical"));
-test("federal source failure is warning",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[1][1]]:{runAt:fresh,changesDetected:0,changes:[],failuresCount:1}})).status,"warning"));
+test("federal source failure is warning",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[1][1]]:{runAt:fresh,changesDetected:0,changes:[],failuresCount:1,failures:[{stage:"network"}]}})).status,"warning"));
 test("incoherent CAP counts are critical",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[0][1]]:{runAt:fresh,findingsCount:2,findings:[]}})).status,"critical"));
 test("future receipt is critical",() => assert.equal(s.evaluate(NOW,fixture({[s.CHECKS[0][1]]:{runAt:new Date(NOW+3600000).toISOString(),findingsCount:0,findings:[]}})).status,"critical"));
 test("worker not present warns after grace",() => assert.equal(s.evaluate(NOW,fixture({[s.WORKER]:null})).status,"warning"));
@@ -62,7 +62,7 @@ test("future-dated worker success is not valid evidence",() => {
   assert.match(result.checks.at(-1).detail,/Invalid hourly-worker heartbeat/i);
 });
 test("contradictory Federal finding counts are critical even on source failure",() => {
-  const bad={runAt:fresh,changesDetected:2,changes:[],failuresCount:1};
+  const bad={runAt:fresh,changesDetected:2,changes:[],failuresCount:1,failures:[{stage:"network"}]};
   const result=s.evaluate(NOW,fixture({[s.CHECKS[1][1]]:bad}));
   assert.equal(result.status,"critical");
 });
@@ -181,4 +181,32 @@ test("valid old reports retain daily and fingerprint deduplication", () => {
     const nextDay=s.evaluate(NOW+86400000,fixture({[s.WORKER]:null}));
     assert.equal(s.persistReport(nextDay,output),true);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test("Federal and Critical Guidance failure counts must match source failure arrays", () => {
+  for (const [name,path] of s.CHECKS.slice(1,3)) {
+    const base={runAt:fresh,changesDetected:0,changes:[]};
+    const one=[{stage:"network"}];
+    const malformed=[
+      {failures:one,failuresCount:0},
+      {failures:one,failuresCount:-1},
+      {failures:one,failuresCount:"1"},
+      {failures:one,failuresCount:null},
+      {failures:one,failuresCount:true},
+      {failures:one},
+      {failures:one,failuresCount:NaN},
+      {failures:one,failuresCount:1.5},
+      {failures:[],failuresCount:1},
+      {failuresCount:0},
+      {failures:null,failuresCount:0},
+      {failures:{},failuresCount:0}
+    ];
+    for (const [i, fields] of malformed.entries()) {
+      const result=s.evaluate(NOW,fixture({[path]:{...base,...fields}}));
+      assert.equal(result.status,"critical",name+" malformed case "+i);
+      assert.match(result.checks.find(x=>x.path===path).detail,/Source failure totals disagree/);
+    }
+    assert.equal(s.evaluate(NOW,fixture({[path]:{...base,failuresCount:0,failures:[]}})).status,"healthy");
+    assert.equal(s.evaluate(NOW,fixture({[path]:{...base,failuresCount:1,failures:one}})).status,"warning");
+  }
 });

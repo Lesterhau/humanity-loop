@@ -36,8 +36,11 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
           !Array.isArray(r.failures) || !Number.isInteger(r.failuresCount) || r.failuresCount !== r.failures.length ||
           !Array.isArray(r.coverageGaps) || !Number.isInteger(r.coverageGapsCount) || r.coverageGapsCount !== r.coverageGaps.length)
         throw Error("Evidence backup totals disagree");
-    } else if (!Array.isArray(r.changes) || !Number.isInteger(r.changesDetected) || r.changesDetected !== r.changes.length) {
-      throw Error("Change totals disagree");
+    } else {
+      if (!Array.isArray(r.changes) || !Number.isInteger(r.changesDetected) || r.changesDetected !== r.changes.length)
+        throw Error("Change totals disagree");
+      if (!Array.isArray(r.failures) || !Number.isSafeInteger(r.failuresCount) || r.failuresCount < 0 || r.failuresCount !== r.failures.length)
+        throw Error("Source failure totals disagree");
     }
     if (age > limitHours) {
       out.status = "critical";
