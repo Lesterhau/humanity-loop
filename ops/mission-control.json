@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T15:43:11Z",
+  "updated_utc": "2026-12-28T16:43:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -260,11 +260,11 @@
     },
     {
       "cell": "global-en-science-integrity",
-      "path": "research/scout-mesh/2026-12-27-global-en-science-integrity-pdb2pqr-current-triage-no-signal.md",
-      "sha256": "74ef9e624e669c9da6e99b1f8254fe0d21690c6819be6d9cc999726f17efdf65",
-      "completed_utc": "2026-12-27T16:13:19Z",
+      "path": "research/scout-mesh/2026-12-28-global-en-science-integrity-datacite-preprint-classification-candidate.md",
+      "sha256": "14d4fd540002b1bd456fe25a05a6ed034b0067c17c9e6b05127a4f8412aa6d4c",
+      "completed_utc": "2026-12-28T16:43:00Z",
       "timestamp_precision": "second",
-      "decision": "no_signal"
+      "decision": "verified_candidate"
     }
   ],
   "focus_cases": [
