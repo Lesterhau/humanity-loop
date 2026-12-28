@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-27T12:50:32Z",
+  "updated_utc": "2026-12-28T10:13:15Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -220,9 +220,9 @@
   "scout_public_review_receipts": [
     {
       "cell": "global-en-ai-infra",
-      "path": "research/scout-mesh/2026-12-27-global-en-ai-infra-kepler-current-triage-no-signal.md",
-      "sha256": "3afd6e136c9aae3a5ec6bd1ae27ec80c99b57cc9941e73ca01734399219b3209",
-      "completed_utc": "2026-12-27T10:12:32Z",
+      "path": "research/scout-mesh/2026-12-28-global-en-ai-infra-codecarbon-current-triage-no-signal.md",
+      "sha256": "05da88d82e9a59d9c4bb9ddf108665d5e6d5f6e045f4fba85f760fd27c516e9a",
+      "completed_utc": "2026-12-28T10:13:15Z",
       "timestamp_precision": "second",
       "decision": "no_signal"
     },
