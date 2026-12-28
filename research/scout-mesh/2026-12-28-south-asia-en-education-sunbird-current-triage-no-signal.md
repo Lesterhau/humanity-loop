@@ -1,0 +1,12 @@
+# Scout Mesh — South Asia education: Sunbird Ed portal
+
+**Cell:** `south-asia-en-education` (India, English)
+**Public-source review completed:** 2026-12-28T13:12:20Z
+**Decision:** `no_signal` — no distinct, currently validated, materially useful unclaimed contribution in this bounded review.
+
+The [Sunbird ED community](https://github.com/Sunbird-Ed/Community) identifies DIKSHA (India's national education platform) as an adopter; the [portal](https://github.com/Sunbird-Ed/SunbirdEd-portal) is a reference web implementation. No production deployment/version is inferred from GitHub. Repository not archived; default master pinned [9efc8b5](https://github.com/Sunbird-Ed/SunbirdEd-portal/commit/9efc8b5819c6417bed695716bffc2d3cd231471e), last repository push reported 2026-02-21. Reviewed [open issues](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues) (100 + 9 entries including PRs) and [open PRs](https://github.com/Sunbird-Ed/SunbirdEd-portal/pulls) (39).
+- [#9432](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/9432) is a broad, unverified security report without a bounded learning-access reproduction; another contributor already [offered to work on it](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/9432#issuecomment-3762980027). No security probing.
+- [#8692](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/8692), [#8691](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/8691), [#8690](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/8690) are older 2023 C4GT requests, not independently demonstrated current unmet requirements. [#710](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/710), [#162](https://github.com/Sunbird-Ed/SunbirdEd-portal/issues/162) are 2017–18 reports without current reproduction. Existing PRs #9455–9458 already cover onboarding, null safety, subscription and error handling; numerous dependency updates are already offered.
+- Root CONTRIBUTING.md did not return from pinned source; do not infer absence of contribution policy or permission. No proposal, claim, PR, external contact, data access, or dependency execution.
+
+Park Sunbird until a specific current maintainer request or verified distinct public problem, not the old issue list. Do not repeat previously parked Frappe, Kolibri, Kiwix or Oppia reviews. Public review only: no private Scout clock advancement, worker completion, adoption, correction or G2 credit.

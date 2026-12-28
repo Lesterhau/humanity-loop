@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T12:13:12Z",
+  "updated_utc": "2026-12-28T13:12:20Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -236,9 +236,9 @@
     },
     {
       "cell": "south-asia-en-education",
-      "path": "research/scout-mesh/2026-12-27-south-asia-en-education-frappe-current-triage-no-signal.md",
-      "sha256": "3881544a67439284883e7661f7102d037d2b384d4507c9cb1b8cb6b4872fa92f",
-      "completed_utc": "2026-12-27T12:50:32Z",
+      "path": "research/scout-mesh/2026-12-28-south-asia-en-education-sunbird-current-triage-no-signal.md",
+      "sha256": "dda4949f44ba31f7d8c7b71f30d68767b9da14d26af1f3f589e6459988f3467a",
+      "completed_utc": "2026-12-28T13:12:20Z",
       "timestamp_precision": "second",
       "decision": "no_signal"
     },
