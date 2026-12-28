@@ -1,10 +1,11 @@
 import io
+import contextlib
 import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from foundry_control_plane import FoundryControlPlane
-from foundry_status_api import StatusHandler
+from foundry_status_api import StatusHandler, main
 
 class FoundryStatusAPITests(unittest.TestCase):
     @staticmethod
@@ -72,6 +73,38 @@ class FoundryStatusAPITests(unittest.TestCase):
         handler.send_response.assert_called_once_with(404)
         handler.state_path.read_text.assert_not_called()
         self.assertEqual(handler.wfile.getvalue(), b"")
+
+
+    def test_duplicate_snapshot_fields_rejected_before_shape_check(self):
+        empty = json.dumps(FoundryControlPlane().snapshot())
+        for data in (
+            empty[:-1] + ', "active_agents": []}',
+            empty.replace('"events": []', '"events": [{"detail": 1, "detail": 2}]'),
+        ):
+            with self.subTest(data=data):
+                self.assert_json(self.request("/status", data), 503,
+                                 {"ok": False, "error": "snapshot_unavailable"})
+
+    def test_unauthenticated_cli_rejects_nonloopback_before_server(self):
+        for host in ("0.0.0.0", "192.0.2.10", "localhost", "::1",
+                     "127.1", "2130706433", "example.org"):
+            with self.subTest(host=host):
+                with patch("sys.argv", ["foundry_status_api.py", "--host", host]), \
+                        patch("foundry_status_api.ThreadingHTTPServer") as server, \
+                        contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as error:
+                        main()
+                    self.assertEqual(error.exception.code, 2)
+                    server.assert_not_called()
+
+    def test_cli_preserves_default_and_literal_ipv4_loopback(self):
+        for args, host in (([], "127.0.0.1"), (["--host", "127.2.3.4"], "127.2.3.4")):
+            with self.subTest(host=host):
+                with patch("sys.argv", ["foundry_status_api.py"] + args), \
+                        patch("foundry_status_api.ThreadingHTTPServer") as server:
+                    main()
+                    server.assert_called_once_with((host, 8787), StatusHandler)
+                    server.return_value.serve_forever.assert_called_once_with()
 
 
 if __name__ == "__main__":

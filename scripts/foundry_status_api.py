@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import ipaddress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -14,9 +15,28 @@ SNAPSHOT_FIELDS = frozenset({
 })
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate snapshot field")
+        result[key] = value
+    return result
+
+
+def _loopback_host(value):
+    try:
+        address = ipaddress.IPv4Address(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("status host must be a literal IPv4 loopback address") from None
+    if not address.is_loopback:
+        raise argparse.ArgumentTypeError("status host must be a literal IPv4 loopback address")
+    return str(address)
+
+
 def snapshot_body(path: Path) -> bytes:
     """Serialize the existing reference snapshot shape, never fabricated counts."""
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     if not isinstance(payload, dict) or set(payload) != SNAPSHOT_FIELDS:
         raise ValueError("invalid snapshot fields")
     if any(not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows)
@@ -59,7 +79,7 @@ class StatusHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--state", default="runtime/foundry-control-plane/state.json")
-    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--host", type=_loopback_host, default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8787)
     args = parser.parse_args()
     StatusHandler.state_path = Path(args.state)
