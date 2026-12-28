@@ -3171,6 +3171,51 @@
       "europePmcUrl": "https://europepmc.org/article/MED/36147325",
       "status": "unreviewed",
       "detectedAt": "2026-12-25T10:43:35.176903Z"
+    },
+    {
+      "retractedDoi": "10.5301/jbm.5000231",
+      "noticeDoi": "10.1177/03936155261433338",
+      "crossrefUpdateSelfReferential": false,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
+      "citingSource": "MED",
+      "citingId": "31516756",
+      "citingTitle": "Genetic polymorphisms and gastric cancer risk: a comprehensive review synopsis from meta-analysis and genome-wide association studies.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/31516756",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-28T11:44:57.718080Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.neurobiolaging.2017.03.016",
+      "noticeDoi": "10.1016/j.neurobiolaging.2017.03.016",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "38334629",
+      "citingTitle": "A Systematic Review on Drugs Acting as Nicotinic Acetylcholine Receptor Agonists in the Treatment of Dementia.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/38334629",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-28T11:44:57.718080Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.neurobiolaging.2017.03.016",
+      "noticeDoi": "10.1016/j.neurobiolaging.2017.03.016",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "29286329",
+      "citingTitle": "Amyloid Biomarkers in Conformational Diseases at Face Value: A Systematic Review.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/29286329",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-28T11:44:57.718080Z"
     }
   ]
 }
