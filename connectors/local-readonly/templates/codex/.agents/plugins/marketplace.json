@@ -1,0 +1,12 @@
+{
+  "name": "humanity-loop-private",
+  "plugins": [
+    {
+      "name": "humanity-loop-readonly",
+      "source": {
+        "source": "local",
+        "path": "./"
+      }
+    }
+  ]
+}
