@@ -317,5 +317,58 @@ class FoundryControlPlaneTests(unittest.TestCase):
         self.assertEqual(self.cp.snapshot(), before)
 
 
+    def test_root_compute_budget_rejects_invalid_values_without_mutation(self):
+        for invalid in (-1, -0.5, float("nan"), float("inf"),
+                        float("-inf"), True, False, "10", None, 10 ** 400):
+            with self.subTest(invalid=invalid):
+                cp = FoundryControlPlane()
+                before = cp.snapshot()
+                with self.assertRaisesRegex(ValueError, "finite nonnegative"):
+                    cp.register_root(
+                        role="root", mission="Budget bound", tools=set(),
+                        permissions=set(), max_depth=2, max_children=1,
+                        compute_budget=invalid,
+                    )
+                self.assertEqual(cp.snapshot(), before)
+
+    def test_child_compute_budget_rejects_invalid_values_without_mutation(self):
+        for invalid in (-1, -0.5, float("nan"), float("inf"),
+                        float("-inf"), True, False, "10", None, 10 ** 400):
+            with self.subTest(invalid=invalid):
+                self.setUp()
+                before = self.cp.snapshot()
+                with self.assertRaisesRegex(ValueError, "finite nonnegative"):
+                    self.cp.spawn_child(
+                        self.root.agent_id, role="child", mission="Budget bound",
+                        tools=set(), permissions=set(), compute_budget=invalid,
+                    )
+                self.assertEqual(self.cp.snapshot(), before)
+
+    def test_compute_budget_preserves_per_child_bound_and_zero(self):
+        zero = self.cp.register_root(
+            role="root", mission="Budget bound", tools=set(), permissions=set(),
+            max_depth=1, max_children=1, compute_budget=0,
+        )
+        child = self.cp.spawn_child(
+            zero.agent_id, role="child", mission="Budget bound",
+            tools=set(), permissions=set(), compute_budget=0.0,
+        )
+        self.assertEqual(child.compute_budget, 0)
+        for valid in (0, 0.25, 100, 100.0):
+            with self.subTest(valid=valid):
+                child = self.cp.spawn_child(
+                    self.root.agent_id, role="child", mission="Budget bound",
+                    tools=set(), permissions=set(), compute_budget=valid,
+                )
+                self.assertEqual(child.compute_budget, valid)
+        before = self.cp.snapshot()
+        with self.assertRaisesRegex(ValueError, "exceeds parent"):
+            self.cp.spawn_child(
+                self.root.agent_id, role="child", mission="Budget bound",
+                tools=set(), permissions=set(), compute_budget=100.01,
+            )
+        self.assertEqual(self.cp.snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

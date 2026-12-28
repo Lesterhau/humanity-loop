@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
+import math
 import uuid
 
 
@@ -22,6 +23,18 @@ STAGES = [
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _validate_compute_budget(value: float) -> None:
+    """Reject inputs for which the reference budget bound is not meaningful."""
+    if type(value) not in (int, float) or value < 0:
+        raise ValueError("compute budget must be a finite nonnegative number")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError("compute budget must be a finite nonnegative number")
 
 
 @dataclass
@@ -104,6 +117,7 @@ class FoundryControlPlane:
         compute_budget: float,
         agent_id: Optional[str] = None,
     ) -> AgentRecord:
+        _validate_compute_budget(compute_budget)
         agent = AgentRecord(
             agent_id=agent_id or f"agt_{uuid.uuid4().hex[:16]}",
             parent_id=None,
@@ -159,6 +173,7 @@ class FoundryControlPlane:
             raise ValueError("child tools exceed parent tools")
         if not set(permissions).issubset(parent.permissions):
             raise ValueError("child permissions exceed parent permissions")
+        _validate_compute_budget(compute_budget)
         if compute_budget > parent.compute_budget:
             raise ValueError("child compute budget exceeds parent budget")
         child_max_depth = parent.max_depth if max_depth is None else max_depth
