@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T13:12:20Z",
+  "updated_utc": "2026-12-28T14:13:02Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -244,11 +244,11 @@
     },
     {
       "cell": "west-africa-fr-climate",
-      "path": "research/scout-mesh/2026-12-27-west-africa-fr-climate-jfm-2027-no-signal.md",
-      "sha256": "e762b2c17ee5f3670a50f808852a89b532ac828897b895099bb3a59a5b850196",
-      "completed_utc": "2026-12-27T14:10:40Z",
+      "path": "research/scout-mesh/2026-12-28-west-africa-fr-climate-climweb-multilingual-cap-candidate.md",
+      "sha256": "431cc257c935bab7821c0d327092ba7a0b51dfdd4348c1731d46976d8ed09969",
+      "completed_utc": "2026-12-28T14:13:02Z",
       "timestamp_precision": "second",
-      "decision": "no_signal"
+      "decision": "verified_candidate"
     },
     {
       "cell": "latam-es-public-health",
