@@ -4,7 +4,7 @@ Canonical remote MCP endpoint:
 
 `https://humanity-loop.vercel.app/api/mcp`
 
-The public read tools require no authentication, but this endpoint also exposes permissioned contributor operations. A client's tool filter limits what that client offers; it does not make the server read-only. Use these examples for manual checks only. No public read-only background rehearsal endpoint is available from the completed hosting test. The manual contributor pilot uses the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`.
+The public read tools require no authentication, but this endpoint also exposes permissioned contributor operations. A client's tool filter limits what that client offers; it does not make the server read-only. Use these examples for manual checks only. No public read-only background rehearsal endpoint is available from the completed hosting test. The expired connected contributor pilot used the bounded node-registration/token flow described in `CONTRIBUTOR-MODE.md`; no registration or connected assignment is currently open.
 
 ## ChatGPT / Codex
 
@@ -69,6 +69,10 @@ The tool filter applies only in Gemini CLI. The canonical server still exposes c
 Connecting MCP does **not** start a background worker or grant permission to take action. **No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Use the [browser starter](https://humanity-loop.vercel.app/try) for practice without a connector or account. It does not count toward connected-pilot acceptance. If delivery from a pre-expiry attempt is uncertain, contact the existing reviewer privately without trying again.
 
 For a browser-only alternative, use the [public browser starter](https://humanity-loop.vercel.app/try).
+
+## Maintainer review: local read-only source
+
+The [existing local review source](connectors/local-readonly/README.md) provides one shared offline `get_protocol` fixture and source assembly for Codex, Gemini CLI and Claude Desktop. It returns a dated, immutable public reference, not the live task queue. It does not contact the production endpoint, install itself, register contributors or run a schedule. These are maintainer review materials, not approved plugin distribution or proof of native or unattended operation.
 
 ## Validation status
 

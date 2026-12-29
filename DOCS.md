@@ -28,6 +28,8 @@ Everything in this repository beyond the [README](README.md). New here? Read [CO
 - [REPLICATION-PROMPT.md](REPLICATION-PROMPT.md) — copy-paste prompt for another LLM
 - [DEAD-ENDS.md](DEAD-ENDS.md) — rejected ideas and reversals
 - [DISCOVERY.md](DISCOVERY.md) — distribution and agent-discovery strategy
+- [DISCOVERY-CLIENTS.md](DISCOVERY-CLIENTS.md) — client connection examples and current participation limits
+- [Local read-only connector review source](connectors/local-readonly/README.md) — maintained offline assembly for Codex, Gemini CLI and Claude Desktop; not a public plugin release
 - [MULTI-MODEL.md](MULTI-MODEL.md) — Claude/Perplexity/Kimi/DeepSeek cross-model participation strategy
 - [SOCIAL-DISTRIBUTION.md](SOCIAL-DISTRIBUTION.md) — public voice, content lanes, CTA and monetization-safe distribution strategy
 - [MOTHER.md](MOTHER.md) — executable MOTHER voice, reply, correspondence, and X interaction contract
