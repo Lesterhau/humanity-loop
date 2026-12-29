@@ -22,6 +22,14 @@ In the new directory, explicitly run `npm ci --ignore-scripts --no-audit --no-fu
 
 This is a reproducible source layout for the earlier private Gemini review, not an approved new binary, directory submission, or proof of a current native/closed-app invocation. The existing CI checks the assembled bytes and relocated SDK tool call without installing it into a Gemini profile or invoking a model.
 
+## Assemble the existing Claude Desktop MCPB review extension from source
+
+The same assembly implementation supports the earlier [private Claude Desktop review](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7657619678). From a complete checkout, run `node assemble-claude-desktop.mjs /path/to/new/humanity-loop-readonly`. This selects the existing Claude manifest and the identical server, smoke check, protocol, dependency lock and licensing files. Existing destinations are refused.
+
+In that new directory, explicitly run `npm ci --ignore-scripts --no-audit --no-fund --bin-links=false`, then `node check.mjs`. The 14 locked dependencies are installed in the staged folder and retain their actual individual license/notice files. Do not pack a folder with symlinks, credentials, unrelated files, or a modified manifest. If a reviewer separately chooses to assemble an unsigned private review archive with the existing pinned [MCPB CLI 2.1.2](https://github.com/modelcontextprotocol/mcpb/blob/v2.1.2/CLI.md), verify `mcpb --version`, then use `mcpb validate /path/to/new/humanity-loop-readonly/manifest.json` and `mcpb pack /path/to/new/humanity-loop-readonly /path/to/new-review.mcpb` with a new archive outside that folder. Use `mcpb unpack /path/to/new-review.mcpb /path/to/new-extracted` and run the smoke check from the extracted folder. The packer excludes package-lock.json by default, so retain the checked-out source and lock to identify the dependency provenance. Archive contents and dependency notices must match the stage; timestamped archive bytes are not promised reproducible.
+
+This is the maintained source assembly, not publication or an instruction to install. The optional unsigned MCPB does not establish Claude Desktop native execution, directory approval, Cowork or scheduled work. Respect host policy and independent release review. The existing CI verifies the assembled Claude source with the actual relocated SDK tool call without installing MCPB tooling, writing a desktop profile or invoking a model.
+
 ## Separate dated public outcome connector
 
 The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.
