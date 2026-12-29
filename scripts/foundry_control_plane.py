@@ -221,6 +221,8 @@ class FoundryControlPlane:
         max_attempts: int = 3,
         task_id: Optional[str] = None,
     ) -> TaskRecord:
+        if type(max_attempts) is not int or max_attempts < 1:
+            raise ValueError("max attempts must be a positive integer")
         task = TaskRecord(
             task_id=task_id or f"tsk_{uuid.uuid4().hex[:16]}",
             project_id=project_id,
@@ -252,6 +254,14 @@ class FoundryControlPlane:
             raise ValueError("task is not claimable")
         if task.lease_owner and task.lease_expires_at and task.lease_expires_at > now:
             raise ValueError("task already has an active lease")
+        # Lost executors cannot evade the same retry budget as explicit failures.
+        if task.status == "leased":
+            previous_owner = task.lease_owner
+            self._record_failure(task, "lease_expired")
+            self._event("task_lease_expired", task_id=task_id, previous_owner=previous_owner,
+                        attempts=task.attempts)
+            if task.status == "dead_letter":
+                raise LeaseError("expired lease exhausted task retry budget")
         task.status = "leased"
         task.lease_owner = agent_id
         task.lease_expires_at = now + timedelta(seconds=lease_seconds)
@@ -306,6 +316,10 @@ class FoundryControlPlane:
                   lease_generation: int, now: Optional[datetime] = None) -> TaskRecord:
         task = self.tasks[task_id]
         self._require_active_lease(task, agent_id, lease_generation, now or utcnow())
+        return self._record_failure(task, reason)
+
+    def _record_failure(self, task: TaskRecord, reason: str) -> TaskRecord:
+        task_id = task.task_id
         task.attempts += 1
         task.lease_owner = None
         task.lease_expires_at = None

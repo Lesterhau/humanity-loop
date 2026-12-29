@@ -89,6 +89,59 @@ class FoundryControlPlaneTests(unittest.TestCase):
         self.assertEqual(task.status, "dead_letter")
         self.assertEqual(self.cp.snapshot()["failures"][0]["task_id"], task.task_id)
 
+    def test_expired_lease_consumes_retry_and_dead_letters_once(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], max_attempts=2)
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        first = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1, now=now)
+        second = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1,
+                                   now=first.lease_expires_at)
+        self.assertEqual(task.attempts, 1)
+        self.assertEqual(second.lease_generation, 2)
+        with self.assertRaises(ValueError):
+            self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1,
+                               now=second.lease_expires_at)
+        self.assertEqual(task.attempts, 2)
+        self.assertEqual(task.status, "dead_letter")
+        self.assertIsNone(task.lease_owner)
+        self.assertIsNone(task.lease_expires_at)
+        self.assertEqual(self.cp.snapshot()["failures"], [
+            {"task_id": task.task_id, "project_id": "p", "reason": "lease_expired"}])
+        before = self.cp.snapshot()
+        with self.assertRaises(ValueError):
+            self.cp.claim_task(task.task_id, self.root.agent_id,
+                               now=second.lease_expires_at + timedelta(seconds=1))
+        self.assertEqual(self.cp.snapshot(), before)
+
+    def test_expiry_and_explicit_failure_share_same_retry_budget(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], max_attempts=2)
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        first = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1, now=now)
+        second = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1,
+                                   now=first.lease_expires_at)
+        self.cp.fail_task(task.task_id, self.root.agent_id, "explicit",
+                          lease_generation=second.lease_generation, now=first.lease_expires_at)
+        self.assertEqual(task.attempts, 2)
+        self.assertEqual(task.status, "dead_letter")
+
+    def test_first_expiry_exhausts_single_attempt(self):
+        task = self.cp.submit_task(project_id="p", stages=["verify"], max_attempts=1)
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        first = self.cp.claim_task(task.task_id, self.root.agent_id, lease_seconds=1, now=now)
+        with self.assertRaises(ValueError):
+            self.cp.claim_task(task.task_id, self.root.agent_id,
+                               now=first.lease_expires_at)
+        self.assertEqual(task.status, "dead_letter")
+        self.assertEqual(task.attempts, 1)
+        self.assertEqual(task.lease_generation, 1)
+
+    def test_invalid_max_attempts_rejected_without_mutation(self):
+        before = self.cp.snapshot()
+        for invalid in (True, False, None, 0, -1, 1.0, "1"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    self.cp.submit_task(project_id="p", max_attempts=invalid)
+                self.assertEqual(self.cp.snapshot(), before)
+
     def test_same_owner_reclaim_fences_out_prior_generation(self):
         task = self.cp.submit_task(project_id="p", stages=["verify"], task_id="tsk_fenced")
         now = datetime(2026, 1, 1, tzinfo=timezone.utc)
