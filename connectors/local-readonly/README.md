@@ -30,6 +30,12 @@ In that new directory, explicitly run `npm ci --ignore-scripts --no-audit --no-f
 
 This is the maintained source assembly, not publication or an instruction to install. The optional unsigned MCPB does not establish Claude Desktop native execution, directory approval, Cowork or scheduled work. Respect host policy and independent release review. The existing CI verifies the assembled Claude source with the actual relocated SDK tool call without installing MCPB tooling, writing a desktop profile or invoking a model.
 
+## Assemble the existing Codex Agent Plugin review from source
+
+Use `node assemble-codex.mjs /path/to/new/humanity-loop-readonly` from the complete checkout. It assembles the same offline server with the exact prior portable and native plugin manifests, the portable and native MCP configuration, and the local marketplace manifest at `.agents/plugins/marketplace.json`. The marketplace's local source path refers to this new directory. No marketplace, installation, credentials or profile are changed by assembly.
+
+In the output directory, explicitly run `npm ci --ignore-scripts --no-audit --no-fund` and `node check.mjs`. CI verifies the manifests, paths, and actual relocated SDK tool call. All earlier template bytes are preserved, including the historical marketplace metadata; these are not a new reviewed distribution or confirmation of native installation against a current Codex version. See the [official plugin format](https://developers.openai.com/plugins/build/plugins) if separately reviewing installation compatibility. The earlier [disposable native CLI plugin install/remove](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7654011200) is distinct from this new maintained source assembly and from the direct MCP configuration helper above. Neither establishes an in-model call, closed-app recurring run, registration, or public directory approval.
+
 ## Separate dated public outcome connector
 
 The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.

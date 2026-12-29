@@ -64,5 +64,38 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --offline --bin-links=false --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
           test -z "$(find . -type l -print -quit)"
           node check.mjs
+      - name: Assemble and verify existing Codex Agent Plugin review offline
+        run: |
+          base="$(mktemp -d "$RUNNER_TEMP/hl codex review.XXXXXX")"
+          dest="$base/humanity-loop-readonly"
+          node assemble-codex.mjs "$dest"
+          for f in plugin.json mcp.json .mcp.json .codex-plugin/plugin.json .agents/plugins/marketplace.json; do cmp "templates/codex/$f" "$dest/$f"; done
+          cmp ../../LICENSE "$dest/LICENSE"
+          cmp ../../LICENSE-SCOPE.md "$dest/LICENSE-SCOPE.md"
+          for f in server.mjs check.mjs PROTOCOL.md package.json package-lock.json; do cmp "$f" "$dest/$f"; done
+          test ! -e "$dest/manifest.json"
+          test ! -e "$dest/gemini-extension.json"
+          if node assemble-codex.mjs "$dest"; then exit 1; fi
+          cd "$dest"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read = path => JSON.parse(readFileSync(path, 'utf8'));
+          const name = 'humanity-loop-readonly';
+          assert.equal(read('plugin.json').name, name);
+          assert.equal(read('.codex-plugin/plugin.json').name, name);
+          for (const path of ['mcp.json', '.mcp.json']) {
+            const servers = read(path).mcpServers;
+            assert.deepEqual(Object.keys(servers), [name]);
+            assert.deepEqual(servers[name], {
+              type: 'stdio', command: 'node',
+              args: ['${PLUGIN_ROOT}/server.mjs'], cwd: '${PLUGIN_ROOT}'
+            });
+          }
+          assert.deepEqual(read('.agents/plugins/marketplace.json').plugins,
+            [{name, source: {source: 'local', path: './'}}]);
+          JS
+          npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
+          node check.mjs
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .

@@ -4,13 +4,15 @@ import {fileURLToPath} from 'node:url';
 
 const source = realpathSync(fileURLToPath(new URL('.', import.meta.url)));
 const manifests = {
-  gemini: ['templates/gemini/gemini-extension.json', 'gemini-extension.json'],
-  'claude-desktop': ['templates/claude-desktop/manifest.json', 'manifest.json']
+  gemini: [['templates/gemini/gemini-extension.json', 'gemini-extension.json']],
+  'claude-desktop': [['templates/claude-desktop/manifest.json', 'manifest.json']],
+  codex: ['plugin.json', 'mcp.json', '.mcp.json', '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json']
+    .map(name => ['templates/codex/' + name, name])
 };
 export function assembleExtension(profile, argv) {
   const files = ['server.mjs', 'check.mjs', 'PROTOCOL.md', 'package.json', 'package-lock.json'].map(name => [name, name]);
   if (!Object.hasOwn(manifests, profile)) throw Error('Unknown review extension profile.');
-  files.push(manifests[profile], ['../../LICENSE', 'LICENSE'], ['../../LICENSE-SCOPE.md', 'LICENSE-SCOPE.md']);
+  files.push(...manifests[profile], ['../../LICENSE', 'LICENSE'], ['../../LICENSE-SCOPE.md', 'LICENSE-SCOPE.md']);
   let created;
   try {
     const [arg, ...rest] = argv;
@@ -26,7 +28,11 @@ export function assembleExtension(profile, argv) {
     }
     mkdirSync(dest); // Exclusive: do not overwrite or populate an existing directory.
     created = dest;
-    for (const [from, to] of files) copyFileSync(join(source, from), join(dest, to), constants.COPYFILE_EXCL);
+    for (const [from, to] of files) {
+      // All destination paths come from the fixed profile allowlist above.
+      if (dirname(to) !== '.') mkdirSync(join(dest, dirname(to)), {recursive: true});
+      copyFileSync(join(source, from), join(dest, to), constants.COPYFILE_EXCL);
+    }
     console.log('Review extension source assembled in ' + dest + '. Run npm ci --ignore-scripts and node check.mjs there before any optional packaging or host installation. No dependencies installed or profile changed.');
   } catch (error) {
     console.error(error.message);
