@@ -32,7 +32,26 @@ function parseContent(blob) {
   const raw = Buffer.from(blob.content.replace(/\s+/g, ""), "base64");
   ensure(raw.length === blob.size, "Receipt encoding/length mismatch");
   ensure(raw.length <= MAX_BYTES, "Receipt exceeds limit");
-  return JSON.parse(raw.toString("utf8"));
+  const text = raw.toString("utf8");
+  const parsed = JSON.parse(text);
+  // JSON.parse keeps only the last occurrence of a duplicate property.
+  // Reject duplicates in the original public bytes, before review can hide
+  // earlier unapproved content. Parsed syntax already determines token roles.
+  const tokens = [...text.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\]:,]/gs)].map(m => m[0]);
+  const stack = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === "{") stack.push(new Set());
+    else if (token === "[") stack.push(null);
+    else if (token === "}" || token === "]") stack.pop();
+    else if (token.startsWith('"') && tokens[i + 1] === ":") {
+      const keys = stack[stack.length - 1];
+      const key = JSON.parse(token);
+      ensure(keys && !keys.has(key), "Duplicate JSON property in receipt");
+      keys.add(key);
+    }
+  }
+  return parsed;
 }
 
 function verifyEvent(event, repo) {

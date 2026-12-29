@@ -7,7 +7,8 @@ model call, file writes, task claims, approval, or remote verification occurs.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import ipaddress
 import re
 import urllib.parse
@@ -93,16 +94,34 @@ def arithmetic_check(item: Any, *, source_count: int) -> dict[str, Any]:
     index = item["source_index"]
     if type(index) is not int or not (0 <= index < source_count):
         raise ValueError("missing_arithmetic_source")
-    try:
-        part, whole, claimed = [Decimal(str(item[k])) for k in ("part","whole","claimed_percent")]
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError("invalid_arithmetic_numbers") from exc
-    if any(not v.is_finite() for v in (part,whole,claimed)):
-        raise ValueError("invalid_arithmetic_numbers")
+    def number(value: Any) -> Decimal:
+        if type(value) not in (int, float, str):
+            raise ValueError("invalid_arithmetic_numbers")
+        try:
+            representation = str(value)
+            if len(representation) > 128:
+                raise ValueError("invalid_arithmetic_numbers")
+            result = Decimal(representation)
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("invalid_arithmetic_numbers") from exc
+        if not result.is_finite():
+            raise ValueError("invalid_arithmetic_numbers")
+        parts = result.as_tuple()
+        if len(parts.digits) > 64 or not -64 <= parts.exponent <= 64:
+            raise ValueError("invalid_arithmetic_numbers")
+        return result
+
+    part, whole, claimed = [number(item[k]) for k in ("part","whole","claimed_percent")]
     if whole <= 0 or part < 0 or part > whole or claimed < 0 or claimed > 100:
         raise ValueError("invalid_arithmetic_range")
-    expected = (part * 100 / whole).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-    mismatch = abs(expected - claimed) > Decimal("0.1")
+    # Use an exact bounded rational so ambient Decimal precision/traps and
+    # double rounding near a half-tenth cannot change evidence classification.
+    scaled = Fraction(part) * 1000 / Fraction(whole)
+    tenths, remainder = divmod(scaled.numerator, scaled.denominator)
+    if 2 * remainder >= scaled.denominator:
+        tenths += 1
+    expected = f"{tenths // 10}.{tenths % 10}"
+    mismatch = abs(Fraction(tenths, 10) - Fraction(claimed)) > Fraction(1, 10)
     return {
         "source_index": index,
         "kind": "percentage",

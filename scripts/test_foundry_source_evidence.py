@@ -5,11 +5,12 @@ import tempfile
 import unittest
 from copy import deepcopy
 from datetime import datetime, timezone
+from decimal import Inexact, localcontext
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from foundry_lite import validate_task, offline_review_plan, make_prompt, run_local, main
-from foundry_source_evidence import validate_source_packet
+from foundry_source_evidence import arithmetic_check, validate_source_packet
 
 ROOT=Path(__file__).resolve().parent.parent / "foundry-lite" / "fixtures"
 NOW=datetime(2026,11,22,21,0,tzinfo=timezone.utc)
@@ -33,6 +34,32 @@ def model(stage,prompt,timeout):
     if stage=="safety":
         return "GO\nOnly a no-tools local draft for a later independent reviewer"
     return "Draft only, no observed source evidence or external action"
+
+class ExactArithmeticTests(unittest.TestCase):
+    def check(self, part, whole, claimed):
+        return arithmetic_check({"kind":"percentage","source_index":0,"part":part,
+                                 "whole":whole,"claimed_percent":claimed}, source_count=1)
+
+    def test_ambient_context_cannot_change_evidence(self):
+        with localcontext() as ctx:
+            ctx.prec = 2
+            ctx.traps[Inexact] = True
+            r = self.check(84, 117, 81.6)
+        self.assertEqual(r["calculated_percent_1dp"], "71.8")
+        self.assertEqual(r["arithmetic_status"], "discrepancy_candidate")
+
+    def test_near_half_tenth_uses_exact_ratio(self):
+        r = self.check("0.001499999999999999999999999999999999", 1, "0.3")
+        self.assertEqual(r["calculated_percent_1dp"], "0.1")
+        self.assertEqual(r["arithmetic_status"], "discrepancy_candidate")
+        r = self.check("0.0015", 1, "0.3")
+        self.assertEqual(r["calculated_percent_1dp"], "0.2")
+        self.assertEqual(r["arithmetic_status"], "agrees_arithmetically")
+
+    def test_unbounded_decimal_refused(self):
+        for value in ("1e-1000000", "1e1000000", "1"*65, "0"*129):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid_arithmetic_numbers"):
+                self.check(value, 1, 0)
 
 class SourceCandidateTests(unittest.TestCase):
     def check(self,case,raw=None,task=None):

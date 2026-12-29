@@ -105,3 +105,16 @@ test("rejects missing base SHA, invalid comparison and changed blob mismatch",as
  await assert.rejects(check({files:[{...file(),sha:""}]}),/blob SHA/);
  await assert.rejects(check({body:{...data(),sha:SHA}}),/blob SHA mismatch/);
 });
+
+test("rejects duplicate receipt keys including escaped and nested equivalents",async()=>{
+ const asBlob = raw => {const buf=Buffer.from(raw);return {...data(),size:buf.length,content:buf.toString("base64")};};
+ const valid=JSON.stringify(payload());
+ for(const raw of [
+  valid.replace('"finding":','"finding":"Synthetic hidden earlier field","finding":'),
+  valid.replace('"finding":','"find\\u0069ng":"Synthetic hidden earlier field","finding":'),
+  valid.replace('"evidence":[]','"evidence":[{"url":"https://example.org/first","url":"https://example.org/second","checkedAt":"2026-10-24T10:00:00Z"}]')
+ ]) await assert.rejects(check({body:asBlob(raw)}),/Duplicate JSON property/);
+ const good={...payload(),finding:'Synthetic braces { } and "colon": within a string',
+ evidence:[{url:"https://example.org/one",checkedAt:"2026-10-24T10:00:00Z"},{url:"https://example.org/two",checkedAt:"2026-10-24T10:00:00Z"}]};
+ assert.equal((await check({body:data(good)})).accepted.acceptedForReview,true);
+});
