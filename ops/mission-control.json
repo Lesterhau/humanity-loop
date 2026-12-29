@@ -236,11 +236,11 @@
     },
     {
       "cell": "south-asia-en-education",
-      "path": "research/scout-mesh/2026-12-28-south-asia-en-education-sunbird-current-triage-no-signal.md",
-      "sha256": "dda4949f44ba31f7d8c7b71f30d68767b9da14d26af1f3f589e6459988f3467a",
-      "completed_utc": "2026-12-28T13:12:20Z",
+      "path": "research/scout-mesh/2026-12-29-south-asia-en-education-impactmojo-nas-scope-candidate.md",
+      "sha256": "2644ea2f0b1009b32618bd6c025d0072c72600055ffefb22eef02f28d740260d",
+      "completed_utc": "2026-12-29T13:42:03Z",
       "timestamp_precision": "second",
-      "decision": "no_signal"
+      "decision": "verified_candidate"
     },
     {
       "cell": "west-africa-fr-climate",
