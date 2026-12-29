@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,writeFileSync,copyFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Client} from '@modelcontextprotocol/client';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
@@ -16,3 +19,16 @@ try {
  await assert.rejects(ask({url:'https://example.com'}),/invalid|unrecognized/i);
  console.log('PASS: live local MCP tool, 4 vetted records, exact attribution, combined filters, unpublished result excluded, no arbitrary URL input.');
 } finally {await c.close();}
+
+const scratch=mkdtempSync(fileURLToPath(new URL('./.tamper-',import.meta.url)));
+try {
+ copyFileSync(new URL('./server.mjs',import.meta.url),join(scratch,'server.mjs'));
+ const fixture=JSON.parse(readFileSync(new URL('./outcomes.json',import.meta.url),'utf8'));
+ fixture.rows[1].finding='Fictional modified finding';
+ writeFileSync(join(scratch,'outcomes.json'),JSON.stringify(fixture));
+ const rejected=spawnSync(process.execPath,[join(scratch,'server.mjs')],{input:'',encoding:'utf8',timeout:5000});
+ assert.equal(rejected.error,undefined);
+ assert.notEqual(rejected.status,0);
+ assert.match(rejected.stderr,/does not match the tested Git blob/);
+ console.log('PASS: altered outcome fixture rejected before the MCP server connects.');
+} finally {rmSync(scratch,{recursive:true,force:true});}

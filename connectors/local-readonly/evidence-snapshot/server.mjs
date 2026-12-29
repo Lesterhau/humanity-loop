@@ -1,8 +1,12 @@
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {McpServer} from '@modelcontextprotocol/server';
 import {StdioServerTransport} from '@modelcontextprotocol/server/stdio';
 import {z} from 'zod';
-const {ledgerBlob,snapshotCheckedOn,rows}=JSON.parse(readFileSync(new URL('./outcomes.json',import.meta.url),'utf8'));
+const bytes=readFileSync(new URL('./outcomes.json',import.meta.url));
+const observed=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+if(observed!=='57501d02d0016908a572135537d19e342dd7fa0a') throw Error('Public outcome fixture does not match the tested Git blob.');
+const {ledgerBlob,snapshotCheckedOn,rows}=JSON.parse(bytes.toString('utf8'));
 const attributions = ['agency_confirmed_correction','agency_acknowledged_contribution','report_preceded_verified_change'];
 const server=new McpServer({name:'humanity-loop-evidence-snapshot',version:'0.1.0'});
 server.registerTool('find_verified_outcomes',{
