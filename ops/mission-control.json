@@ -244,9 +244,9 @@
     },
     {
       "cell": "west-africa-fr-climate",
-      "path": "research/scout-mesh/2026-12-28-west-africa-fr-climate-climweb-multilingual-cap-candidate.md",
-      "sha256": "431cc257c935bab7821c0d327092ba7a0b51dfdd4348c1731d46976d8ed09969",
-      "completed_utc": "2026-12-28T14:13:02Z",
+      "path": "research/scout-mesh/2026-12-29-west-africa-fr-climate-climweb-cap-composer-review.md",
+      "sha256": "034024b3290f4346d5596fcc2f8022bda5efb3d19a6aa5aad60ec3304a3eac23",
+      "completed_utc": "2026-12-29T14:14:13Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     },
