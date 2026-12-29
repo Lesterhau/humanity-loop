@@ -1,7 +1,7 @@
 import {readFileSync,statSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const hour=3600000;
-const dispositions=['intake_reported','discovery_only','output_missing','metadata_only','partial'];
+const dispositions=['intake_reported','discovery_only','output_missing','metadata_only','partial','intake_not_attempted'];
 function ts(v, boundary=false) {
   if(typeof v!== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(v)) return NaN;
   const t=Date.parse(v);
@@ -30,7 +30,7 @@ export function coverage(input) {
   const {start,end,runs}=input;
   const first=ts(start,true),last=ts(end,true);
   if(!Number.isFinite(first)||!Number.isFinite(last)||first%hour||last%hour||last<=first||last>Date.now()||last-first>hour*24*31||!Array.isArray(runs)) throw Error('invalid closed UTC-hour window');
-  const summary={intake_reported:0,partial:0,discovery_only:0,output_missing:0,metadata_only:0,ambiguous:0,no_start_observed:0};
+  const summary={intake_reported:0,partial:0,discovery_only:0,output_missing:0,metadata_only:0,intake_not_attempted:0,ambiguous:0,no_start_observed:0};
   const grouped=new Map();
   for(const run of runs){
     if(!keys(run,['evidence','start']))throw Error('invalid run projection');
