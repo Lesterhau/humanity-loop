@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-28T11:44:57.718080Z",
+  "runAt": "2026-12-29T11:13:42.288646Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -9,94 +9,51 @@
     "citationsPerDoi": 1000
   },
   "newRetractionsChecked": 7,
-  "citationsExamined": 141,
-  "candidateFindingsCount": 3,
-  "candidateFindings": [
-    {
-      "retractedDoi": "10.5301/jbm.5000231",
-      "noticeDoi": "10.1177/03936155261433338",
-      "crossrefUpdateSelfReferential": false,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Crossref retraction-type metadata is a discovery lead, not independent verification of the publisher notice or status.",
-      "citingSource": "MED",
-      "citingId": "31516756",
-      "citingTitle": "Genetic polymorphisms and gastric cancer risk: a comprehensive review synopsis from meta-analysis and genome-wide association studies.",
-      "candidateType": "Possible meta-analysis",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/31516756",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.neurobiolaging.2017.03.016",
-      "noticeDoi": "10.1016/j.neurobiolaging.2017.03.016",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "38334629",
-      "citingTitle": "A Systematic Review on Drugs Acting as Nicotinic Acetylcholine Receptor Agonists in the Treatment of Dementia.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/38334629",
-      "status": "unreviewed"
-    },
-    {
-      "retractedDoi": "10.1016/j.neurobiolaging.2017.03.016",
-      "noticeDoi": "10.1016/j.neurobiolaging.2017.03.016",
-      "crossrefUpdateSelfReferential": true,
-      "noticeStatus": "unverified",
-      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
-      "citingSource": "MED",
-      "citingId": "29286329",
-      "citingTitle": "Amyloid Biomarkers in Conformational Diseases at Face Value: A Systematic Review.",
-      "candidateType": "Possible systematic review",
-      "reason": "Title keyword only; needs human verification",
-      "europePmcUrl": "https://europepmc.org/article/MED/29286329",
-      "status": "unreviewed"
-    }
-  ],
+  "citationsExamined": 165,
+  "candidateFindingsCount": 0,
+  "candidateFindings": [],
   "failuresCount": 0,
   "failures": [],
   "coverageGapsCount": 8,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.rineng.2026.110006",
+      "doi": "10.1016/j.ijhydene.2023.03.318",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijhydene.2023.05.127",
+      "doi": "10.1016/j.ijhydene.2022.04.105",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ijnaoe.2016.08.005",
+      "doi": "10.1016/j.ijhydene.2022.11.229",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.bjane.2013.07.004",
+      "doi": "10.1016/j.ijhydene.2022.11.332",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.cej.2017.05.026",
+      "doi": "10.1016/j.ijhydene.2021.12.102",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2023.03.257",
+      "doi": "10.1016/j.ijhydene.2022.04.034",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.psycr.2023.100128",
+      "doi": "10.1016/j.daerev.2026.300189",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.ceramint.2022.01.160",
+      "doi": "10.1097/jp9.0000000000000169",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
