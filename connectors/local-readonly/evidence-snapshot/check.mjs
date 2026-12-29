@@ -8,6 +8,7 @@ try {
  const {tools}=await c.listTools();assert.deepEqual(tools.map(t=>t.name),['find_verified_outcomes']);
  const ask=async(args)=>{const r=await c.callTool({name:'find_verified_outcomes',arguments:args});if(r.isError)throw Error('invalid input');return JSON.parse(r.content[0].text);};
  const all=await ask({});assert.equal(all.records.length,4);assert.equal(all.snapshot,true);
+ assert.equal(all.ledger,'https://github.com/Lesterhau/humanity-loop/blob/ccf75dcf79825c2b47d329bbafee9e5ef864df60/WIN-LEDGER.md');assert.equal(all.ledgerBlob,'d30aa1f08d4d0925075ae29e34ed51ea6db0525b');
  const cms=await ask({attribution:'agency_acknowledged_contribution'});assert.deepEqual(cms.records.map(r=>r.winId),['WIN-003']);
  const irs=await ask({winId:'WIN-004'});assert.equal(irs.records.length,1);assert.equal(irs.records[0].attribution,'report_preceded_verified_change');
  const mismatch=await ask({winId:'WIN-004',attribution:'agency_acknowledged_contribution'});assert.deepEqual(mismatch.records,[]);

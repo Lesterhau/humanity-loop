@@ -11,7 +11,12 @@ try {
   assert.deepEqual(tools.map(t=>t.name),['get_protocol']);
   assert.equal(tools[0].annotations.readOnlyHint,true);
   const result=await client.callTool({name:'get_protocol',arguments:{}});
-  assert.equal(JSON.parse(result.content[0].text).content,readFileSync(new URL('./PROTOCOL.md',import.meta.url),'utf8'));
+  const payload=JSON.parse(result.content[0].text);
+  assert.equal(payload.source,'https://github.com/Lesterhau/humanity-loop/blob/e317d6018a4dd4d8f7c251e50faf242a149c807a/PROTOCOL.md');
+  assert.equal(payload.blob,'08697c90785bd3b85139c776a533bc66d3921cc5');
+  assert.equal(payload.capturedDate,'2026-12-12');
+  assert.equal(payload.snapshot,true);
+  assert.equal(payload.content,readFileSync(new URL('./PROTOCOL.md',import.meta.url),'utf8'));
   for (const input of [{name:'get_protocol',arguments:{unexpected:true}},{name:'contributor_register',arguments:{}}]) {
     await assert.rejects(async()=>{
       const r=await client.callTool(input);

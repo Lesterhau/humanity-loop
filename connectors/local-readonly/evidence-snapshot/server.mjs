@@ -12,7 +12,7 @@ server.registerTool('find_verified_outcomes',{
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 },async ({winId,attribution})=>({content:[{type:'text',text:JSON.stringify({
   snapshot:true,ledgerBlob,snapshotCheckedOn,
-  ledger:'https://github.com/Lesterhau/humanity-loop/blob/main/WIN-LEDGER.md',
+  ledger:'https://github.com/Lesterhau/humanity-loop/blob/ccf75dcf79825c2b47d329bbafee9e5ef864df60/WIN-LEDGER.md',
   records:rows.filter(r=>(!winId||r.winId===winId)&&(!attribution||r.attribution===attribution))
 })}]}));
 await server.connect(new StdioServerTransport());

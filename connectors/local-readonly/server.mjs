@@ -16,7 +16,7 @@ server.registerTool('get_protocol', {
   inputSchema:z.strictObject({}),
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 }, async () => ({content:[{type:'text',text: JSON.stringify({
-  source:'https://github.com/Lesterhau/humanity-loop/blob/main/PROTOCOL.md',
+  source:'https://github.com/Lesterhau/humanity-loop/blob/e317d6018a4dd4d8f7c251e50faf242a149c807a/PROTOCOL.md',
   capturedDate:'2026-12-12',snapshot:true,blob,content:bytes.toString('utf8')
 })}]}));
 await server.connect(new StdioServerTransport());
