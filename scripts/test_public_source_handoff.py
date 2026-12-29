@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime, timezone
+from decimal import Inexact, localcontext
 import hashlib
 import json
 from pathlib import Path
@@ -122,6 +123,19 @@ class HandoffTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaisesRegex(ValueError,error):
                 self.candidate(snapshot=s)
         s=deepcopy(SNAPSHOT);s["arithmetic"]["computed_percent_1dp"]="81.6"
+        with self.assertRaisesRegex(ValueError,"handoff_invalid_arithmetic"):
+            self.candidate(snapshot=s)
+
+    def test_arithmetic_replay_uses_exact_shared_classification(self):
+        with localcontext() as ctx:
+            ctx.prec=2
+            ctx.traps[Inexact]=True
+            p=self.candidate()
+        self.assertEqual(p["arithmetic_checks"][0]["part"],"84")
+        s=deepcopy(SNAPSHOT)
+        s["arithmetic"].update(numerator="0.001499999999999999999999999999999999",
+                               denominator="1",source_claim_percent="0",
+                               computed_percent_1dp="0.2")
         with self.assertRaisesRegex(ValueError,"handoff_invalid_arithmetic"):
             self.candidate(snapshot=s)
 

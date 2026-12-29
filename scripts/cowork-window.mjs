@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { parseNativeReceiptJson } from './native_connector_receipt.mjs';
 
 const HOUR = 3600000;
 const MIN = 60000;
@@ -60,7 +61,7 @@ export function checkWindow(p, pins, now = Date.now()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length !== 4) throw Error('Use: node cowork-window.mjs observed-proposal.json independent-artifact-pins.json');
-    console.log(JSON.stringify(checkWindow(JSON.parse(readFileSync(process.argv[2], 'utf8')), JSON.parse(readFileSync(process.argv[3], 'utf8'))),null,2));
+    console.log(JSON.stringify(checkWindow(parseNativeReceiptJson(readFileSync(process.argv[2], 'utf8')), parseNativeReceiptJson(readFileSync(process.argv[3], 'utf8'))),null,2));
   } catch (e) {
     console.error('HOLD: '+e.message);
     process.exitCode=2;

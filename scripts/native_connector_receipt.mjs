@@ -37,3 +37,24 @@ export function validate(r, artifactExpiresAt) {
     return 'cleanup_unverified';
   return 'structure_valid_review_source_evidence';
 }
+
+// Raw input must not contain contradictory duplicate member names: JSON.parse
+// silently keeps the last value, hiding earlier observations from review.
+export function parseNativeReceiptJson(text) {
+  const parsed = JSON.parse(text);
+  const tokens = [...text.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\]:,]/gs)].map(m => m[0]);
+  const stack = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === "{") stack.push(new Set());
+    else if (token === "[") stack.push(null);
+    else if (token === "}" || token === "]") stack.pop();
+    else if (token.startsWith('"') && tokens[i + 1] === ":") {
+      const keys = stack[stack.length - 1];
+      const key = JSON.parse(token);
+      if (!keys || keys.has(key)) throw Error('duplicate_json_property');
+      keys.add(key);
+    }
+  }
+  return parsed;
+}

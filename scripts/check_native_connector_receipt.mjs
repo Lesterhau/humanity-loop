@@ -1,5 +1,5 @@
 import {openSync, readSync, closeSync} from 'node:fs';
-import {validate} from './native_connector_receipt.mjs';
+import {validate, parseNativeReceiptJson} from './native_connector_receipt.mjs';
 
 const isDigest = /^[a-f0-9]{64}$/;
 const cap = 48000;
@@ -14,7 +14,7 @@ function readJson(path) {
       n+=read;
     }
     if(n>cap) throw Error('oversize');
-    return JSON.parse(buffer.subarray(0,n).toString('utf8'));
+    return parseNativeReceiptJson(buffer.subarray(0,n).toString('utf8'));
   } finally {closeSync(fd);}
 }
 function run(args) {

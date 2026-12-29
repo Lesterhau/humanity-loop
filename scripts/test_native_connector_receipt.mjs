@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validate as validatePinned} from './native_connector_receipt.mjs';
+import {validate as validatePinned, parseNativeReceiptJson} from './native_connector_receipt.mjs';
 const validate = receipt => validatePinned(receipt, '2026-12-11T05:00:00.000Z');
 const at = minute => `2026-12-11T02:${String(minute).padStart(2,'0')}:00.000Z`;
 const d = 'a'.repeat(64);
@@ -53,4 +53,16 @@ test('strictly earlier cleanup passes with an earlier pinned cutoff',()=>{
 test('a later artifact expiry cannot extend the launch-relative limit',()=>{
   const clean='2026-12-11T05:00:00.000Z';
   assert.equal(validatePinned({...sample,cleanedAt:clean},'2026-12-11T05:05:00.000Z'),'invalid_time_order_or_cutoff');
+});
+
+test('raw contradictory cleanup, approval and artifact pin properties cannot disappear',()=>{
+  const text=JSON.stringify(sample);
+  for(const raw of [
+    text.replace('"workerAbsent":true','"workerAbsent":false,"workerAbsent":true'),
+    text.replace('"extraChargeCents":0','"extraChargeCents":999,"extraChargeCents":0'),
+    text.replace('"scheduleRemoved":true','"scheduleRemov\\u0065d":false,"scheduleRemoved":true'),
+    '{"expectedDigest":"'+d+'","expectedDigest":"'+d+'","artifactExpiresAt":"2026-12-11T05:00:00.000Z"}',
+    '{"usageCreditsOff":false,"usageCreditsOff":true}'
+  ]) assert.throws(()=>parseNativeReceiptJson(raw),/duplicate_json_property/);
+  assert.equal(validate(parseNativeReceiptJson(text)),'structure_valid_review_source_evidence');
 });

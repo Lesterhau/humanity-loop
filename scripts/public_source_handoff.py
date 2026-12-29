@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ import sys
 from typing import Any
 
 from foundry_lite import validate_task
-from foundry_source_evidence import validate_source_packet
+from foundry_source_evidence import arithmetic_check, validate_source_packet
 from public_source_snapshot import ALLOWED_CASE_URLS, MAX_BYTES
 
 MAX_INPUT_BYTES = 16_000
@@ -96,18 +96,25 @@ def make_review_candidate(snapshot: Any, raw_task: Any,
     if arithmetic.get("underlying_cohort_truth_verified") is not False:
         raise ValueError("handoff_underlying_truth_not_known")
     try:
-        part,whole,claimed,computed=[
-            Decimal(str(arithmetic[k])) for k in (
-                "numerator","denominator","source_claim_percent","computed_percent_1dp"
-            )
-        ]
+        checked=arithmetic_check({
+            "kind":"percentage","source_index":1,
+            "part":arithmetic["numerator"],"whole":arithmetic["denominator"],
+            "claimed_percent":arithmetic["source_claim_percent"],
+        }, source_count=len(observations))
+        raw_computed=arithmetic["computed_percent_1dp"]
+        if type(raw_computed) not in (int,float,str) or len(str(raw_computed))>128:
+            raise ValueError("invalid_computed_percent")
+        computed=Decimal(str(raw_computed))
+        if not computed.is_finite():
+            raise ValueError("invalid_computed_percent")
+        parts=computed.as_tuple()
+        if len(parts.digits)>64 or not -64<=parts.exponent<=64:
+            raise ValueError("invalid_computed_percent")
+        if (computed!=Decimal(checked["calculated_percent_1dp"]) or
+                checked["arithmetic_status"]!="discrepancy_candidate"):
+            raise ValueError("invalid_computed_percent")
     except (InvalidOperation,KeyError,ValueError) as exc:
         raise ValueError("handoff_invalid_arithmetic") from exc
-    if any(not v.is_finite() for v in (part,whole,claimed,computed)) or whole<=0:
-        raise ValueError("handoff_invalid_arithmetic")
-    expected=(part*100/whole).quantize(Decimal("0.1"),rounding=ROUND_HALF_UP)
-    if expected!=computed or abs(expected-claimed)<=Decimal("0.1"):
-        raise ValueError("handoff_invalid_arithmetic")
     # Canonical JSON object identity is separate from the source response digest;
     # raw HTML was not archived here and its asserted digest is not reverified.
     snapshot_hash=hashlib.sha256(json.dumps(snapshot,sort_keys=True,separators=(",",":"),
@@ -128,7 +135,7 @@ def make_review_candidate(snapshot: Any, raw_task: Any,
         },
         "arithmetic_checks":[{
             "kind":"percentage","source_index":1,
-            "part":str(part),"whole":str(whole),"claimed_percent":str(claimed)
+            "part":checked["part"],"whole":checked["whole"],"claimed_percent":checked["claimed_percent"]
         }],
     }
     # This is intentionally STILL operator-submitted unverified context.
