@@ -34,5 +34,20 @@ jobs:
         run: node check.mjs
       - name: Verify separate dated public outcome fixture without model or live endpoint
         run: node evidence-snapshot/check.mjs
+      - name: Assemble and verify existing Gemini CLI review extension offline
+        run: |
+          base="$(mktemp -d "$RUNNER_TEMP/hl gemini review.XXXXXX")"
+          dest="$base/humanity-loop-readonly"
+          node assemble-gemini.mjs "$dest"
+          cmp templates/gemini/gemini-extension.json "$dest/gemini-extension.json"
+          cmp ../../LICENSE "$dest/LICENSE"
+          cmp ../../LICENSE-SCOPE.md "$dest/LICENSE-SCOPE.md"
+          for f in server.mjs check.mjs PROTOCOL.md package.json package-lock.json; do cmp "$f" "$dest/$f"; done
+          if node assemble-gemini.mjs "$dest"; then exit 1; fi
+          if node assemble-gemini.mjs ./invalid-assembly; then exit 1; fi
+          test ! -e ./invalid-assembly
+          cd "$dest"
+          npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
+          node check.mjs
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .

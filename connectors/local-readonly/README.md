@@ -14,6 +14,14 @@ The manifest files under `templates/` are exact earlier package inputs, not comp
 
 The earlier [isolated Codex CLI test](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7651755151) established install/readback/remove and conflict retention, not native tool execution or scheduled operation. This recovery does not repeat or authorize those live profile actions.
 
+## Assemble the existing Gemini CLI review extension from source
+
+From a complete checkout, run `node assemble-gemini.mjs /path/to/new/humanity-loop-readonly`. The output directory's parent must already exist and the output itself must not exist. The helper copies the exact reviewed Gemini manifest, the maintained server and smoke client, pinned protocol, dependency lock, and project licensing files. It does not download dependencies, install an extension or change settings.
+
+In the new directory, explicitly run `npm ci --ignore-scripts --no-audit --no-fund` and `node check.mjs`. The latter exercises the relocated one-tool server. Its dependencies are installed from the lock, retain their individual notices, and are not copied into Git. After reviewing the output, an operator may choose to follow the [native Gemini CLI extension instructions](https://geminicli.com/docs/extensions/reference/) for `gemini extensions install /path/to/new/humanity-loop-readonly` and its consent prompts. `gemini extensions uninstall humanity-loop-readonly` removes it. Keep the directory until uninstalled. No credentials, contributor registration, recurring tasks, or hosted route are required by this local snapshot fixture.
+
+This is a reproducible source layout for the earlier private Gemini review, not an approved new binary, directory submission, or proof of a current native/closed-app invocation. The existing CI checks the assembled bytes and relocated SDK tool call without installing it into a Gemini profile or invoking a model.
+
 ## Separate dated public outcome connector
 
 The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.
