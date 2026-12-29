@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-29T10:14:31Z",
+  "updated_utc": "2026-12-29T15:46:09Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -252,9 +252,9 @@
     },
     {
       "cell": "latam-es-public-health",
-      "path": "research/scout-mesh/2026-12-28-latam-es-public-health-sivirep-import-review-candidate.md",
-      "sha256": "cd02ebd2c2d40cbe14932480b70a4776fb1534deb98ab51e85e88ccd9964b334",
-      "completed_utc": "2026-12-28T15:43:11Z",
+      "path": "research/scout-mesh/2026-12-29-latam-es-public-health-epimodelac-missing-assets.md",
+      "sha256": "2704af49ed4837bf4d8b1c4296ee2923a32708f14dd5792b6ab194f7164f0d72",
+      "completed_utc": "2026-12-29T15:46:09Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     },
