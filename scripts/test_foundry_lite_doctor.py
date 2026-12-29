@@ -2,9 +2,10 @@
 import json
 import sys
 import unittest
+from unittest.mock import MagicMock, patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from foundry_lite_doctor import GIB, diagnose
+from foundry_lite_doctor import GIB, diagnose, get_local_models
 
 class LaptopDoctorTests(unittest.TestCase):
     def test_windows_command_does_not_require_unix_tmp_or_python3_name(self):
@@ -34,6 +35,35 @@ class LaptopDoctorTests(unittest.TestCase):
         self.assertEqual(checked["installed_models"],["qwen3:4b-instruct"])
         self.assertEqual(checked["network_access"],"only optional loopback GET /api/tags")
         self.assertEqual(checked["status"],"inspect_ready")
+
+    def test_inventory_filters_remote_descriptors_without_inference(self):
+        data = {"models": [
+            {"name": "qwen3:4b"},
+            {"name": "gemma4:cloud"},
+            {"name": "deepseek:671b-cloud"},
+            {"name": "GEMMA4:CLOUD"},
+            {"name": "alias:latest", "remote_model": "some-model"},
+            {"name": "alias2:latest", "remote_host": "https://example.invalid"},
+            {"name": "alias3:latest", "remote_host": False},
+            {"name": "llama3:8b", "remote_host": "", "remote_model": ""},
+        ]}
+        response = MagicMock()
+        response.status = 200
+        response.read.return_value = json.dumps(data).encode()
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value = response
+        with patch("foundry_lite_doctor.urllib.request.build_opener", return_value=opener):
+            self.assertEqual(get_local_models(), ("local_service_ready", ["qwen3:4b", "llama3:8b"]))
+        opener.open.assert_called_once_with("http://127.0.0.1:11434/api/tags", timeout=2.5)
+
+    def test_inventory_never_attests_execution_locality(self):
+        r=diagnose(system="Linux",python=(3,12),ram=16*GIB,disk=50*GIB,
+                   ollama_executable="ollama",check_local=True,
+                   local_probe=lambda:("local_service_ready",["qwen3:4b", "gemma4:cloud"]))
+        self.assertEqual(r["installed_models"],["qwen3:4b"])
+        self.assertIs(r["model_locality_verified"],False)
+        self.assertIn("do not prove local execution",r["recommendation"])
+        self.assertEqual(r["model_calls"],0)
 
     def test_missing_ollama_and_small_ram_is_not_assumed_working(self):
         r=diagnose(system="Linux",python=(3,11),ram=4*GIB,disk=3*GIB,
