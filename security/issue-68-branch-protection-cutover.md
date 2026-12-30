@@ -17,7 +17,7 @@ Each named workflow currently has `contents: write` and a `git push origin HEAD:
 
 | Existing workflow | What directly reaches `main` today | Required replacement acceptance |
 |---|---|---|
-| `.github/workflows/ops-sentinel.yml` | `runtime/ops-sentinel/latest.json` and `runtime/reciprocal-audit/latest.json` | Scheduled watchdog + weekly audit receipts remain legible, persisted, and alerting remains truthful |
+| `.github/workflows/ops-sentinel.yml` | `runtime/ops-sentinel/latest.json` and `runtime/reciprocal-audit/latest.json`; `runtime/intake/latest.json` in its own commit | Scheduled watchdog + weekly audit receipts remain legible, persisted, and alerting remains truthful |
 | `.github/workflows/cap-daily-audit.yml` | `runtime/cap-daily-audit/**` | Source checks, historical comparison and saved CAP receipt verified |
 | `.github/workflows/federal-policy-delta.yml` | `runtime/federal-policy-delta/**` | All configured official sources and daily receipt verified; no hidden native replacement |
 | `.github/workflows/critical-guidance-delta.yml` | `runtime/critical-guidance-delta/**` | WHO/FDA/EMA coverage and failure visibility retained; no unapproved AI classification spend |

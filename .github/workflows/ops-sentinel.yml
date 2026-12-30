@@ -124,6 +124,27 @@ jobs:
               console.log('No outside comment older than two hours needs triage.');
             }
 
+      - name: Deterministic intake receipt (same job, read-only sources, no model or new secret)
+        # Works in its own checkout of main, so it can neither block nor lose the watchdog report below.
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tree="$RUNNER_TEMP/intake-receipt"
+          git fetch origin main
+          git worktree add --detach "$tree" FETCH_HEAD
+          result=0
+          node scripts/intake_snapshot.js "$tree/runtime/intake/latest.json" || result=$?
+          cd "$tree"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runtime/intake/latest.json
+          git commit -m "runtime: record deterministic intake receipt"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$result" # Red when a source is unknown; the receipt above already says which.
+
       - name: Offline Waystation reply-monitor tests
         run: node --test scripts/test_waystation_reply_watch.js
 
