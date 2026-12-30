@@ -2,7 +2,7 @@
 import copy
 import unittest
 from unittest.mock import Mock,patch
-from receipt_promotion import assess_ruleset_readback, compare_ruleset_listing, require_current_policy_snapshot, require_current_policy_from_env, WRITERS
+from receipt_promotion import assess_ruleset_readback, compare_ruleset_listing, require_current_policy_snapshot, require_current_policy_from_env, require_pinned_writer_identity, WRITERS
 from cap_receipt_pilot import Hold
 
 def condition(ref):
@@ -124,6 +124,26 @@ class PermissionReadbackTests(unittest.TestCase):
     def test_env_missing_never_opens_network(self):
         with patch.dict('os.environ',{},clear=True),patch('urllib.request.build_opener',side_effect=AssertionError('network')):
             with self.assertRaisesRegex(Hold,'owner_ruleset_export_required'):require_current_policy_from_env()
+
+    def test_writer_app_pin_must_match_own_lane(self):
+        data=fixture()
+        actual=require_pinned_writer_identity(data,'critical','101','123','fictional-critical')
+        self.assertEqual(actual,{'app_id':'101','installation_id':'123','app_slug':'fictional-critical'})
+        for wrong in ('5945626','102','', '0101', '101\n'):
+            with self.subTest(wrong=wrong),self.assertRaisesRegex(Hold,'writer_app_id_mismatch'):
+                require_pinned_writer_identity(data,'critical',wrong,'123','fictional-critical')
+        for installation,slug in (('', 'fictional-critical'),('0','fictional-critical'),('123',''),('123','bad/slug')):
+            with self.subTest(installation=installation,slug=slug),self.assertRaisesRegex(Hold,'writer_installation_identity_unpinned'):
+                require_pinned_writer_identity(data,'critical','101',installation,slug)
+
+    def test_writer_mismatch_holds_before_any_network(self):
+        import json
+        env={'HL_RECEIPT_RULESET_EXPORT_JSON':json.dumps(fixture())}
+        with patch.dict('os.environ',env,clear=True),patch('urllib.request.build_opener',side_effect=AssertionError('network')):
+            with self.assertRaisesRegex(Hold,'writer_app_id_mismatch'):
+                require_current_policy_from_env(writer='critical',app_id='5945626',installation_id='123',app_slug='fictional-critical')
+            with self.assertRaisesRegex(Hold,'writer_identity_without_lane'):
+                require_current_policy_from_env(app_id='101')
 
 if __name__=='__main__':
     unittest.main()

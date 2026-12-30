@@ -212,7 +212,24 @@ def require_current_policy_snapshot(snapshot,get):
                 'required_effective_branch_rules_not_observed')
     return assessment
 
-def require_current_policy_from_env():
+def require_pinned_writer_identity(snapshot, writer, app_id, installation_id, app_slug):
+    """Bind a future job's configured App to the owner-custodied lane map.
+
+    Installation identity and slug are independent owner pins checked again
+    against action outputs before use. No supplied value grants authorization.
+    """
+    import re
+    require(writer in WRITERS, 'unknown_writer')
+    require(assess_ruleset_readback(snapshot)['structural_pass'], 'five_lane_structural_policy_not_established')
+    require(type(app_id) is str and re.fullmatch(r'[1-9][0-9]{0,19}', app_id) is not None
+            and str(snapshot['writer_app_ids'][writer]) == app_id, 'writer_app_id_mismatch')
+    require(type(installation_id) is str and re.fullmatch(r'[1-9][0-9]{0,19}', installation_id) is not None
+            and type(app_slug) is str and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,99}', app_slug) is not None,
+            'writer_installation_identity_unpinned')
+    return {'app_id': app_id, 'installation_id': installation_id, 'app_slug': app_slug}
+
+
+def require_current_policy_from_env(*, writer=None, app_id=None, installation_id=None, app_slug=None):
     """Only for the separate, protected and explicitly authorized manual job.
     No admin credential, no auth headers, no proxy or redirect. The custodian
     must supply a fresh full authenticated metadata export independently.
@@ -224,6 +241,10 @@ def require_current_policy_from_env():
         export=json.loads(raw)
     except ValueError:
         raise Hold('malformed_custodian_ruleset_export') from None
+    if writer is not None:
+        require_pinned_writer_identity(export, writer, app_id, installation_id, app_slug)
+    else:
+        require(all(v is None for v in (app_id, installation_id, app_slug)), 'writer_identity_without_lane')
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs): return None
     opener=None

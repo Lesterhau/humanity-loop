@@ -16,6 +16,10 @@ on:
       - 'scripts/test_receipt_permission_preflight.py'
       - 'scripts/receipt_writer_execution.py'
       - 'scripts/test_receipt_writer_execution.py'
+      - 'scripts/test_future_receipt_workflows.py'
+      - '.github/workflows/critical-guidance-delta.yml'
+      - '.github/workflows/federal-policy-delta.yml'
+      - '.github/workflows/evidence-integrity-backup.yml'
       - 'scripts/test_receipt_state_store.py'
       - 'scripts/sentinel_receipt_reader.py'
       - 'scripts/sentinel_receipt_outputs.js'
@@ -57,6 +61,8 @@ jobs:
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_permission_preflight.py -v
       - name: Validate one fixed producer invocation per receipt lane (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_writer_execution.py -v
+      - name: Verify hard-disabled future manual writer wiring (offline only)
+        run: python3 -m unittest scripts/test_future_receipt_workflows.py -v
       - name: Verify private checkpoint custody and evidence queue overflow (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_verify_receipt_checkpoint.py scripts/test_evidence_integrity_backup.py -v
       - name: Checkout exact historical public receipt seed (no credentials)
