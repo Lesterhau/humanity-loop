@@ -37,8 +37,18 @@ jobs:
         run: node --test scripts/test_intake_snapshot.js
       - name: Check public Waystation reply monitoring (offline)
         run: node --test scripts/test_waystation_reply_watch.js
+      - name: Rehearse fictional privacy intake and closure (offline)
+        run: |
+          python -m unittest discover -s scripts -p test_privacy_request_fixture.py -v
+          node scripts/test_privacy_closure_review.mjs
       - name: Verify privacy and onboarding disclosure contract (offline)
         run: node --test scripts/test_join_privacy_copy.js
+      - name: Verify synthetic Impact Passport receipts (offline)
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -m unittest test_impact_passport_fixture -v
+          node --test scripts/test_passport_digest_acceptance.js
       - name: Validate private MOTHER draft review queue (synthetic; no publication)
         run: python -m unittest discover -s scripts -p test_mother_review_queue.py -v
       - name: Reject stale beta invitation and retention misconceptions (offline)
