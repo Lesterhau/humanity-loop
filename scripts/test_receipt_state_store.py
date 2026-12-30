@@ -190,6 +190,9 @@ process.stdout.write(JSON.stringify(s.evaluateVerified(now,process.argv[3],proce
         initial['sentinel']={remaining.SENTINEL:(json.dumps(baseline,indent=2)+'\n').encode(),
                             remaining.RECIPROCAL:(repo/remaining.RECIPROCAL).read_bytes()}
         materialize(initial['sentinel'],repo)
+        # Canonical worker self-report is not part of any receipt lane.
+        heartbeat(now)
+        materialize({worker:(canonical/worker).read_bytes()},repo)
         git(repo,'add','-A');git(repo,'commit','-qm','synthetic canonical seed')
         main=git(repo,'rev-parse','main').decode().strip()
         refs={w:'refs/heads/receipt-test-'+w for w in ('cap',*initial)}
@@ -255,6 +258,72 @@ process.stdout.write(JSON.stringify(s.evaluateVerified(now,process.argv[3],proce
             healthy=watchdog(verified,now)
             self.assertEqual(healthy['status'],'healthy')
             self.assertEqual([x['status'] for x in healthy['checks']],['ok']*5)
+            # Future reusable reader/writer path, no active workflow or remote.
+            from sentinel_receipt_reader import hydrate_reader,prepare_writer
+            future=root/'future-verified'
+            allheads={**heads,'sentinel':anchors['sentinel']}
+            before=git(repo,'for-each-ref','--format=%(objectname) %(refname)')
+            with self.assertRaises(Hold):
+                hydrate_reader(repo,main,anchors,{**allheads,'critical':heads['federal']},root/'bad-future')
+            self.assertFalse((root/'bad-future').exists())
+            meta=hydrate_reader(repo,main,anchors,allheads,future)
+            self.assertEqual(meta['detector_files'],4)
+            self.assertEqual(meta['sentinel_files'],2)
+            self.assertTrue(meta['worker_present'])
+            self.assertEqual((future/'canonical'/worker).read_bytes(),(repo/worker).read_bytes())
+            self.assertFalse((future/'verified'/worker).exists())
+            for p,raw in verified.items():self.assertEqual((future/'verified'/p).read_bytes(),raw)
+            js=Path(__file__).with_name('sentinel_receipt_outputs.js').resolve()
+            cmd="""const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),s=require(process.argv[1]),now=Number(process.argv[3]);
+let reads=0,methods=0;
+const opts={workspace:process.argv[2],now,verifySource:async()=>{methods++;throw Error('offline fixture')},
+fetchImpl:async(url)=>{reads++;let value;
+if(url.includes('public_status'))value={checked_at:new Date(now).toISOString(),registered_nodes:0,submissions:0,awaiting_review:0,accepted:0,available_tasks:0};
+else if(url.includes('/comments?'))value=[];
+else {const number=Number(url.split('/').pop());value={number,state:'open',comments:0};}
+return new Response(JSON.stringify(value),{status:200});}};
+(async()=>{for(const name of ['canonical/runtime/ops/hourly-worker.json','sentinel/runtime/ops-sentinel/latest.json']){
+const p=path.join(opts.workspace,name),raw=fs.readFileSync(p);
+fs.appendFileSync(p,' ');await assert.rejects(()=>s.prepareOutputs(opts),/sentinel_input_changed/);
+assert.equal(reads,0);assert.equal(methods,0);fs.writeFileSync(p,raw);
+}
+const r=await s.prepareOutputs(opts);assert.equal(r.intakeComplete,true);
+assert.equal(r.reciprocalRan,true);assert.equal(reads,7);assert.equal(methods,1);
+await assert.rejects(()=>s.prepareOutputs(opts),/EEXIST/);assert.equal(reads,7);assert.equal(methods,1);
+console.log(JSON.stringify(r));})().catch(e=>{console.error(e);process.exitCode=1});"""
+            result=subprocess.run([node,'-e',cmd,str(js),str(future),str(int(now.timestamp()*1000))],
+                                  capture_output=True,check=True,timeout=15,env={'PATH':'/usr/bin:/bin','LANG':'C'})
+            produced=json.loads(result.stdout.splitlines()[-1])
+            self.assertTrue(produced['watchdogChanged']);self.assertFalse(produced['remotePromoted'])
+            # A self-consistent altered input manifest and completion marker
+            # cannot substitute different canonical/detector bytes.
+            import hashlib
+            manifest_path=future/'.hl-sentinel-reader.json'
+            marker_path=future/'sentinel'/'.hl-sentinel-completed.json'
+            original_manifest=manifest_path.read_bytes(); original_marker=marker_path.read_bytes()
+            tampered=future/'verified'/store.latest_path('critical')
+            original_input=tampered.read_bytes()
+            tampered.write_bytes(original_input+b' ')
+            altered=json.loads(original_manifest)
+            altered['input_sha256']['verified'][store.latest_path('critical')]=hashlib.sha256(tampered.read_bytes()).hexdigest()
+            manifest_path.write_text(json.dumps(altered,sort_keys=True)+"\n")
+            marker=json.loads(original_marker)
+            marker['reader_manifest_sha256']=hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+            marker_path.write_text(json.dumps(marker)+"\n")
+            with self.assertRaisesRegex(Hold,'sentinel_hydrated_pin_mismatch'):
+                prepare_writer(repo,main,anchors,allheads,future)
+            manifest_path.write_bytes(original_manifest);marker_path.write_bytes(original_marker)
+            with self.assertRaisesRegex(Hold,'sentinel_input_changed'):
+                prepare_writer(repo,main,anchors,allheads,future)
+            tampered.write_bytes(original_input)
+            candidate=prepare_writer(repo,main,anchors,allheads,future)
+            with self.assertRaisesRegex(Hold,'sentinel_candidate_already_attempted'):
+                prepare_writer(repo,main,anchors,allheads,future)
+            verified_writer=store.verified_lane(repo,'sentinel',anchors['sentinel'],candidate)
+            self.assertEqual(set(verified_writer),{remaining.SENTINEL,remaining.RECIPROCAL,store.INTAKE})
+            self.assertTrue(json.loads(verified_writer[store.INTAKE])['complete'])
+            for p,raw in verified_writer.items():self.assertEqual((future/'sentinel'/p).read_bytes(),raw)
+            self.assertEqual(git(repo,'for-each-ref','--format=%(objectname) %(refname)'),before)
             # Reject a wrong ancestry and prove that the combined watchdog
             # exposes the missing lane, even though main has an older receipt.
             with self.assertRaises(Hold):
