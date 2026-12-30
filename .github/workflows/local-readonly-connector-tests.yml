@@ -97,5 +97,10 @@ jobs:
           JS
           npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
           node check.mjs
+      - name: Verify native Grok SDK direct read (isolated loopback, no model or live endpoint)
+        run: |
+          cd grok-sdk
+          npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-grok-sdk-npm"
+          node check.mjs
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .

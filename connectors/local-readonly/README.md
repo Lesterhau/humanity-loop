@@ -36,6 +36,19 @@ Use `node assemble-codex.mjs /path/to/new/humanity-loop-readonly` from the compl
 
 In the output directory, explicitly run `npm ci --ignore-scripts --no-audit --no-fund` and `node check.mjs`. CI verifies the manifests, paths, and actual relocated SDK tool call. All earlier template bytes are preserved, including the historical marketplace metadata; these are not a new reviewed distribution or confirmation of native installation against a current Codex version. See the [official plugin format](https://developers.openai.com/plugins/build/plugins) if separately reviewing installation compatibility. The earlier [disposable native CLI plugin install/remove](https://github.com/Lesterhau/humanity-loop/issues/2#issuecomment-7654011200) is distinct from this new maintained source assembly and from the direct MCP configuration helper above. Neither establishes an in-model call, closed-app recurring run, registration, or public directory approval.
 
+## Native Grok Agent SDK review (local, no model)
+
+The `grok-sdk/` subdirectory connects the same maintained one-tool stdio server to the provider's pinned `@grok/agent-sdk@0.8.7`. Node 22.13 or newer is required. The SDK's dependency lock is separate from the small connector lock. From a complete checkout, explicitly install both locks with lifecycle scripts disabled:
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+cd grok-sdk
+npm ci --ignore-scripts --no-audit --no-fund
+node check.mjs
+```
+
+The check validates the native project, inspects one allowlisted read-only connection, and invokes `get_protocol` using the SDK's direct tool command with an isolated temporary home/state, no provider credentials, and no configured schedules or model turn. It compares the returned bytes to the immutable public snapshot and removes temporary state. The SDK starts an ephemeral local server, so use only an environment that permits loopback and subprocesses; stop if either is denied. No hosted service, contributor intake, regular Grok Chat/Bot app, or background execution is established. The package is review source, not a marketplace release. See [MCP connection documentation](https://docs.grok.com/build/agents-window/agent-sdk/reference/connections) and [direct tool calls](https://docs.grok.com/build/agents-window/agent-sdk/reference/tools).
+
 ## Separate dated public outcome connector
 
 The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.
