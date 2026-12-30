@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T14:43:01Z",
+  "updated_utc": "2026-12-30T16:15:31Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -252,9 +252,9 @@
     },
     {
       "cell": "latam-es-public-health",
-      "path": "research/scout-mesh/2026-12-29-latam-es-public-health-epimodelac-missing-assets.md",
-      "sha256": "2704af49ed4837bf4d8b1c4296ee2923a32708f14dd5792b6ab194f7164f0d72",
-      "completed_utc": "2026-12-29T15:46:09Z",
+      "path": "research/scout-mesh/2026-12-30-latam-es-public-health-colombia-open-rethus.md",
+      "sha256": "8940b0c4edb705de5a7f8716ac7de63719dc19dff29ace5a1a564fafd0833ac8",
+      "completed_utc": "2026-12-30T16:15:31Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     },

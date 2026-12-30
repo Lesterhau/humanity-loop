@@ -1,0 +1,107 @@
+--- a/src/extractors/rethus_extractor.py
++++ b/src/extractors/rethus_extractor.py
+@@ -294,6 +294,27 @@
+     return records, excluded, skipped
+ 
+ 
++def _validate_legacy_payload(rows: list[dict[str, Any]]) -> None:
++    """Rechaza cambios de esquema o una respuesta posiblemente truncada.
++
++    Se comprueba el conjunto de claves de todas las filas: una clave ausente
++    en una fila individual no implica un cambio del esquema de la fuente.
++    """
++    if not isinstance(rows, list) or not rows or any(not isinstance(row, dict) for row in rows):
++        raise ValueError("RETHUS: se esperaba una lista no vacía de registros")
++    observed = {key for row in rows for key in row}
++    missing = sorted(set(SOURCE_COLUMNS) - observed)
++    if missing:
++        raise ValueError(
++            "RETHUS: esquema histórico incompatible; faltan columnas: " + ", ".join(missing)
++        )
++    if len(rows) >= FETCH_LIMIT:
++        raise ValueError(
++            f"RETHUS: se alcanzó el límite de {FETCH_LIMIT} filas; "
++            "no se puede confirmar que la respuesta esté completa"
++        )
++
++
+ def _fetch_all_rows() -> list[dict[str, Any]]:
+     rows: list[dict[str, Any]] = get_json(
+         SOURCE_URL,
+@@ -317,6 +338,7 @@
+         ]
+         try:
+             rows = _fetch_all_rows()
++            _validate_legacy_payload(rows)
+             if len(rows) < EXPECTED_MIN_ROWS:
+                 notes.append(
+                     f"La fuente devolvió solo {len(rows)} filas, menos de las "
+--- a/tests/extractors/test_rethus_extractor.py
++++ b/tests/extractors/test_rethus_extractor.py
+@@ -126,3 +126,46 @@
+ 
+     with pytest.raises(AttributeError):
+         RethusExtractor().fetch()
++
++
++def test_fetch_rejects_incompatible_republication(monkeypatch):
++    new_schema = [
++        {
++            "tipo_programa": "AUXILIAR",
++            "perfil_profesional": "AUXILIAR EN ENFERMERÍA",
++            "codigo_perfil": "A02",
++            "ano_inscripcion": "2025",
++            "departamentoresidencia": "Antioquia",
++            "municipioresidencia": "Medellín",
++            "codigo_divipola_municipio": "5001",
++            "numeroregistros": "1",
++        }
++    ]
++    monkeypatch.setattr(rethus_module, "get_json", lambda *args, **kwargs: new_schema)
++    result = RethusExtractor().fetch()
++    assert result.source_mode == "fallback"
++    assert "esquema histórico incompatible" in result.source_detail
++    assert "a_oactoadministrativo" in result.source_detail
++    assert result.raw_snapshot_path is None
++
++
++def test_fetch_rejects_potentially_truncated_response(monkeypatch):
++    monkeypatch.setattr(rethus_module, "FETCH_LIMIT", 2)
++    monkeypatch.setattr(rethus_module, "get_json", lambda *args, **kwargs: [_row(), _row()])
++    result = RethusExtractor().fetch()
++    assert result.source_mode == "fallback"
++    assert "límite de 2 filas" in result.source_detail
++    assert result.raw_snapshot_path is None
++
++
++def test_validate_legacy_payload_accepts_sparse_rows():
++    rethus_module._validate_legacy_payload([_row(), {"origentitulo": "1 - LOCAL"}])
++
++
++@pytest.mark.parametrize("rows", [[], {}, [None]])
++def test_fetch_rejects_malformed_payload(monkeypatch, rows):
++    monkeypatch.setattr(rethus_module, "get_json", lambda *args, **kwargs: rows)
++    result = RethusExtractor().fetch()
++    assert result.source_mode == "fallback"
++    assert "lista no vacía de registros" in result.source_detail
++    assert result.raw_snapshot_path is None
+--- a/docs/datasets/rethus.md
++++ b/docs/datasets/rethus.md
+@@ -39,6 +39,17 @@
+ salud registrado hasta mayo de 2022**, no como el estado actual del
+ registro. Mismo criterio que el snapshot censal de pobreza municipal
+ documentado en `docs/roadmap/roadmap.md`.
++
++## Republicación reportada en diciembre de 2026
++
++El [issue #65](https://github.com/davidcasr/colombia-open/issues/65) reporta
++una republicación del recurso con columnas y significado potencialmente
++distintos. No se debe reinterpretar la nueva serie como registros anuales
++históricos sin confirmación de MinSalud. Una respuesta incompatible o que
++alcance el límite de descarga se marca como `fallback` (muestra para
++desarrollo, no datos actualizados). El gate de publicación requiere
++`source_mode=live`. El bundle v0.20.0 conserva el snapshot anterior según
++el reporte; no debe presentarse como una actualización de 2026.
+ 
+ ## Esquema
+ 
