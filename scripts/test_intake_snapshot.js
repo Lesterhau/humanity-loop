@@ -170,14 +170,17 @@ test('receipt round-trips; a missing or damaged one is ignored',async()=>{
   fs.rmSync(dir,{recursive:true});
 });
 // Runs the real command line with a stubbed network, as the workflow does.
-function cli(dir,{down=false,args=[],env={}}={}){
+function stubFile(dir,down){
   const stub=path.join(dir,'stub.js');
   fs.writeFileSync(stub,`const fs=require('node:fs');globalThis.fetch=async(url,o)=>{
     fs.appendFileSync(${JSON.stringify(path.join(dir,'calls.log'))},JSON.stringify([url,o.headers.authorization||null])+'\\n');
     const json=(v,status=200)=>new Response(JSON.stringify(v),{status});
     if(url.includes('public_status')) return ${down}?json({},503):json({...${JSON.stringify(COUNTS)},checked_at:new Date().toISOString()});
     return json(url.includes('/comments')?[]:{number:Number(url.split('/').pop()),state:'open',comments:0});};`);
-  return spawnSync(process.execPath,['-r',stub,path.join(__dirname,'intake_snapshot.js'),...args],{encoding:'utf8',cwd:dir,
+  return stub;
+}
+function cli(dir,{down=false,args=[],env={}}={}){
+  return spawnSync(process.execPath,['-r',stubFile(dir,down),path.join(__dirname,'intake_snapshot.js'),...args],{encoding:'utf8',cwd:dir,
     env:{PATH:process.env.PATH,...env}});
 }
 test('command line: saves, reports failure by exit code, and keeps the last good time',()=>{
@@ -207,13 +210,42 @@ test('a server that never answers is cut off after 8 seconds and reported as a t
   const r=await snapshot({fetchImpl:slow,now:NOW});
   assert.equal(r.sources.pilot_counts.reason,'timeout');assert.deepEqual([...limits],[8000]);
 });
+const WORKFLOW=fs.readFileSync(path.join(__dirname,'../.github/workflows/ops-sentinel.yml'),'utf8');
+const STEP=WORKFLOW.split(/\n      - name: /).find(s=>s.startsWith('Deterministic intake receipt'));
+test('the workflow step saves good and failed reads to main and leaves the main checkout alone',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'intake-step-')), work=path.join(dir,'work');
+  const env={PATH:process.env.PATH,HOME:dir,GIT_CONFIG_NOSYSTEM:'1'};
+  const git=(...args)=>{const r=spawnSync('git',args,{cwd:fs.existsSync(work)?work:dir,env,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout;};
+  git('init','-q','--bare','-b','main','remote.git');git('init','-q','-b','main','work');
+  fs.mkdirSync(path.join(work,'scripts'));
+  for(const f of ['intake_snapshot.js','contributor_intake_sla.js']) fs.copyFileSync(path.join(__dirname,f),path.join(work,'scripts',f));
+  fs.writeFileSync(path.join(work,'watchdog.json'),'old');
+  git('remote','add','origin',path.join(dir,'remote.git'));git('add','.');
+  git('-c','user.name=t','-c','user.email=t@example.org','commit','-qm','start');git('push','-q','origin','main');
+  fs.writeFileSync(path.join(work,'watchdog.json'),'changed by an earlier step');
+  const script=STEP.slice(STEP.indexOf('run: |')+6).split('\n').map(line=>line.slice(10)).join('\n');
+  const step=down=>{
+    const temp=fs.mkdtempSync(path.join(dir,'runner-'));
+    const r=spawnSync('bash',['-e','-c',script],{cwd:work,encoding:'utf8',env:{...env,RUNNER_TEMP:temp,NODE_OPTIONS:'-r '+stubFile(dir,down)}});
+    git('fetch','-q','origin','main');
+    return [r.status,JSON.parse(git('show','FETCH_HEAD:runtime/intake/latest.json'))];
+  };
+  const [ok,good]=step(false);
+  assert.equal(ok,0);assert.equal(good.complete,true);
+  const [failed,bad]=step(true);
+  assert.equal(failed,1);assert.equal(bad.complete,false);
+  assert.deepEqual(bad.sources.pilot_counts,{status:'unknown',reason:'http_503',last_verified_at:good.checked_at});
+  assert.equal(git('status','--porcelain').trim(),'M watchdog.json');
+  assert.equal(git('rev-list','--count','FETCH_HEAD').trim(),'3');
+  assert.equal(git('log','-1','--format=%an','FETCH_HEAD').trim(),'github-actions[bot]');
+  fs.rmSync(dir,{recursive:true,force:true});
+});
 test('the workflow adds no schedule, permission or secret, and guards the push to main',()=>{
-  const y=fs.readFileSync(path.join(__dirname,'../.github/workflows/ops-sentinel.yml'),'utf8');
+  const y=WORKFLOW, step=STEP;
   assert.deepEqual(y.match(/cron:.*/g),["cron: '41 * * * *'"]);
   assert.match(y,/permissions:\n  contents: write\n  issues: write\n\n/);
   assert.deepEqual([...new Set(y.match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN']);
-  const step=y.split(/\n      - name: /).find(s=>s.startsWith('Deterministic intake receipt'));
   assert.match(step,/if: \$\{\{ !cancelled\(\) && github\.ref == 'refs\/heads\/main' \}\}/);
-  assert.match(step,/continue-on-error: true/);
+  assert.match(step,/continue-on-error: true\n        timeout-minutes: 2\n/);
   assert.match(step,/node scripts\/intake_snapshot\.js "\$tree\/runtime\/intake\/latest\.json"/);
 });

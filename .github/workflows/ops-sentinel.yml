@@ -128,6 +128,7 @@ jobs:
         # Works in its own checkout of main, so it can neither block nor lose the watchdog report below.
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
+        timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

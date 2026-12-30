@@ -72,7 +72,7 @@ Once A/B are independently accepted, use GitHub's actual available ruleset/branc
 ## Current limitations, handoff and no-action boundary
 
 - No distinct agent principal has been connected.
-- No existing direct-push workflow has been changed; no alternate receipt pipeline or bypass has been activated.
+- No existing direct-push workflow had been changed when this was drafted; no alternate receipt pipeline or bypass has been activated. Since then, the Ops Sentinel job gained one more direct push, for the intake receipt (December 30, listed above). It must move with the others.
 - No branch rule, GitHub identity, secret, scheduler, automations, costs, AgentMail contact, website/production deployment, AppDeploy operation or external publishing is authorized by this planning draft.
 - Creating a draft PR may cause routine, automatic third-party **preview checks/builds** through repository integrations; a preview check is not a merge or production release and must not be represented as one.
 - The next implementation step is a **separately approved, narrowly scoped migration PR** with observable pass/fail tests. Preserve issue #14 and project privacy restrictions independently.
