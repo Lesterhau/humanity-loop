@@ -11,6 +11,11 @@ from cap_receipt_pilot import git,require,Hold,SHA
 from receipt_state_store import verified_lane
 
 WRITERS=('cap','critical','federal','evidence','sentinel')
+# Owner-approved private registrations observed in authenticated settings.
+# Identity pins are not proof of installation, permissions, or authorization.
+WRITER_APP_IDS={'cap':5945626,'critical':6473910,'federal':6473916,
+                'evidence':6473922,'sentinel':6473925}
+WRITER_APP_SLUGS={w:'humanity-loop-'+w+'-writer' for w in WRITERS}
 LIVE_URL='https://github.com/Lesterhau/humanity-loop.git'
 
 def _command(repo,remote,args,token=None):
@@ -102,7 +107,8 @@ def assess_ruleset_readback(snapshot):
     need(all(type(i) is int and i>0 for i in valid_ids),'invalid_or_missing_writer_app_id')
     need(all(type(i) is int for i in valid_ids) and len(set(valid_ids))==5,
          'writer_apps_must_be_distinct')
-    need(identities.get('cap')==5945626,'cap_actor_mismatch')
+    need(identities.get('cap')==WRITER_APP_IDS['cap'],'cap_actor_mismatch')
+    need(identities==WRITER_APP_IDS,'writer_actor_mismatch')
     rows=snapshot.get('rulesets')
     if type(rows) is not list or any(type(r) is not dict for r in rows):
         rows=[]
@@ -224,7 +230,7 @@ def require_pinned_writer_identity(snapshot, writer, app_id, installation_id, ap
     require(type(app_id) is str and re.fullmatch(r'[1-9][0-9]{0,19}', app_id) is not None
             and str(snapshot['writer_app_ids'][writer]) == app_id, 'writer_app_id_mismatch')
     require(type(installation_id) is str and re.fullmatch(r'[1-9][0-9]{0,19}', installation_id) is not None
-            and type(app_slug) is str and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,99}', app_slug) is not None,
+            and type(app_slug) is str and app_slug==WRITER_APP_SLUGS[writer],
             'writer_installation_identity_unpinned')
     return {'app_id': app_id, 'installation_id': installation_id, 'app_slug': app_slug}
 

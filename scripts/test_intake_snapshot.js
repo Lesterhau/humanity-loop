@@ -258,11 +258,21 @@ test('the workflow step saves good and failed reads to main and leaves the main 
   assert.equal(git('log','-1','--format=%an','FETCH_HEAD').trim(),'github-actions[bot]');
   fs.rmSync(dir,{recursive:true,force:true});
 });
-test('the workflow adds no schedule, permission or secret, and guards the push to main',()=>{
-  const y=WORKFLOW, step=STEP;
-  assert.deepEqual(y.match(/cron:.*/g),["cron: '41 * * * *'"]);
+test('the active watchdog adds no schedule, permission or secret, and guards the push to main',()=>{
+  const [y,future]=WORKFLOW.split('  receipt-only:\n'), step=STEP;
+  assert.deepEqual(WORKFLOW.match(/cron:.*/g),["cron: '41 * * * *'"]);
   assert.match(y,/permissions:\n  contents: write\n  issues: write\n\n/);
   assert.deepEqual([...new Set(y.match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN']);
+  // The new review-only job is hard-disabled; even if a later reviewed
+  // revision enables it, alert continuity has a second fatal pre-token HOLD.
+  assert.match(future,/^    if: false && github.event_name == 'workflow_dispatch'/m);
+  assert.match(future,/permissions:\n      contents: read\n      issues: read/);
+  const hold=future.indexOf('HOLD before remote promotion'), mint=future.indexOf('id: app_token');
+  assert.ok(hold>=0&&mint>hold);
+  assert.match(future.slice(hold,mint),/exit 1/);
+  assert.doesNotMatch(future.slice(hold,mint),/continue-on-error: true/);
+  assert.deepEqual([...new Set(future.slice(0,mint).match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN']);
+  assert.deepEqual([...new Set(future.match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN','secrets.HL_SENTINEL_APP_PRIVATE_KEY']);
   assert.match(step,/if: \$\{\{ !cancelled\(\) && github\.ref == 'refs\/heads\/main' \}\}/);
   assert.match(step,/continue-on-error: true\n        timeout-minutes: 2\n/);
   assert.ok(y.indexOf('Deterministic intake receipt')>y.indexOf('- name: Persist daily or changed-state watchdog report'),

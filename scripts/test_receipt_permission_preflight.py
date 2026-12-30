@@ -2,15 +2,15 @@
 import copy
 import unittest
 from unittest.mock import Mock,patch
-from receipt_promotion import assess_ruleset_readback, compare_ruleset_listing, require_current_policy_snapshot, require_current_policy_from_env, require_pinned_writer_identity, WRITERS
+from receipt_promotion import assess_ruleset_readback, compare_ruleset_listing, require_current_policy_snapshot, require_current_policy_from_env, require_pinned_writer_identity, WRITERS, WRITER_APP_IDS, WRITER_APP_SLUGS
 from cap_receipt_pilot import Hold
 
 def condition(ref):
     return {'ref_name':{'include':[ref],'exclude':[]}}
 
 def fixture():
-    # Fictional except the already recorded CAP actor and check source ID.
-    ids=dict(zip(WRITERS,[5945626,101,102,103,104]))
+    # Fictional active rulesets; App IDs are the observed registration pins.
+    ids=dict(WRITER_APP_IDS)
     rows=[]
     def rule(name,ref,bypass,rules):
         rows.append({'name':name,'id':len(rows)+101,'target':'branch',
@@ -66,6 +66,9 @@ class PermissionReadbackTests(unittest.TestCase):
         self.assert_hold(d,'writer_apps_must_be_distinct')
         d=fixture();d['writer_app_ids']['cap']=102
         self.assert_hold(d,'cap_actor_mismatch')
+        d=fixture();d['writer_app_ids']['critical']=999
+        d['rulesets'][3]['bypass_actors'][0]['actor_id']=999
+        self.assert_hold(d,'writer_actor_mismatch')
         d=fixture();d['writer_app_ids']['evidence']=True
         self.assert_hold(d,'invalid_or_missing_writer_app_id')
     def test_history_and_main_never_bypass(self):
@@ -127,21 +130,21 @@ class PermissionReadbackTests(unittest.TestCase):
 
     def test_writer_app_pin_must_match_own_lane(self):
         data=fixture()
-        actual=require_pinned_writer_identity(data,'critical','101','123','fictional-critical')
-        self.assertEqual(actual,{'app_id':'101','installation_id':'123','app_slug':'fictional-critical'})
-        for wrong in ('5945626','102','', '0101', '101\n'):
+        actual=require_pinned_writer_identity(data,'critical',str(WRITER_APP_IDS['critical']),'123',WRITER_APP_SLUGS['critical'])
+        self.assertEqual(actual,{'app_id':str(WRITER_APP_IDS['critical']),'installation_id':'123','app_slug':WRITER_APP_SLUGS['critical']})
+        for wrong in ('5945626',str(WRITER_APP_IDS['federal']),'', '0'+str(WRITER_APP_IDS['critical']), str(WRITER_APP_IDS['critical'])+'\n'):
             with self.subTest(wrong=wrong),self.assertRaisesRegex(Hold,'writer_app_id_mismatch'):
-                require_pinned_writer_identity(data,'critical',wrong,'123','fictional-critical')
-        for installation,slug in (('', 'fictional-critical'),('0','fictional-critical'),('123',''),('123','bad/slug')):
+                require_pinned_writer_identity(data,'critical',wrong,'123',WRITER_APP_SLUGS['critical'])
+        for installation,slug in (('', WRITER_APP_SLUGS['critical']),('0',WRITER_APP_SLUGS['critical']),('123',''),('123','bad/slug'),('123',WRITER_APP_SLUGS['federal'])):
             with self.subTest(installation=installation,slug=slug),self.assertRaisesRegex(Hold,'writer_installation_identity_unpinned'):
-                require_pinned_writer_identity(data,'critical','101',installation,slug)
+                require_pinned_writer_identity(data,'critical',str(WRITER_APP_IDS['critical']),installation,slug)
 
     def test_writer_mismatch_holds_before_any_network(self):
         import json
         env={'HL_RECEIPT_RULESET_EXPORT_JSON':json.dumps(fixture())}
         with patch.dict('os.environ',env,clear=True),patch('urllib.request.build_opener',side_effect=AssertionError('network')):
             with self.assertRaisesRegex(Hold,'writer_app_id_mismatch'):
-                require_current_policy_from_env(writer='critical',app_id='5945626',installation_id='123',app_slug='fictional-critical')
+                require_current_policy_from_env(writer='critical',app_id='5945626',installation_id='123',app_slug=WRITER_APP_SLUGS['critical'])
             with self.assertRaisesRegex(Hold,'writer_identity_without_lane'):
                 require_current_policy_from_env(app_id='101')
 
