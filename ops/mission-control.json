@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T13:13:00Z",
+  "updated_utc": "2026-12-30T14:15:12Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -236,9 +236,9 @@
     },
     {
       "cell": "south-asia-en-education",
-      "path": "research/scout-mesh/2026-12-29-south-asia-en-education-impactmojo-nas-scope-candidate.md",
-      "sha256": "2644ea2f0b1009b32618bd6c025d0072c72600055ffefb22eef02f28d740260d",
-      "completed_utc": "2026-12-29T13:42:03Z",
+      "path": "research/scout-mesh/2026-12-30-south-asia-en-education-skill-to-income-safe-automations.md",
+      "sha256": "ddfbedc68533e9dff485f19a9281f6e42d9f03cecfb8cadceacb14fb2d5d6175",
+      "completed_utc": "2026-12-30T14:15:12Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     },
