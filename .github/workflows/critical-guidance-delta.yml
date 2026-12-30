@@ -110,6 +110,7 @@ jobs:
         continue-on-error: true
         if: steps.cadence.outputs.due == 'true' && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CRITICAL_SHADOW_MODE == 'verify-only'
         env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
           GIT_CONFIG_NOSYSTEM: '1'
           GIT_CONFIG_GLOBAL: /dev/null
@@ -124,7 +125,8 @@ jobs:
           trap 'rm -rf -- "$shadow"' EXIT
           git init --bare -q "$shadow"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/critical
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer critical --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
           echo 'Shadow candidate verified locally; no remote promotion attempted.'
@@ -207,6 +209,8 @@ jobs:
           EVENT_SCHEDULE: ${{ github.event.schedule }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           OWNER_APP_ID: ${{ vars.HL_CRITICAL_APP_ID }}
           OWNER_INSTALLATION_ID: ${{ vars.HL_CRITICAL_INSTALLATION_ID }}
           OWNER_APP_SLUG: ${{ vars.HL_CRITICAL_APP_SLUG }}
@@ -232,10 +236,11 @@ jobs:
               for key in ('APP_ID','INSTALLATION_ID','APP_SLUG'):
                   out.write(key.lower()+'='+os.environ['OWNER_'+key]+'\n')
           PY
+          printf 'receipt_repo_id=%s\n' "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
           shadow=$(mktemp -d "$RUNNER_TEMP/hl-critical-cutover.XXXXXXXX")
           echo "shadow=$shadow" >> "$GITHUB_OUTPUT"
           git init --bare -q "$shadow"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/critical
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_critical_guidance_delta.py scripts/test_monitor_cadence_gate.py
           python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer critical --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
@@ -247,6 +252,9 @@ jobs:
           APPROVED_SHA: ${{ vars.HL_CRITICAL_CUTOVER_APPROVED_SHA }}
           CUTOVER_MODE: ${{ vars.HL_CRITICAL_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
           OWNER_APP_ID: ${{ steps.candidate.outputs.app_id }}
           OWNER_INSTALLATION_ID: ${{ steps.candidate.outputs.installation_id }}
           OWNER_APP_SLUG: ${{ steps.candidate.outputs.app_slug }}
@@ -262,6 +270,7 @@ jobs:
           import os
           from receipt_promotion import require_current_policy_from_env
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           require(os.environ['CURRENT_ANCHOR']==os.environ['PINNED_ANCHOR'],'critical_owner_anchor_changed')
           for k in ('APP_ID','INSTALLATION_ID','APP_SLUG'):
               require(os.environ['OWNER_'+k]==os.environ['CURRENT_'+k],'critical_owner_identity_changed')
@@ -279,7 +288,7 @@ jobs:
           app-id: ${{ steps.candidate.outputs.app_id }}
           private-key: ${{ secrets.HL_CRITICAL_APP_PRIVATE_KEY }}
           owner: Lesterhau
-          repositories: humanity-loop
+          repositories: humanity-loop-receipts
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote exact candidate
@@ -306,12 +315,16 @@ jobs:
           ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
           PYTHONPATH: scripts
         run: |
           python3 - <<'PY'
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           require(os.environ['CURRENT_ANCHOR']==os.environ['PINNED_ANCHOR'],'critical_owner_anchor_changed')
           for k in ('APP_ID','INSTALLATION_ID','APP_SLUG'):
               require(os.environ['OWNER_'+k]==os.environ['CURRENT_'+k],'critical_owner_identity_changed')
@@ -329,7 +342,11 @@ jobs:
               raw=response.read(1000001)
               require(len(raw)<=1000000 and 'rel="next"' not in response.headers.get('Link',''),'critical_token_scope_readback_incomplete')
               scope=json.loads(raw)
-          require(scope.get('total_count')==1 and [(r.get('id'),r.get('full_name')) for r in scope.get('repositories',[])]==[(1392281143,'Lesterhau/humanity-loop')],'critical_token_repository_mismatch')
+          rows=scope.get('repositories')
+          require(type(scope.get('total_count')) is int and scope['total_count']==1 and
+                  type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop-receipts','critical_token_repository_mismatch')
           result=promote_live(os.environ['SHADOW'],'critical',os.environ['ANCHOR'],os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['CRITICAL_TOKEN'])
           require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],'critical_receipt_persistence_unverified')
           print(json.dumps(result))

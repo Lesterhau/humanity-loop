@@ -89,6 +89,7 @@ jobs:
         continue-on-error: true
         if: success() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
         env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
           ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
           ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
@@ -107,7 +108,8 @@ jobs:
           trap 'rm -rf -- "$shadow"' EXIT
           git init --bare -q "$shadow"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py verify --repo "$shadow" --writer sentinel --anchor "$RECEIPT_ANCHOR" --head "$prior"
           # Compare actual watchdog readers at the same clock instant. Only
@@ -116,22 +118,22 @@ jobs:
           verified=$(mktemp -d "$RUNNER_TEMP/hl-verified.XXXXXXXX")
           trap 'rm -rf -- "$shadow" "$verified"' EXIT
           [[ "$ANCHOR_CAP" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing cap anchor'; exit 1; }
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/cap
           head=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer cap --anchor "$ANCHOR_CAP" --head "$head" --workspace "$verified/cap"
           install -D -m 600 "$verified/cap/runtime/cap-daily-audit/latest.json" "$verified/combined/runtime/cap-daily-audit/latest.json"
           [[ "$ANCHOR_CRITICAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing critical anchor'; exit 1; }
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/critical
           head=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer critical --anchor "$ANCHOR_CRITICAL" --head "$head" --workspace "$verified/critical"
           install -D -m 600 "$verified/critical/runtime/critical-guidance-delta/latest-run.json" "$verified/combined/runtime/critical-guidance-delta/latest-run.json"
           [[ "$ANCHOR_FEDERAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing federal anchor'; exit 1; }
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/federal
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
           head=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer federal --anchor "$ANCHOR_FEDERAL" --head "$head" --workspace "$verified/federal"
           install -D -m 600 "$verified/federal/runtime/federal-policy-delta/latest-run.json" "$verified/combined/runtime/federal-policy-delta/latest-run.json"
           [[ "$ANCHOR_EVIDENCE" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing evidence anchor'; exit 1; }
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/evidence
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/evidence
           head=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer evidence --anchor "$ANCHOR_EVIDENCE" --head "$head" --workspace "$verified/evidence"
           install -D -m 600 "$verified/evidence/runtime/evidence-integrity-backup/latest.json" "$verified/combined/runtime/evidence-integrity-backup/latest.json"
@@ -151,7 +153,7 @@ jobs:
             [[ -f "$GITHUB_WORKSPACE/$f" && ! -L "$GITHUB_WORKSPACE/$f" ]]
             install -D -m 600 "$GITHUB_WORKSPACE/$f" "$inputs/$f"
           done
-          printf 'inputs=%s\ncanonical=%s\nprior=%s\n' "$inputs" "$canonical" "$prior" >> "$GITHUB_OUTPUT"
+          printf 'inputs=%s\ncanonical=%s\nprior=%s\nreceipt_repo_id=%s\n' "$inputs" "$canonical" "$prior" "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
           staged=true
           echo 'Existing watchdog and reciprocal receipts captured; await the existing intake run.'
 
@@ -227,6 +229,8 @@ jobs:
       - name: Verify complete SENTINEL shadow after ordinary intake persistence
         if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
         env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.receipt_shadow_prepare.outputs.receipt_repo_id }}
           PREPARE_OUTCOME: ${{ steps.receipt_shadow_prepare.outcome }}
           WATCHDOG_PERSISTED: ${{ steps.legacy_watchdog_persist.outcome }}
           SHADOW_INPUTS: ${{ steps.receipt_shadow_prepare.outputs.inputs }}
@@ -258,7 +262,9 @@ jobs:
           [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact pins required'; exit 1; }
           git init --bare -q "$shadow"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
+          [[ "$HL_RECEIPT_CUSTODIAN_REPO_ID" == "$PINNED_RECEIPT_REPO_ID" ]] || { echo 'HOLD: receipt repository pin changed'; exit 1; }
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
           [[ "$(git -C "$shadow" rev-parse FETCH_HEAD)" == "$PRIOR" ]] || { echo 'HOLD: sentinel prior changed during shadow'; exit 1; }
           python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$CANONICAL" --anchor "$RECEIPT_ANCHOR" --head "$PRIOR" --workspace "$SHADOW_INPUTS"
           echo 'All three SENTINEL receipt paths verified locally; no remote promotion attempted.'
@@ -279,6 +285,7 @@ jobs:
       candidate: ${{ steps.candidate.outputs.candidate }}
       anchor: ${{ steps.candidate.outputs.anchor }}
       prior: ${{ steps.candidate.outputs.prior }}
+      receipt_repo_id: ${{ steps.reader.outputs.receipt_repo_id }}
     steps:
       - name: Require exact reviewed SHA before checkout or source execution
         env:
@@ -313,6 +320,8 @@ jobs:
           ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
           ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
           APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
@@ -337,13 +346,14 @@ jobs:
           PYCODE
           node --test scripts/test_ops_sentinel.js scripts/test_reciprocal_audit.js scripts/test_public_methods_source.js scripts/test_intake_snapshot.js
           PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_state_store.py -k integrated_five_writer_shadow_cutover
+          printf 'receipt_repo_id=%s\n' "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
           shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-cutover.XXXXXXXX")
           printf 'shadow=%s\n' "$shadow" >> "$GITHUB_OUTPUT"
           export SHADOW="$shadow"
           git init --bare -q "$shadow"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
           for lane in cap critical federal evidence sentinel; do
-            git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git "refs/heads/receipts/$lane"
+            git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git "refs/heads/receipts/$lane"
             head=$(git -C "$shadow" rev-parse FETCH_HEAD)
             [[ "$head" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact lane head required'; exit 1; }
             export "HEAD_${lane^^}=$head"
@@ -432,6 +442,9 @@ jobs:
           APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
           MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.reader.outputs.receipt_repo_id }}
           APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
           APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
@@ -452,6 +465,7 @@ jobs:
           python3 - <<'PYCODE'
           import json,os
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           from receipt_promotion import require_current_policy_from_env
           from sentinel_receipt_reader import LANES
           for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
@@ -469,7 +483,7 @@ jobs:
           app-id: ${{ steps.reader.outputs.app_id }}
           private-key: ${{ secrets.HL_SENTINEL_APP_PRIVATE_KEY }}
           owner: Lesterhau
-          repositories: humanity-loop
+          repositories: humanity-loop-receipts
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote exact candidate (future only)
@@ -495,9 +509,11 @@ jobs:
           ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
           ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
           ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
-          REPOSITORY_ID: ${{ github.repository_id }}
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.reader.outputs.receipt_repo_id }}
           PYTHONPATH: scripts
         shell: bash
         run: |
@@ -507,6 +523,7 @@ jobs:
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           from sentinel_receipt_reader import LANES
           for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
                                  ('APP_SLUG','PINNED_SLUG')]:
@@ -529,8 +546,8 @@ jobs:
           rows=scope.get('repositories')
           require(type(scope.get('total_count')) is int and scope['total_count']==1 and
                   type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
-                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['REPOSITORY_ID'] and
-                  rows[0].get('full_name')=='Lesterhau/humanity-loop','sentinel_token_repository_mismatch')
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop-receipts','sentinel_token_repository_mismatch')
           result=promote_live(os.environ['SHADOW'],'sentinel',pins['anchors']['sentinel'],
                               pins['heads']['sentinel'],os.environ['CANDIDATE'],os.environ['SENTINEL_TOKEN'])
           require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
@@ -587,6 +604,8 @@ jobs:
       - name: Verify exact promoted current-run watchdog receipt
         id: receipt
         env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ needs.receipt-only.outputs.receipt_repo_id }}
           CANONICAL: ${{ github.sha }}
           APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
           MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
@@ -610,7 +629,9 @@ jobs:
           printf 'work=%s\n' "$local_read" >> "$GITHUB_OUTPUT"
           export LOCAL_READ="$local_read"
           git init --bare -q "$local_read/git"
-          git -C "$local_read/git" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
+          [[ "$HL_RECEIPT_CUSTODIAN_REPO_ID" == "$PINNED_RECEIPT_REPO_ID" ]] || { echo 'HOLD: receipt repository pin changed'; exit 1; }
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$local_read/git" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
           [[ "$(git -C "$local_read/git" rev-parse FETCH_HEAD)" == "$CANDIDATE" ]] || { echo 'HOLD: Sentinel receipt head changed before alerts'; exit 1; }
           python3 - <<'PYCODE'
           import os
@@ -632,7 +653,7 @@ jobs:
             const file=path.join(process.env.REPORT_WORK,'report.json');
             const { maintainWatchdogAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
             const report=JSON.parse(fs.readFileSync(file,'utf8'));
-            await maintainWatchdogAlert({github,context,report,receiptUrl:'https://github.com/Lesterhau/humanity-loop/blob/receipts/sentinel/runtime/ops-sentinel/latest.json'});
+            await maintainWatchdogAlert({github,context,report,receiptUrl:'https://github.com/Lesterhau/humanity-loop-receipts/blob/receipts/sentinel/runtime/ops-sentinel/latest.json'});
       - name: Maintain existing public contributor response SLA alert (one check)
         continue-on-error: true
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea

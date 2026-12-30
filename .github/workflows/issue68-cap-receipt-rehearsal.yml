@@ -14,6 +14,7 @@ on:
       - 'scripts/receipt_state_store.py'
       - 'scripts/receipt_promotion.py'
       - 'scripts/test_receipt_permission_preflight.py'
+      - 'scripts/test_receipt_repository_workflow_wiring.py'
       - 'scripts/receipt_writer_execution.py'
       - 'scripts/test_receipt_writer_execution.py'
       - 'scripts/test_receipt_schedule_gate.py'
@@ -68,7 +69,7 @@ jobs:
       - name: Validate one fixed producer invocation per receipt lane (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_writer_execution.py scripts/test_receipt_schedule_gate.py -v
       - name: Verify hard-disabled future writer wiring (offline only)
-        run: PYTHONPATH=scripts python3 -m unittest scripts/test_future_receipt_workflows.py scripts/test_future_sentinel_workflow.py -v
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_future_receipt_workflows.py scripts/test_future_sentinel_workflow.py scripts/test_receipt_repository_workflow_wiring.py -v
       - name: Review immutable receipt source-pin transitions (offline only)
         run: python3 -B -m unittest scripts/test_review_receipt_source_pin.py -v
       - name: Verify private checkpoint custody and evidence queue overflow (offline only)
