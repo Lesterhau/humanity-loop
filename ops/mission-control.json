@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T16:15:31Z",
+  "updated_utc": "2026-12-30T17:16:31Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -260,9 +260,9 @@
     },
     {
       "cell": "global-en-science-integrity",
-      "path": "research/scout-mesh/2026-12-29-global-en-science-integrity-research-vault-coverage-candidate.md",
-      "sha256": "c07bff499905f6573aa36b4338fd5320e87570aa34419ac5a8fc332176e89cd1",
-      "completed_utc": "2026-12-29T16:45:29Z",
+      "path": "research/scout-mesh/2026-12-30-global-en-science-integrity-heatflow-confirmation.md",
+      "sha256": "03dc8347d1dba7ce48b7e5476ab6a855a6288abfdd86d485081b04d1980107a2",
+      "completed_utc": "2026-12-30T17:16:31Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     }
