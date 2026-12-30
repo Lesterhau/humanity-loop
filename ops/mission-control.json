@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T14:15:12Z",
+  "updated_utc": "2026-12-30T14:43:01Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -244,9 +244,9 @@
     },
     {
       "cell": "west-africa-fr-climate",
-      "path": "research/scout-mesh/2026-12-29-west-africa-fr-climate-climweb-cap-composer-review.md",
-      "sha256": "034024b3290f4346d5596fcc2f8022bda5efb3d19a6aa5aad60ec3304a3eac23",
-      "completed_utc": "2026-12-29T14:14:13Z",
+      "path": "research/scout-mesh/2026-12-30-west-africa-fr-climate-adl-wis2box-skip-invalid.md",
+      "sha256": "01c40dd8fef1a664e4f4e9449ce5b29932d2e510170d1f2190baf7d4b9ae4fbb",
+      "completed_utc": "2026-12-30T14:43:01Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
     },

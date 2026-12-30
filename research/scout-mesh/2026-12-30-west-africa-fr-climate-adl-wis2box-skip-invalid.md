@@ -1,0 +1,23 @@
+# Scout Mesh — West Africa French climate: ADL WIS2Box dispatch skips invalid conversions
+
+**Cell:** `west-africa-fr-climate`
+**Public-source review completed:** 2026-12-30T14:43:01Z
+**Decision:** `verified_candidate` — upstream-requested defect, isolated reproduction and narrow patch; not an upstream delivery or actual weather-service outcome.
+
+## Actual request and regional relevance
+
+[WMO Regional Office for Africa ADL #320](https://github.com/wmo-raf/adl/issues/320) is open, labelled bug and ready-for-agent, with zero comments and assignees at review. It specifically requests skipping failed CSV conversions and removing an unused broken aggregation helper. The [pinned README](https://github.com/wmo-raf/adl/blob/c24e4361db6f7c55c32b042b0b26a72a39ad428b/README.md) describes operational WIS2Box push channels in Burkina Faso, Mali and Togo. This identifies relevance to Francophone African observation exchange, not proof of the affected deployment version, lost observations, public warning failure or beneficiary harm.
+
+Pinned upstream head [c24e4361db6f7c55c32b042b0b26a72a39ad428b](https://github.com/wmo-raf/adl/tree/c24e4361db6f7c55c32b042b0b26a72a39ad428b), [dispatcher source](https://github.com/wmo-raf/adl/blob/c24e4361db6f7c55c32b042b0b26a72a39ad428b/adl/src/adl/core/dispatchers/wis2box.py), blob `796beeb2b7e7150440e12304533e70691638a1f4`, SHA-256 `7bf817bbbc4093bfc138df7b5f905988ff6b7f776f25faf90df9def2d568dc6e`. Source is MIT, copyright WMO Regional Office for Africa (2025), [license](https://github.com/wmo-raf/adl/blob/c24e4361db6f7c55c32b042b0b26a72a39ad428b/LICENSE). Current four open upstream PRs #411/#410/#398/#391 address dependencies; no overlapping fix was found. Humanity Loop indexed code search and current shared handoffs did not show ADL/WIS2Box work; this is distinct from previous ClimWeb CAP/translation work. CGIAR climate-toolkit #117 is parked: existing French/Spanish documents and localized script #209; real native-language sign-off remains, which AI must not substitute. Rodekruis river-flood-data-analysis had no open issue signal in bounded search.
+
+## Concrete contribution and regression
+
+The conversion can legitimately return `(None, None)`, e.g. if a station is absent. The dispatcher logs "Skipping..." but immediately encodes the absent CSV, aborting the batch. [Minimal candidate patch](2026-12-30-adl-wis2box-skip-invalid.patch) inserts one `continue` after that existing log; SHA-256 `62483581627b4933158a9b24959bba9ae4a96d9e913e0ecf249ff461ca78ef22`. It does not change retry semantics, aggregation, data formats, or a real destination.
+
+An isolated Python 3.12.16 AST extraction of the exact upstream function, with a mocked converter and MinIO (fictional records and no network), reproduced AttributeError after only the first upload. With the narrow fix, all four cases passed: valid/bad/valid/bad produces count 2 and last successful timestamp; all invalid produces (0, None); two valid records produce count 2 and last successful timestamp; empty produces (0, None). [Reproducible standard-library harness](fixtures/2026-12-30-adl-wis2box-skip-invalid.py) retains this logic with a source hash check and input path. Harness SHA-256 `b28547697c901afd47eb573df930debba2d8d533912e58f9f8627a425bc4ede5`. The original execution used the same logic on the pinned source; not a full Django integration suite. A skipped record may require separate reconciliation if the station condition was transient; do not broaden this change into unrequested retry policy.
+
+The abandoned hourly aggregation helper separately reproduced duplicates and erroneous inclusion of current-hour data in a fictional 10:10, 10:20, 11:10 batch at 11:30. Indexed upstream search found only the definition; the source uses `dj_timezone` only inside that helper. Deleting it and the now-unused import is the second requested change, conditional on a full-checkout reference scan and the existing core dispatch suite. The candidate does not yet delete it.
+
+## Completion criteria
+
+Confirm fresh exact upstream head/ownership, add regression using the maintainer's existing dispatch test seam, run full relevant Django tests, independently review the failed-conversion change and dead-helper deletion, and submit only within a free authorized external collaboration slot. Viridis still occupies that slot. No upstream PR, outreach, live observation record, credentials, warning, production action, spend, adoption, verified WIN, G2 or private Scout clock credit. This is usable source-pinned candidate work and partial TESTED evidence, not a completed upstream contribution.
