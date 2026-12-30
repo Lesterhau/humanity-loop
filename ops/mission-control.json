@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T10:42:20Z",
+  "updated_utc": "2026-12-30T13:13:00Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -228,11 +228,11 @@
     },
     {
       "cell": "se-asia-id-civic",
-      "path": "research/scout-mesh/2026-12-29-se-asia-id-civic-opensid-opendk-openkab-triage-no-signal.md",
-      "sha256": "63b3b54ae5dbf3241b70e9f5996e3b0a84ebdcf8da929225562c8db7f9513029",
-      "completed_utc": "2026-12-29T12:41:18Z",
+      "path": "research/scout-mesh/2026-12-30-se-asia-id-civic-satusehat-offline-bundle.md",
+      "sha256": "020bc0418ba9b0ebaefe7dd25a01e2fd1bfec9eed76aa72b4e1d4e8135cf4caf",
+      "completed_utc": "2026-12-30T13:13:00Z",
       "timestamp_precision": "second",
-      "decision": "no_signal"
+      "decision": "verified_candidate"
     },
     {
       "cell": "south-asia-en-education",
