@@ -429,4 +429,111 @@ class IntakeLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(Hold,'unexpected_receipt_path'):store.validate('sentinel',{**self.base,store.I+'extra.json':b'{}'},self.now)
 
 
+    def test_shadow_current_intake_is_third_receipt(self):
+        import tempfile,shutil
+        node=shutil.which('node')
+        self.assertIsNotNone(node)
+        script=Path(__file__).with_name('intake_snapshot.js').resolve()
+        previous=self.receipt()
+        initial=self.state(previous)
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);repo=root/'repo';repo.mkdir()
+            git(repo,'init','--bare','-q')
+            canonical=store.write(repo,initial)
+            anchor=store.seed(repo,'sentinel',canonical)
+            workspace=root/'producer'
+            store.hydrate_lane(repo,'sentinel',anchor,anchor,workspace)
+            # The actual intake producer uses only a fictional failing fetch.
+            # No live GitHub, database, model or second producer invocation.
+            js="""const s=require(process.argv[1]);const prev=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+s.snapshot({now:Date.parse(process.argv[2]),previous:prev,trigger:'local',fetchImpl:async()=>new Response('{}',{status:503})}).then(r=>process.stdout.write(JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1});"""
+            out=subprocess.run([node,'-e',js,str(script),self.t2],input=json.dumps(previous).encode(),
+                               capture_output=True,check=True,timeout=15)
+            actual=json.loads(out.stdout)
+            self.assertFalse(actual['complete'])
+            for name in store.INTAKE_SOURCES:
+                self.assertEqual(actual['sources'][name]['status'],'unknown')
+                self.assertEqual(actual['sources'][name]['last_verified_at'],self.t1)
+            (workspace/store.INTAKE).write_bytes(self.raw(actual))
+            expected={**self.base,store.INTAKE:self.raw(actual)}
+            refs=git(repo,'for-each-ref','--format=%(objectname) %(refname)')
+            result=store.prepare_shadow(repo,'sentinel',canonical,anchor,anchor,workspace)
+            self.assertEqual(result['files'],3)
+            self.assertFalse(result['remote_promoted'])
+            self.assertEqual(store.verified_lane(repo,'sentinel',anchor,result['candidate']),expected)
+            self.assertEqual(git(repo,'for-each-ref','--format=%(objectname) %(refname)'),refs)
+            (workspace/store.INTAKE).unlink()
+            with self.assertRaisesRegex(Hold,'receipt_history_removed'):
+                store.prepare_shadow(repo,'sentinel',canonical,anchor,anchor,workspace)
+    def test_shadow_workflow_captures_intake_without_second_producer(self):
+        workflow=Path(__file__).resolve().parents[1]/'.github/workflows/ops-sentinel.yml'
+        source=workflow.read_text()
+        self.assertEqual(source.count('node scripts/intake_snapshot.js'),1)
+        self.assertEqual(source.count('receipt_state_store.py shadow --repo'),1)
+        self.assertLess(source.index('node scripts/intake_snapshot.js'),
+                        source.index('receipt_state_store.py shadow --repo'))
+        self.assertIn('legacy_persisted=true',source)
+        self.assertIn('INTAKE_READY',source)
+        self.assertIn('INTAKE_DIGEST',source)
+        self.assertIn('WATCHDOG_PERSISTED',source)
+        self.assertIn('git show HEAD:runtime/intake/latest.json',source)
+        self.assertIn('captured watchdog or reciprocal bytes differ from legacy commit',source)
+        self.assertIn('sentinel prior changed during shadow',source)
+
+
+    def test_exact_shadow_intake_shell_persists_unknown_and_holds_on_watchdog_failure(self):
+        import tempfile,shutil,textwrap,hashlib,os
+        source_root=Path(__file__).resolve().parents[1]
+        workflow=(source_root/'.github/workflows/ops-sentinel.yml').read_text()
+        def shell(marker):
+            section=workflow.split(marker,1)[1].split('\n      - name:',1)[0]
+            return textwrap.dedent(section.split('        run: |\n',1)[1])
+        intake=shell('      - name: Deterministic intake receipt')
+        final=shell('      - name: Verify complete SENTINEL shadow')
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);remote=root/'origin';work=root/'work'
+            runner=root/'runner';home=root/'home'
+            for p in (remote,work,runner,home):p.mkdir()
+            inputs=runner/'hl-sentinel-inputs.synthetic';inputs.mkdir()
+            out=root/'outputs';out.touch()
+            git(remote,'init','--bare','-q','--initial-branch=main')
+            git(work,'init','-q','-b','main')
+            git(work,'remote','add','origin',str(remote))
+            (work/'scripts').mkdir()
+            for name in ('intake_snapshot.js','contributor_intake_sla.js'):
+                shutil.copyfile(source_root/'scripts'/name,work/'scripts'/name)
+            receipt=work/store.INTAKE;receipt.parent.mkdir(parents=True)
+            receipt.write_text(json.dumps({'sources':{k:{'last_verified_at':'2026-11-25T12:00:00.000Z'}
+                for k in store.INTAKE_SOURCES}})+'\n')
+            git(work,'add','-A');git(work,'commit','-qm','synthetic legacy seed')
+            git(work,'push','-q','origin','main')
+            # Public source failure is simulated inside the actual one producer;
+            # no real network or real credentials, remote is a disposable local repo.
+            hook=root/'fake.mjs'
+            hook.write_text("globalThis.fetch=async()=>new Response('{}',{status:503});\n")
+            env={'PATH':os.environ['PATH'],'LANG':'C','HOME':str(home),
+                 'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_TERMINAL_PROMPT':'0',
+                 'GITHUB_TOKEN':'','GITHUB_EVENT_NAME':'workflow_dispatch',
+                 'RUNNER_TEMP':str(runner),'SHADOW_INPUTS':str(inputs),'GITHUB_OUTPUT':str(out),
+                 'NODE_OPTIONS':'--import='+str(hook)}
+            result=subprocess.run(['bash','-e','-c',intake],cwd=work,env=env,capture_output=True,text=True,timeout=45)
+            self.assertEqual(result.returncode,1,result.stderr)
+            vals=dict(line.split('=',1) for line in out.read_text().splitlines())
+            self.assertEqual(vals.get('shadow_ready'),'true')
+            self.assertEqual(vals.get('legacy_persisted'),'true')
+            captured=(inputs/store.INTAKE).read_bytes()
+            self.assertEqual(hashlib.sha256(captured).hexdigest(),vals['shadow_digest'])
+            self.assertEqual(git(remote,'show','main:'+store.INTAKE),captured)
+            actual=json.loads(captured)
+            self.assertFalse(actual['complete'])
+            self.assertTrue(all(actual['sources'][name]['last_verified_at']=='2026-11-25T12:00:00.000Z'
+                                for name in store.INTAKE_SOURCES))
+            env.update(PREPARE_OUTCOME='success',WATCHDOG_PERSISTED='failure',INTAKE_READY='true',
+                       INTAKE_DIGEST=vals['shadow_digest'],LEGACY_PERSISTED='true')
+            result=subprocess.run(['bash','-c',final],cwd=work,env=env,capture_output=True,text=True,timeout=10)
+            self.assertEqual(result.returncode,1)
+            self.assertIn('actual legacy persistence',result.stdout)
+            self.assertFalse(inputs.exists())
+
+
 if __name__=='__main__':unittest.main()

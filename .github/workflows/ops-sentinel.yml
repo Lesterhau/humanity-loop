@@ -183,9 +183,10 @@ jobs:
               await github.rest.issues.update({owner,repo,issue_number:alert.number,state:'closed',state_reason:'completed'});
             } else console.log('Waystation public thread read: no untriaged response older than 2 hours.');
 
-      # Manual one-run preflight only; legacy persistence still executes on HOLD.
-      - name: Prepare SENTINEL receipt shadow candidate (verify only)
-        id: receipt_shadow
+      # Manual one-run preflight only; capture watchdog outputs now, then include
+      # the existing deterministic intake's exact produced bytes after its run.
+      - name: Prepare SENTINEL receipt shadow inputs and reader parity (verify only)
+        id: receipt_shadow_prepare
         continue-on-error: true
         if: success() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
         env:
@@ -209,7 +210,7 @@ jobs:
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
-          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          python3 scripts/receipt_state_store.py verify --repo "$shadow" --writer sentinel --anchor "$RECEIPT_ANCHOR" --head "$prior"
           # Compare actual watchdog readers at the same clock instant. Only
           # verified detector receipts are copied; the worker heartbeat stays
           # canonical. No alert issue changes from this shadow comparison.
@@ -244,9 +245,19 @@ jobs:
           assert.deepEqual(migrated, legacy, 'watchdog shadow parity mismatch');
           console.log('SENTINEL_SHADOW_READER_PARITY_PASSED checks='+migrated.checks.length);
           JS
-          echo 'Shadow candidate verified locally; no remote promotion attempted.'
+          inputs=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-inputs.XXXXXXXX")
+          staged=false
+          trap 'rm -rf -- "$shadow" "$verified"; if [[ "$staged" != true ]]; then rm -rf -- "$inputs"; fi' EXIT
+          for f in runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json; do
+            [[ -f "$GITHUB_WORKSPACE/$f" && ! -L "$GITHUB_WORKSPACE/$f" ]]
+            install -D -m 600 "$GITHUB_WORKSPACE/$f" "$inputs/$f"
+          done
+          printf 'inputs=%s\ncanonical=%s\nprior=%s\n' "$inputs" "$canonical" "$prior" >> "$GITHUB_OUTPUT"
+          staged=true
+          echo 'Existing watchdog and reciprocal receipts captured; await the existing intake run.'
 
       - name: Persist daily or changed-state watchdog report
+        id: legacy_watchdog_persist
         run: |
           if [ -z "$(git status --porcelain -- runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json)" ]; then
             echo "No new daily/transition receipt; no commit needed."
@@ -259,30 +270,96 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
-      - name: Surface receipt shadow HOLD after legacy persistence
-        if: always() && steps.receipt_shadow.outcome == 'failure'
-        run: |
-          echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
-          exit 1
-
       - name: Deterministic intake receipt (same job, read-only sources, no model or new secret)
-        # Runs last and in its own checkout of main, so it cannot delay, block or lose the watchdog report above.
+        id: deterministic_intake
+        # Still runs only once, in its own checkout of main, after watchdog persistence.
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHADOW_INPUTS: ${{ steps.receipt_shadow_prepare.outputs.inputs }}
         run: |
           tree="$RUNNER_TEMP/intake-receipt"
           git fetch origin main
           git worktree add --detach "$tree" FETCH_HEAD
           result=0
-          node scripts/intake_snapshot.js "$tree/runtime/intake/latest.json" || result=$?
+          shadow_capture=false
+          before=unavailable
+          receipt="$tree/runtime/intake/latest.json"
+          # Only the explicitly requested manual shadow captures a copy. The
+          # natural run still makes one producer invocation and its own commit.
+          if [[ "$SHADOW_INPUTS" == "$RUNNER_TEMP"/hl-sentinel-inputs.* && -d "$SHADOW_INPUTS" && ! -L "$SHADOW_INPUTS" ]]; then
+            before=missing
+            if [[ -f "$receipt" && ! -L "$receipt" ]]; then
+              before=$(sha256sum "$receipt" | cut -d' ' -f1) || before=unavailable
+              [[ "$before" =~ ^[a-f0-9]{64}$ ]] || before=unavailable
+            fi
+          fi
+          node scripts/intake_snapshot.js "$receipt" || result=$?
+          if [[ "$before" != unavailable && -f "$receipt" && ! -L "$receipt" && ( "$result" == 0 || "$result" == 1 ) ]]; then
+            after=$(sha256sum "$receipt" | cut -d' ' -f1) || after=unavailable
+            if [[ "$after" != unavailable && "$after" != "$before" ]]; then
+              if install -D -m 600 "$receipt" "$SHADOW_INPUTS/runtime/intake/latest.json"; then
+                shadow_capture=true
+              else
+                echo '::warning::SENTINEL shadow intake copy held; preserve legacy receipt.'
+              fi
+            fi
+          fi
           cd "$tree"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runtime/intake/latest.json
           git commit -m "runtime: record deterministic intake receipt"
           git pull --rebase origin main
+          if [[ "$shadow_capture" == true ]]; then
+            committed=$(git show HEAD:runtime/intake/latest.json | sha256sum | cut -d' ' -f1) || committed=unavailable
+            if [[ "$committed" == "$after" ]]; then
+              printf 'shadow_ready=true\nshadow_digest=%s\n' "$after" >> "$GITHUB_OUTPUT"
+            else
+              echo '::warning::SENTINEL shadow intake differs after rebase; preserve legacy path.'
+            fi
+          fi
           git push origin HEAD:main
+          echo 'legacy_persisted=true' >> "$GITHUB_OUTPUT"
           exit "$result" # Red when a source is unknown; the receipt above already says which.
+
+      - name: Verify complete SENTINEL shadow after ordinary intake persistence
+        if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
+        env:
+          PREPARE_OUTCOME: ${{ steps.receipt_shadow_prepare.outcome }}
+          WATCHDOG_PERSISTED: ${{ steps.legacy_watchdog_persist.outcome }}
+          SHADOW_INPUTS: ${{ steps.receipt_shadow_prepare.outputs.inputs }}
+          CANONICAL: ${{ steps.receipt_shadow_prepare.outputs.canonical }}
+          PRIOR: ${{ steps.receipt_shadow_prepare.outputs.prior }}
+          INTAKE_READY: ${{ steps.deterministic_intake.outputs.shadow_ready }}
+          INTAKE_DIGEST: ${{ steps.deterministic_intake.outputs.shadow_digest }}
+          LEGACY_PERSISTED: ${{ steps.deterministic_intake.outputs.legacy_persisted }}
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PREPARE_OUTCOME" == success && "$SHADOW_INPUTS" == "$RUNNER_TEMP"/hl-sentinel-inputs.* && -d "$SHADOW_INPUTS" && ! -L "$SHADOW_INPUTS" ]] || { echo 'HOLD: shadow inputs not verified'; exit 1; }
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-final.XXXXXXXX")
+          trap 'rm -rf -- "$shadow" "$SHADOW_INPUTS"' EXIT
+          [[ "$WATCHDOG_PERSISTED" == success && "$INTAKE_READY" == true && "$LEGACY_PERSISTED" == true && "$INTAKE_DIGEST" =~ ^[a-f0-9]{64}$ ]] || { echo 'HOLD: actual legacy persistence or new intake receipt not verified'; exit 1; }
+          for f in runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json; do
+            [[ -f "$SHADOW_INPUTS/$f" && ! -L "$SHADOW_INPUTS/$f" ]]
+            committed=$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)
+            captured=$(sha256sum "$SHADOW_INPUTS/$f" | cut -d' ' -f1)
+            [[ "$committed" == "$captured" ]] || { echo 'HOLD: captured watchdog or reciprocal bytes differ from legacy commit'; exit 1; }
+          done
+          intake="$SHADOW_INPUTS/runtime/intake/latest.json"
+          [[ -f "$intake" && ! -L "$intake" && "$(sha256sum "$intake" | cut -d' ' -f1)" == "$INTAKE_DIGEST" ]] || { echo 'HOLD: captured intake bytes changed'; exit 1; }
+          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact pins required'; exit 1; }
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
+          [[ "$(git -C "$shadow" rev-parse FETCH_HEAD)" == "$PRIOR" ]] || { echo 'HOLD: sentinel prior changed during shadow'; exit 1; }
+          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$CANONICAL" --anchor "$RECEIPT_ANCHOR" --head "$PRIOR" --workspace "$SHADOW_INPUTS"
+          echo 'All three SENTINEL receipt paths verified locally; no remote promotion attempted.'
