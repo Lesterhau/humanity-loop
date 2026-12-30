@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "humanity-loop-readonly",
+  "displayName": "Humanity Loop",
+  "version": "0.1.0",
+  "description": "Read one dated public Humanity Loop protocol snapshot locally. No contributor actions, remote endpoint, recurring tasks or account credentials.",
+  "author": {
+    "name": "Humanity Loop",
+    "url": "https://humanity-loop.vercel.app/"
+  },
+  "homepage": "https://humanity-loop.vercel.app/",
+  "repository": "https://github.com/Lesterhau/humanity-loop",
+  "license": "Apache-2.0"
+}

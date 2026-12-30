@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "read": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server.mjs"
+      ],
+      "cwd": "${PLUGIN_ROOT}",
+      "enabledTools": [
+        "get_protocol"
+      ],
+      "timeoutSeconds": 30,
+      "tools": {
+        "get_protocol": {
+          "background": "off"
+        }
+      }
+    }
+  }
+}

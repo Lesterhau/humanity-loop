@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 
 const source = realpathSync(fileURLToPath(new URL('.', import.meta.url)));
 const manifests = {
+  antigravity: [['templates/antigravity/plugin.json', 'plugin.json'], ['templates/antigravity/mcp_config.json', 'mcp_config.json']],
   gemini: [['templates/gemini/gemini-extension.json', 'gemini-extension.json']],
   'claude-desktop': [['templates/claude-desktop/manifest.json', 'manifest.json']],
   codex: ['plugin.json', 'mcp.json', '.mcp.json', '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json']
