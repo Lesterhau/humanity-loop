@@ -105,6 +105,21 @@ class FoundryControlPlane:
             **payload,
         })
 
+    def _agent_authorized(self, agent: AgentRecord, now: datetime) -> bool:
+        """Every delegation ancestor must still be active and within its window."""
+        visited = set()
+        while True:
+            if agent.agent_id in visited or agent.status != "active" or (
+                    agent.expires_at is not None and agent.expires_at <= now):
+                return False
+            visited.add(agent.agent_id)
+            if agent.parent_id is None:
+                return True
+            parent = self.agents.get(agent.parent_id)
+            if parent is None:
+                return False
+            agent = parent
+
     def register_root(
         self,
         *,
@@ -152,7 +167,7 @@ class FoundryControlPlane:
     ) -> AgentRecord:
         parent = self.agents[parent_id]
         now = utcnow()
-        if parent.status != "active" or (parent.expires_at is not None and parent.expires_at <= now):
+        if not self._agent_authorized(parent, now):
             raise ValueError("parent is not active")
         if expires_at is not None:
             if (not isinstance(expires_at, datetime) or expires_at.tzinfo is None or
@@ -202,9 +217,10 @@ class FoundryControlPlane:
 
     def heartbeat(self, agent_id: str, now: Optional[datetime] = None) -> None:
         agent = self.agents[agent_id]
-        if agent.status != "active":
+        now = now or utcnow()
+        if not self._agent_authorized(agent, now):
             raise ValueError("inactive agent cannot heartbeat")
-        agent.last_heartbeat = now or utcnow()
+        agent.last_heartbeat = now
         self._event("heartbeat", agent_id=agent_id)
 
     def set_agent_status(self, agent_id: str, status: str) -> None:
@@ -248,7 +264,7 @@ class FoundryControlPlane:
         agent = self.agents[agent_id]
         if type(lease_seconds) is not int or not 1 <= lease_seconds <= 300:
             raise ValueError("lease duration must be an integer from 1 to 300 seconds")
-        if agent.status != "active" or (agent.expires_at is not None and agent.expires_at <= now):
+        if not self._agent_authorized(agent, now):
             raise ValueError("inactive or expired agent cannot claim tasks")
         if task.status in {"completed", "dead_letter"}:
             raise ValueError("task is not claimable")
@@ -281,7 +297,7 @@ class FoundryControlPlane:
         if task.lease_expires_at is None or task.lease_expires_at <= now:
             raise LeaseError("task lease expired")
         agent = self.agents[agent_id]
-        if agent.status != "active" or (agent.expires_at is not None and agent.expires_at <= now):
+        if not self._agent_authorized(agent, now):
             raise LeaseError("agent is not active")
 
     def advance_task(
@@ -357,7 +373,8 @@ class FoundryControlPlane:
         self._event("usage_recorded", agent_id=agent_id, project_id=project_id)
 
     def snapshot(self) -> Dict[str, Any]:
-        active_agents = [asdict(a) for a in self.agents.values() if a.status == "active"]
+        now = utcnow()
+        active_agents = [asdict(a) for a in self.agents.values() if self._agent_authorized(a, now)]
         current_tasks = [asdict(t) for t in self.tasks.values() if t.status not in {"completed", "dead_letter"}]
         recent_outcomes = [asdict(t) for t in self.tasks.values() if t.status == "completed"]
         failures = list(self.dead_letter)

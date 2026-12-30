@@ -423,5 +423,45 @@ class FoundryControlPlaneTests(unittest.TestCase):
         self.assertEqual(self.cp.snapshot(), before)
 
 
+    def test_inactive_ancestor_blocks_descendant_lease_and_spawn(self):
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        for revoked_index in (0, 1):
+            for status in ("reserve", "quarantined", "retired"):
+                with self.subTest(revoked_index=revoked_index, status=status):
+                    self.setUp()
+                    parent = self.cp.spawn_child(
+                        self.root.agent_id, role="parent", mission="Delegate",
+                        tools=set(), permissions=set(), max_children=2, compute_budget=10,
+                    )
+                    child = self.cp.spawn_child(
+                        parent.agent_id, role="child", mission="Work",
+                        tools=set(), permissions=set(), compute_budget=1,
+                    )
+                    task = self.cp.submit_task(project_id="p", stages=["verify"])
+                    fresh = self.cp.submit_task(project_id="p", stages=["verify"])
+                    grant = self.cp.claim_task(task.task_id, child.agent_id, now=now)
+                    ancestor = (self.root, parent)[revoked_index]
+                    self.cp.set_agent_status(ancestor.agent_id, status)
+                    before = self.cp.snapshot()
+                    self.assertNotIn(child.agent_id, [
+                        agent["agent_id"] for agent in before["active_agents"]])
+                    with self.assertRaises(ValueError):
+                        self.cp.advance_task(task.task_id, child.agent_id, {},
+                                             lease_generation=grant.lease_generation, now=now)
+                    with self.assertRaises(ValueError):
+                        self.cp.fail_task(task.task_id, child.agent_id, "revoked",
+                                          lease_generation=grant.lease_generation, now=now)
+                    with self.assertRaises(ValueError):
+                        self.cp.claim_task(fresh.task_id, child.agent_id, now=now)
+                    with self.assertRaises(ValueError):
+                        self.cp.heartbeat(child.agent_id, now=now)
+                    with self.assertRaises(ValueError):
+                        self.cp.spawn_child(
+                            parent.agent_id, role="another", mission="Refuse",
+                            tools=set(), permissions=set(), compute_budget=1,
+                        )
+                    self.assertEqual(self.cp.snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
