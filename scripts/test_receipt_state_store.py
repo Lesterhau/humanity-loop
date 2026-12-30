@@ -365,4 +365,68 @@ class HistoryScalingTests(unittest.TestCase):
         print('RECEIPT_HISTORY_SCALING_PASSED transitions_per_lane=50 cap_blob_reads=51 shared_blob_reads=52 per_blob_size_calls=0 intermediate_tamper_rejected=true')
 
 
+class IntakeLaneTests(unittest.TestCase):
+    def setUp(self):
+        self.now=datetime(2026,12,31,tzinfo=timezone.utc)
+        self.t1='2026-12-30T01:00:00.000Z'
+        self.t2='2026-12-30T02:00:00.000Z'
+        self.base={store.O+'latest.json':self.raw({'runAt':self.t1,'status':'healthy','checks':[]}),
+                   store.R+'latest.json':self.raw({'runAt':self.t1,'status':'checks-passed','findings':[]})}
+    def raw(self,obj):
+        return json.dumps(obj,sort_keys=True).encode()
+    def receipt(self,at=None):
+        at=at or self.t1
+        return {'schemaVersion':1,'checked_at':at,'trigger':'schedule','run_url':None,'complete':True,
+                'verified_sources':4,'expected_sources':4,
+                'sources':{**{'github_issue_'+str(n):{'status':'verified','state':'open','comment_count':0,
+                       'latest_comment':None,'outside_comment_count':0,'latest_outside_comment':None,
+                       'last_verified_at':at} for n in (29,33,34)},
+                   'pilot_counts':{'status':'verified',**dict.fromkeys(store.INTAKE_COUNTS,0),'last_verified_at':at},
+                   'agentmail':{'status':'not_covered','reason':'needs_authorised_connector'}},
+                'note':'Public metadata only. "unknown" is never zero. Not a Worker run, a registration, an acceptance or a review.'}
+    def state(self,receipt):
+        return {**self.base,store.INTAKE:self.raw(receipt)}
+    def unknown(self,at,last):
+        obj=self.receipt(at)
+        obj['sources']['pilot_counts']={'status':'unknown','reason':'timeout','last_verified_at':last}
+        obj['complete']=False;obj['verified_sources']=3
+        return obj
+    def test_optional_first_and_immutable(self):
+        store.validate('sentinel',self.base,self.now)
+        self.assertTrue(store.scoped('sentinel',store.INTAKE))
+        self.assertFalse(store.scoped('critical',store.INTAKE))
+        self.assertTrue(store.in_scope('sentinel',store.I+'extra.json'))
+        store.transition('sentinel',self.base,self.state(self.receipt()),self.now)
+        store.transition('sentinel',self.base,self.state(self.unknown(self.t1,None)),self.now)
+        with self.assertRaisesRegex(Hold,'receipt_history_removed'):
+            store.transition('sentinel',self.state(self.receipt()),self.base,self.now)
+    def test_timestamp_monotonic_and_same_bytes(self):
+        first=self.state(self.receipt())
+        second=self.state(self.receipt(self.t2))
+        store.transition('sentinel',first,second,self.now)
+        store.transition('sentinel',first,first,self.now)
+        with self.assertRaisesRegex(Hold,'intake_time_regression'):store.transition('sentinel',second,first,self.now)
+        mutated=dict(first);mutated[store.INTAKE]+=b' '
+        with self.assertRaisesRegex(Hold,'intake_same_time_conflict'):store.transition('sentinel',first,mutated,self.now)
+        with self.assertRaisesRegex(Hold,'future_intake_receipt'):store.validate('sentinel',self.state(self.receipt('2027-01-01T00:00:00.000Z')),self.now)
+    def test_unknown_requires_prior_last_verified(self):
+        first=self.state(self.receipt())
+        second=self.state(self.unknown(self.t2,self.t1))
+        store.transition('sentinel',first,second,self.now)
+        with self.assertRaisesRegex(Hold,'intake_unknown_history'):store.transition('sentinel',first,self.state(self.unknown(self.t2,None)),self.now)
+        with self.assertRaisesRegex(Hold,'intake_unknown_history'):store.transition('sentinel',self.base,second,self.now)
+        recovery=self.state(self.receipt('2026-12-30T03:00:00.000Z'))
+        store.transition('sentinel',second,recovery,self.now)
+    def test_fail_closed_shape(self):
+        obj=self.unknown(self.t2,self.t1);obj['sources']['pilot_counts']['submissions']=0
+        with self.assertRaisesRegex(Hold,'intake_unknown_shape'):store.validate('sentinel',self.state(obj),self.now)
+        obj=self.receipt();obj['verified_sources']=3
+        with self.assertRaisesRegex(Hold,'intake_totals'):store.validate('sentinel',self.state(obj),self.now)
+        obj=self.receipt();obj['sources']['agentmail']={'status':'verified'}
+        with self.assertRaisesRegex(Hold,'intake_agentmail'):store.validate('sentinel',self.state(obj),self.now)
+        obj=self.unknown(self.t2,self.t1);obj['sources']['pilot_counts']['reason']='raw sensitive text'
+        with self.assertRaisesRegex(Hold,'intake_unknown_reason'):store.validate('sentinel',self.state(obj),self.now)
+        with self.assertRaisesRegex(Hold,'unexpected_receipt_path'):store.validate('sentinel',{**self.base,store.I+'extra.json':b'{}'},self.now)
+
+
 if __name__=='__main__':unittest.main()

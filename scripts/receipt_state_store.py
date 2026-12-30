@@ -18,6 +18,11 @@ F='runtime/federal-policy-delta/'
 E='runtime/evidence-integrity-backup/'
 O='runtime/ops-sentinel/'
 R='runtime/reciprocal-audit/'
+I='runtime/intake/'
+INTAKE=I+'latest.json'
+INTAKE_SOURCES={'github_issue_29','github_issue_33','github_issue_34','pilot_counts'}
+INTAKE_COUNTS={'registered_nodes','submissions','awaiting_review','accepted','available_tasks'}
+INTAKE_UNKNOWN={'timeout','network_error','body_too_large','invalid_json','invalid_issue','invalid_comment','count_mismatch','too_many_pages','invalid_counts','stale_counts','unexpected_error'}
 EVENT=re.compile(r'events/\d{8}T\d{6}(?:\.\d{1,6})?Z\.json\Z')
 SOURCE_KEYS={'critical':{x['key'] for x in GUIDANCE},'federal':{x['key'] for x in FEDERAL}}
 PREFIX={'critical':G,'federal':F,'evidence':E,'sentinel':O}
@@ -26,13 +31,13 @@ REQUIRED.update(evidence={E+n for n in ('latest.json','state.json','review-queue
 
 def scoped(writer,path):
     require(writer in REQUIRED,'unknown_writer')
-    return path in REQUIRED[writer] or (writer in SOURCE_KEYS and path.startswith(PREFIX[writer]) and EVENT.fullmatch(path[len(PREFIX[writer]):]) is not None)
+    return path in REQUIRED[writer] or (writer=='sentinel' and path==INTAKE) or (writer in SOURCE_KEYS and path.startswith(PREFIX[writer]) and EVENT.fullmatch(path[len(PREFIX[writer]):]) is not None)
 
 def manual_path(writer,path):
     return (writer=='critical' and path.startswith(G+'reviews/')) or (writer=='evidence' and path.startswith(E+'reviews/')) or (writer=='sentinel' and path.startswith(R+'resolutions/'))
 
 def in_scope(writer,path):
-    return path.startswith(PREFIX[writer]) or (writer=='sentinel' and path.startswith(R))
+    return path.startswith(PREFIX[writer]) or (writer=='sentinel' and (path.startswith(R) or path.startswith(I)))
 
 def parse(raw):
     require(type(raw) is bytes and 0<len(raw)<=MAX_FILE,'receipt_size')
@@ -57,6 +62,65 @@ def latest_path(writer):
 def check_counts(obj,pairs):
     for count,items in pairs:
         require(type(obj.get(count)) is int and isinstance(obj.get(items),list) and obj[count]==len(obj[items]),'receipt_totals')
+
+def intake_count(value):
+    return type(value) is int and 0<=value<=9007199254740991
+
+def intake_timestamp(value):
+    require(isinstance(value,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z',value),'invalid_intake_timestamp')
+    return stamp(value)
+
+def validate_intake(obj,now):
+    require(set(obj)=={'schemaVersion','checked_at','trigger','run_url','complete','verified_sources','expected_sources','sources','note'},'intake_shape')
+    checked=intake_timestamp(obj['checked_at'])
+    require(checked<=now,'future_intake_receipt')
+    require(obj['schemaVersion']==1 and obj['trigger'] in ('schedule','workflow_dispatch','local'),'intake_trigger')
+    require(obj['run_url'] is None or (isinstance(obj['run_url'],str) and re.fullmatch(r'https://github.com/Lesterhau/humanity-loop/actions/runs/\d+',obj['run_url'])),'intake_run_url')
+    require(obj['note']=='Public metadata only. "unknown" is never zero. Not a Worker run, a registration, an acceptance or a review.','intake_note')
+    sources=obj['sources']
+    require(type(sources) is dict and set(sources)==INTAKE_SOURCES|{'agentmail'},'intake_sources')
+    require(sources['agentmail']=={'status':'not_covered','reason':'needs_authorised_connector'},'intake_agentmail')
+    verified=0
+    for key in INTAKE_SOURCES:
+        source=sources[key]
+        require(type(source) is dict and source.get('status') in ('verified','unknown'),'intake_source_shape')
+        last=source.get('last_verified_at')
+        if source['status']=='unknown':
+            require(set(source)=={'status','reason','last_verified_at'},'intake_unknown_shape')
+            reason=source['reason']
+            require(isinstance(reason,str) and (reason in INTAKE_UNKNOWN or re.fullmatch(r'http_[1-5]\d\d',reason)),'intake_unknown_reason')
+            require(last is None or intake_timestamp(last)<=checked,'intake_last_verified')
+            continue
+        verified+=1
+        require(intake_timestamp(last)==checked,'intake_last_verified')
+        if key=='pilot_counts':
+            require(set(source)==INTAKE_COUNTS|{'status','last_verified_at'} and all(intake_count(source[k]) for k in INTAKE_COUNTS),'intake_counts')
+            require(source['awaiting_review']+source['accepted']<=source['submissions'],'intake_counts')
+        else:
+            require(set(source)=={'status','state','comment_count','latest_comment','outside_comment_count','latest_outside_comment','last_verified_at'},'intake_issue_shape')
+            require(source['state'] in ('open','closed') and intake_count(source['comment_count']) and intake_count(source['outside_comment_count']) and source['outside_comment_count']<=source['comment_count'],'intake_issue_counts')
+            for count,item in (('comment_count','latest_comment'),('outside_comment_count','latest_outside_comment')):
+                comment=source[item]
+                if source[count]==0:require(comment is None,'intake_comment')
+                else:
+                    require(type(comment) is dict and set(comment)=={'id','created_at'} and intake_count(comment['id']) and comment['id']>0,'intake_comment')
+                    from datetime import timedelta
+                    require(intake_timestamp(comment['created_at'])<=checked+timedelta(minutes=10),'intake_comment_time')
+    require(type(obj['complete']) is bool and type(obj['verified_sources']) is int and type(obj['expected_sources']) is int and obj['expected_sources']==len(INTAKE_SOURCES) and obj['verified_sources']==verified and obj['complete']==(verified==len(INTAKE_SOURCES)),'intake_totals')
+    return checked
+
+def transition_intake(a,b,old,new):
+    if INTAKE not in b:return
+    prior=a.get(INTAKE)
+    if prior is not None:
+        ta=intake_timestamp(prior['checked_at']);tb=intake_timestamp(b[INTAKE]['checked_at'])
+        require(tb>=ta,'intake_time_regression')
+        require(tb!=ta or old[INTAKE]==new[INTAKE],'intake_same_time_conflict')
+    for name in INTAKE_SOURCES:
+        source=b[INTAKE]['sources'][name]
+        if source['status']=='unknown':
+            previous=prior['sources'][name]['last_verified_at'] if prior is not None else None
+            require(source['last_verified_at']==previous,'intake_unknown_history')
 
 def validate(writer,state,now,*,_cache=None):
     require(writer in REQUIRED,'unknown_writer')
@@ -104,6 +168,7 @@ def validate(writer,state,now,*,_cache=None):
         require(latest.get('status') in ('healthy','warning','critical') and isinstance(latest.get('checks'),list),'sentinel_shape')
         reciprocal=parsed[R+'latest.json']
         require(stamp(reciprocal.get('runAt'))<=now and reciprocal.get('status') in ('checks-passed','action-proposed') and isinstance(reciprocal.get('findings'),list),'reciprocal_shape')
+    if writer=='sentinel' and INTAKE in parsed:validate_intake(parsed[INTAKE],now)
     if _cache is not None:
         _cache.clear();_cache.update(next_cache)
     return parsed
@@ -129,6 +194,7 @@ def _transition_validated(writer,old,new,a,b):
         ta=stamp(a[path]['runAt']);tb=stamp(b[path]['runAt'])
         require(tb>=ta,'receipt_time_regression')
         require(tb!=ta or old[path]==new[path],'conflicting_same_timestamp')
+    if writer=='sentinel':transition_intake(a,b,old,new)
     if writer in SOURCE_KEYS:
         date='lastChecked' if writer=='critical' else 'capturedAt'
         for path in REQUIRED[writer]-{latest_path(writer)}:
@@ -258,8 +324,9 @@ def prepare_lane(repo,writer,anchor,head,workspace):
         return cap.propose(repo,head,_workspace_file(root,cap.LATEST))
     require(writer in REQUIRED,'unknown_writer')
     names=set()
-    for prefix in ([PREFIX[writer],R] if writer=='sentinel' else [PREFIX[writer]]):
+    for prefix in ([PREFIX[writer],R,I] if writer=='sentinel' else [PREFIX[writer]]):
         directory=root/prefix
+        if prefix==I and not directory.exists() and not directory.is_symlink():continue
         require(directory.is_dir() and not directory.is_symlink(),'workspace_required')
         for p in directory.rglob('*'):
             require(not p.is_symlink(),'unsafe_workspace_path')
@@ -324,8 +391,9 @@ def prepare_shadow(repo,writer,canonical,anchor,head,workspace):
     require(baseline==prior,'shadow_canonical_baseline_mismatch')
     root=Path(workspace)
     state={};size=0
-    for prefix in ([PREFIX[writer],R] if writer=='sentinel' else [PREFIX[writer]]):
+    for prefix in ([PREFIX[writer],R,I] if writer=='sentinel' else [PREFIX[writer]]):
         directory=root/prefix
+        if prefix==I and not directory.exists() and not directory.is_symlink():continue
         require(directory.is_dir() and not directory.is_symlink(),'workspace_required')
         for p in sorted(directory.rglob('*')):
             name=p.relative_to(root).as_posix()
