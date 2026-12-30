@@ -15,7 +15,8 @@
     "record_opt_in": true,
     "email_opt_in": true,
     "public_opt_in": false,
-    "human_minutes": 0
+    "human_minutes": 0,
+    "revoked": false
   },
   "cases": [
     {
@@ -326,6 +327,68 @@
         "level": "independently_verified_correction",
         "include_weekly_email": true,
         "include_monthly_email": true
+      }
+    },
+    {
+      "key": "revoked_owner_with_active_opt_ins",
+      "as_of": "2026-12-21T21:00:00Z",
+      "public_opt_in": true,
+      "revoked": true,
+      "events": [
+        {
+          "id": "FIXTURE-EVENT-001",
+          "time": "2026-12-20T16:00:00Z",
+          "level": "sent",
+          "verified_attribution": false
+        },
+        {
+          "id": "FIXTURE-EVENT-002",
+          "time": "2026-12-21T16:00:00Z",
+          "level": "independently_verified_correction",
+          "verified_attribution": true
+        }
+      ],
+      "expected": {
+        "distinct_count": 0,
+        "weekly_wins": 0,
+        "monthly_wins": 0,
+        "public_preview": false,
+        "credited_human_minutes": 0,
+        "attribution_claim": false,
+        "level": "withheld",
+        "include_weekly_email": false,
+        "include_monthly_email": false
+      }
+    },
+    {
+      "key": "malformed_revocation_flag_fails_closed",
+      "as_of": "2026-12-21T21:00:00Z",
+      "public_opt_in": true,
+      "revoked": "false",
+      "events": [
+        {
+          "id": "FIXTURE-EVENT-001",
+          "time": "2026-12-20T16:00:00Z",
+          "level": "sent",
+          "verified_attribution": false
+        },
+        {
+          "id": "FIXTURE-EVENT-002",
+          "time": "2026-12-21T16:00:00Z",
+          "level": "independently_verified_correction",
+          "verified_attribution": true
+        }
+      ],
+      "expected": {
+        "distinct_count": 0,
+        "weekly_wins": 0,
+        "monthly_wins": 0,
+        "public_preview": false,
+        "credited_human_minutes": 0,
+        "attribution_claim": false,
+        "level": "withheld",
+        "include_weekly_email": false,
+        "include_monthly_email": false
       }
     }
   ]

@@ -36,7 +36,8 @@ function project(defaults, scenario) {
   const latest = transitions.at(-1);
   // Private recipient projection fails closed before count, status or attribution.
   // This is the owner's public-preview control, not a separate public directory.
-  const visible = cfg.recipient_id === cfg.fixture_id && cfg.record_opt_in === true && !!latest;
+  // Revocation or a malformed revocation flag withholds future projections; it is not erasure.
+  const visible = cfg.recipient_id === cfg.fixture_id && cfg.record_opt_in === true && cfg.revoked === false && !!latest;
   const blocked = cfg.correction_pending === true;
   const eligible = visible && !blocked && cfg.email_opt_in === true;
   const ver = observed.find(e => e.level === 'independently_verified_correction');
