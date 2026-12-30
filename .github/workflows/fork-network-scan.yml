@@ -33,6 +33,8 @@ jobs:
 
             const direct = await listForks(owner, repo);
             const discovered = new Map();
+            let failedParents = 0;
+            let cappedLists = direct.length > 100 ? 1 : 0;
 
             for (const fork of direct.slice(0, 100)) {
               discovered.set(fork.html_url, {
@@ -45,6 +47,7 @@ jobs:
 
               try {
                 const children = await listForks(fork.owner.login, fork.name);
+                if (children.length > 100) cappedLists++;
                 for (const child of children.slice(0, 100)) {
                   discovered.set(child.html_url, {
                     full_name: child.full_name,
@@ -55,7 +58,7 @@ jobs:
                   });
                 }
               } catch (err) {
-                core.info(`Could not scan descendants of ${fork.full_name}: ${err.message}`);
+                failedParents++;
               }
             }
 
@@ -68,8 +71,12 @@ jobs:
             const seenText = comments.map(c => c.body || '').join('\n');
 
             const fresh = [...discovered.values()].filter(x => !seenText.includes(x.html_url));
+            const incomplete = failedParents > 0 || cappedLists > 0;
+            if (incomplete) {
+              core.warning(`Fork scan incomplete: ${failedParents} descendant queries failed and ${cappedLists} lists hit the scan limit.`);
+            }
             if (fresh.length === 0) {
-              core.info('No new public forks found.');
+              core.info(incomplete ? 'No new public forks found in completed queries.' : 'No new public forks found within scan scope.');
               return;
             }
 
@@ -80,6 +87,7 @@ jobs:
                 `- [${x.full_name}](${x.html_url}) — generation ${x.generation}, parent: ${x.parent}, created: ${x.created_at}`
               ),
               '',
+              ...(incomplete ? ['Coverage is incomplete; this list only contains observed forks.', ''] : []),
               'This is lineage monitoring only. Divergence is not treated as harmful by default.'
             ];
 

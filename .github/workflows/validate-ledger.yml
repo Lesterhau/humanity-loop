@@ -16,22 +16,47 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/validate_ledger.py
+      - name: Validate action ledger, mirror identity and schema regressions (offline)
+        run: |
+          python scripts/validate_ledger.py --self-test
+          python scripts/validate_ledger.py
+      - name: Verify offline WIC income-table comparison coverage (synthetic; no outreach)
+        run: python runtime/foundry-fallback/wic-income-table-compare.py --self-test
       - name: Enforce mission finish line and real win-ledger count (offline)
         run: |
           python -m unittest discover -s scripts -p test_mission_control.py -v
-          python scripts/mission_control.py --at 2026-11-22T05:00:00Z > /tmp/mission-gate.json
-          python -c 'import json; m=json.load(open("/tmp/mission-gate.json")); assert m["active_gate"]=="G2" and m["verified_win_records"]==4 and m["external_volunteers_required"] is False and m["can_autocontact_institutions"] is False and m["new_model_calls"]==0'
+          python scripts/mission_control.py > /tmp/mission-gate.json
+          python -c 'import json; m=json.load(open("/tmp/mission-gate.json")); assert m["validated"] is True and m["end_state_target_not_claimed"] is True and m["external_volunteers_required"] is False and m["can_autocontact_institutions"] is False and m["new_model_calls"]==0 and m["new_scheduled_jobs"]==0'
+      - name: Verify watchdog regressions without running the live watchdog
+        run: node --test scripts/test_ops_sentinel.js
+      - name: Verify manual redacted worker coverage classification (synthetic only)
+        run: node --test scripts/worker-coverage/test_worker_coverage.mjs
       - name: Check public contributor intake response SLA (offline)
         run: node --test scripts/test_contributor_intake_sla.js
+      - name: Check deterministic intake receipt (offline, synthetic network)
+        run: node --test scripts/test_intake_snapshot.js
       - name: Check public Waystation reply monitoring (offline)
         run: node --test scripts/test_waystation_reply_watch.js
+      - name: Rehearse fictional privacy intake and closure (offline)
+        run: |
+          python -m unittest discover -s scripts -p test_privacy_request_fixture.py -v
+          node scripts/test_privacy_closure_review.mjs
       - name: Verify privacy and onboarding disclosure contract (offline)
         run: node --test scripts/test_join_privacy_copy.js
+      - name: Verify synthetic Impact Passport receipts (offline)
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -m unittest test_impact_passport_fixture -v
+          node --test scripts/test_passport_digest_acceptance.js
+      - name: Validate private MOTHER draft review queue (synthetic; no publication)
+        run: python -m unittest discover -s scripts -p test_mother_review_queue.py -v
       - name: Reject stale beta invitation and retention misconceptions (offline)
         run: node --test scripts/test_first_independent_beta_contract.js
       - name: Verify MCP tool metadata and permission hints (offline)
         run: node --test scripts/test_mcp_tool_metadata.js
+      - name: Verify native connector rehearsal receipt and timing (offline)
+        run: node --test scripts/test_cowork_window.mjs scripts/test_native_connector_receipt.mjs
       - name: Foundry Lite local-only eight-stage safety tests
         run: python -m unittest discover -s scripts -p test_foundry_lite.py -v
       - name: Foundry Lite cross-platform laptop readiness safety tests

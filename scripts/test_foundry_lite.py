@@ -68,6 +68,25 @@ class FoundryLiteTests(unittest.TestCase):
         self.assertEqual(receipt["reason"], "verifier_hold")
         self.assertNotIn("assign", receipt["roles_completed"])
 
+    def test_expired_local_stage_cannot_persist_or_fail_stale_lease(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        def expired_reply(stage, prompt, timeout):
+            nonlocal now
+            answer = model_reply(stage, prompt, timeout)
+            now += timedelta(seconds=301)
+            return answer
+        with patch("foundry_control_plane.utcnow", side_effect=lambda: now):
+            receipt = run_local(deepcopy(FIXTURE), expired_reply)
+        self.assertEqual(receipt["status"], "held")
+        self.assertIn("lease_no_longer_current", receipt["reason"])
+        self.assertEqual(receipt["model_calls"], 1)
+        self.assertEqual(receipt["control_plane_task_status"], "leased")
+        self.assertEqual(receipt["roles_completed"], [])
+        self.assertEqual(receipt["roles_responded"], ["scout"])
+        self.assertFalse(receipt["independently_verified"])
+
     def test_safety_hold_later_go_never_bypasses(self):
         def contradiction(stage, prompt, timeout):
             if stage == "safety":
@@ -117,6 +136,37 @@ class FoundryLiteTests(unittest.TestCase):
                 bad = deepcopy(FIXTURE);bad["public_source_urls"] = [url]
                 with self.assertRaises(ValueError):
                     validate_task(bad)
+
+    def test_manifest_and_review_plan_reject_ambiguous_or_sensitive_urls(self):
+        for url in ["https://localhost./",
+            "https://8.8.8.8./",
+            "https://8。8。8。8/",
+            "https://[2606:4700:4700::1111]/",
+            "https://2130706433/",
+            "https://0x7f000001/",
+            "https://127.1/",
+            "https://0177.0.0.1/",
+            "https://127。0。0。1/",
+            "https://host.docker.internal/",
+            "https://foo.internal/",
+            "https://%6cocalhost/",
+            "https://example.org:abc/",
+            "https://example.org:65536/",
+            "https://@example.org/",
+            "https://example.org\\\\path",
+            "https://example.org/?token=private",
+            "https://example.org/#private",
+            "https://example.org/with space"]:
+            with self.subTest(url=url):
+                bad = deepcopy(FIXTURE)
+                bad["public_source_urls"] = [url]
+                with self.assertRaises(ValueError):
+                    offline_review_plan(bad)
+                with self.assertRaises(ValueError):
+                    run_local(bad, lambda *args: self.fail("Model must not be called"))
+        good = deepcopy(FIXTURE)
+        good["public_source_urls"] = ["https://example.org/benefits?language=es"]
+        self.assertEqual(offline_review_plan(good)["sources_to_check"], good["public_source_urls"])
 
     def test_inspect_cli_creates_read_only_receipt_and_no_model(self):
         with tempfile.TemporaryDirectory() as d:
@@ -189,7 +239,8 @@ class FoundryLiteTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "held")
         self.assertEqual(receipt["reason"], "scout_no_actionable_proposal")
         self.assertEqual(receipt["model_calls"], 1)
-        self.assertEqual(receipt["roles_completed"], ["scout"])
+        self.assertEqual(receipt["roles_completed"], [])
+        self.assertEqual(receipt["roles_responded"], ["scout"])
         self.assertEqual(receipt["control_plane_task_status"], "dead_letter")
         self.assertEqual(receipt["offline_fallback"]["status"], "offline_review_plan_only")
         self.assertEqual(receipt["offline_fallback"]["public_sources_fetched"], 0)

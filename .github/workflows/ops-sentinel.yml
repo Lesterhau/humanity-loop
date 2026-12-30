@@ -4,17 +4,7 @@ on:
   schedule:
     - cron: '41 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/ops_sentinel.js'
-      - 'scripts/test_ops_sentinel.js'
-      - 'scripts/reciprocal_audit.js'
-      - 'scripts/test_reciprocal_audit.js'
-      - 'scripts/public_methods_source.js'
-      - 'scripts/test_public_methods_source.js'
-      - 'CROSS-PROJECT-RECIPROCITY.md'
-      - '.github/workflows/ops-sentinel.yml'
+  # Code pushes run read-only checks in validate-ledger and public-methods-source-tests.
 
 permissions:
   contents: write
@@ -274,3 +264,25 @@ jobs:
         run: |
           echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
           exit 1
+
+      - name: Deterministic intake receipt (same job, read-only sources, no model or new secret)
+        # Runs last and in its own checkout of main, so it cannot delay, block or lose the watchdog report above.
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tree="$RUNNER_TEMP/intake-receipt"
+          git fetch origin main
+          git worktree add --detach "$tree" FETCH_HEAD
+          result=0
+          node scripts/intake_snapshot.js "$tree/runtime/intake/latest.json" || result=$?
+          cd "$tree"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runtime/intake/latest.json
+          git commit -m "runtime: record deterministic intake receipt"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$result" # Red when a source is unknown; the receipt above already says which.

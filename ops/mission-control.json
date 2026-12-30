@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-11-23T17:43:27.486Z",
+  "updated_utc": "2026-12-30T20:43:52Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -21,10 +21,10 @@
     "note": "This is the target state, not current observed performance or a guaranteed delivery date."
   },
   "baseline": {
-    "verified_outcomes": 4,
+    "verified_outcomes": 5,
     "ledger": "WIN-LEDGER.md",
-    "verified_at_utc": "2026-11-22T07:11:00Z",
-    "note": "Four reported-before-correction, independently public-source verified WIN records; WIN-004's link to the IRS's edit is temporal only, not proven causal. Total historical wins, not four in the rolling 28-day window."
+    "verified_at_utc": "2026-12-24T02:20:00Z",
+    "note": "Five reported-before-correction, independently public-source verified WIN records; the links from WIN-004 and WIN-005 to the IRS's edits are temporal only, not proven causal. Total historical wins, not five in the rolling 28-day window."
   },
   "milestones": [
     {
@@ -53,9 +53,9 @@
       ],
       "acceptance": "Two distinct cases moved through primary-source verification, bounded permitted action and independently checked final dispositions, with zero new paid API calls; at least one full case advanced without the founder performing each step.",
       "independent_volunteer_required": false,
-      "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; four total WIN records do not prove operational repeatability.",
+      "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; five historical WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain OT-003 and OT-013 as two active case cycles; only respond to new material correspondence or due Nov30/Dec2 source checks.",
+        "Retain existing issue #60 Maryland MHEC FAFSA (event-only, report provider-accepted but delivery unconfirmed) and MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. The Director owns the existing Dec 31 HERR checkpoint if Claude Code has not already supplied its receipt; read the shared handoff first. MHEC replaces OT-003 Texas WIC on stronger current actionable evidence; WIC and Montana SNAP remain event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -97,11 +97,11 @@
           "Strict country and language/task binding",
           "No model/browser/institutional writes from source packet compilation",
           "Local draft may consume an untrusted candidate packet without treating it as independently verified",
-          "A genuine full-model run and provider/lease hard-stop testing still required"
+          "One bounded synthetic full-model run completed technically; accepted independent content review and provider/lease hard-stop proof still required"
         ],
         "next_verifiable_result": "Test a dedicated database-authenticated least-privileged LOGIN against the existing hosted isolated staging project using an appropriately protected credential and staging-only canonical schema; confirm SESSION_USER identity and negative grants. No paid model call, public RPC, production migration or new scheduled worker.",
         "remaining_blockers": [
-          "No independently verified full eight-stage live artifact",
+          "The bounded synthetic eight-stage Qwen run completed technically (GitHub Actions 46440812375); original content HOLD and reviewer independence unverified; no further inference authorized",
           "No verified canonical distributed lease/budget hard-stop for real provider",
           "No independent domain/country-language reviewer acceptance"
         ],
@@ -161,7 +161,7 @@
           "Pakistan numeric-check detects 84/117=71.8 versus displayed 81.6 without alleging a dataset error",
           "All cross-border cases stay pending independent original-source review"
         ],
-        "next_verifiable_result": "Preserve source-level trace, obtain institution confirmation or qualified local review, and eventually verify a real implemented Pakistani change; existing 103/117 discrepancy remains uncorrected.",
+        "next_verifiable_result": "OT-013 Pakistan is closed without a verified correction; retain its source fixture as historical only. Do not recheck or contact it. For a future authorized, materially distinct non-US opportunity, require source-level trace and qualified local review before any action; independently verify actual implementation before counting an outcome.",
         "remaining_blockers": [
           "No independently confirmed external public correction outside the United States",
           "No qualified Spanish/Urdu language and jurisdiction review",
@@ -204,37 +204,103 @@
         "note": "No G5 acceptance metric has yet been reached.",
         "release_claimed": false,
         "acceptance_metrics_all_met": false
+      },
+      "maturity_targets": {
+        "scope": "G5-B mature scale; separate from unchanged G5-A operational acceptance",
+        "status": "not_achieved",
+        "active_independent_nodes_rolling_28_days": 20000,
+        "verified_recurring_monthly_supporters": 1000,
+        "active_node_definition": "Consenting independently operated non-duplicate node with an accepted useful contribution in the rolling 28-day window; distinct operators counted separately, not registrations.",
+        "supporter_definition": "Distinct recurring supporters with a successful payment in the reporting month; distinguish receipts, refunds, cancellations, expenses and runway.",
+        "impact_passport": "Private, separately consented, evidence-backed contribution records; distinguish AI work, actual documented human service and verified outcomes. Portable sharing, correction and revocation require verified privacy and governance controls. Institutional recognition is a future objective, not an existing agreement.",
+        "authority": "Passive reporting targets only; no admission, recruitment, fundraising, scheduling, spending, gate promotion or publication authority."
       }
+    }
+  ],
+  "scout_public_review_receipts": [
+    {
+      "cell": "global-en-ai-infra",
+      "path": "research/scout-mesh/2026-12-30-global-en-ai-infra-boavizta-aws-embodied-comparison.md",
+      "sha256": "e73b5ff2af6a419cd8ce48170e1f26394e0de9873f4e756c771f96dc8a86518a",
+      "completed_utc": "2026-12-30T10:42:20Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
+    },
+    {
+      "cell": "se-asia-id-civic",
+      "path": "research/scout-mesh/2026-12-30-se-asia-id-civic-satusehat-offline-bundle.md",
+      "sha256": "020bc0418ba9b0ebaefe7dd25a01e2fd1bfec9eed76aa72b4e1d4e8135cf4caf",
+      "completed_utc": "2026-12-30T13:13:00Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
+    },
+    {
+      "cell": "south-asia-en-education",
+      "path": "research/scout-mesh/2026-12-30-south-asia-en-education-skill-to-income-safe-automations.md",
+      "sha256": "ddfbedc68533e9dff485f19a9281f6e42d9f03cecfb8cadceacb14fb2d5d6175",
+      "completed_utc": "2026-12-30T14:15:12Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
+    },
+    {
+      "cell": "west-africa-fr-climate",
+      "path": "research/scout-mesh/2026-12-30-west-africa-fr-climate-adl-wis2box-skip-invalid.md",
+      "sha256": "01c40dd8fef1a664e4f4e9449ce5b29932d2e510170d1f2190baf7d4b9ae4fbb",
+      "completed_utc": "2026-12-30T14:43:01Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
+    },
+    {
+      "cell": "latam-es-public-health",
+      "path": "research/scout-mesh/2026-12-30-latam-es-public-health-colombia-open-rethus.md",
+      "sha256": "8940b0c4edb705de5a7f8716ac7de63719dc19dff29ace5a1a564fafd0833ac8",
+      "completed_utc": "2026-12-30T16:15:31Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
+    },
+    {
+      "cell": "global-en-science-integrity",
+      "path": "research/scout-mesh/2026-12-30-global-en-science-integrity-heatflow-confirmation.md",
+      "sha256": "03dc8347d1dba7ce48b7e5476ab6a855a6288abfdd86d485081b04d1980107a2",
+      "completed_utc": "2026-12-30T17:16:31Z",
+      "timestamp_precision": "second",
+      "decision": "verified_candidate"
     }
   ],
   "focus_cases": [
     {
-      "id": "OT-003",
+      "id": null,
+      "candidate_ref": "research/public-benefits/2026-11-13-mhec-apply-page-fafsa-sai-pin-school-count-parity.md",
       "country": "US",
-      "language": "en+es",
-      "scope": "Texas WIC bilingual fair-hearing handout lawyer assignment wording",
-      "status": "pending_external_publication",
-      "source_url": "https://texaswic.cart.com/Shared/PDF-Downloads/13-06-12103.pdf",
-      "next_due_utc": "2026-11-30T18:00:00Z",
-      "next_action": "Read actual updated bilingual PDF; independently verify lawyer-assignment sentence removal in both languages and document edit date/source. If corrected prepare verified WIN evidence; if unchanged log no change, do not resend routine follow-up.",
-      "last_contact_utc": "2026-11-22T04:46:50Z",
+      "language": "en",
+      "scope": "Maryland MHEC FAFSA procedural guidance: outdated filing date, account and tax-year instructions on current homepage-linked page",
+      "status": "parked_event_only",
+      "source_url": "https://mhec.maryland.gov/preparing/Pages/FinancialAid/apply.aspx",
+      "next_due_utc": null,
+      "next_action": "Await substantive agency response or a separately handled planned disposition after January 19, 2027, when the state financial aid office normal service hours resume. Independently compare the active homepage-linked guide against current official FAFSA and state MDSIS instructions; no further routine contact, scheduled checks or G2 credit.",
+      "last_contact_utc": "2026-12-27T05:15:25.766Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "On Nov 21 PDF still retained both old sentences; Nov 2 agency promised removal; one factual follow-up sent and verified Nov21."
+      "notes": "Existing #60 evidence independently reverified December 27; current homepage links to incompatible older guidance. OSFA email bounced; one alternative correction report was sent to the publicly listed Web Manager and read back as sent, not confirmed delivered or acknowledged. This higher-priority active procedural barrier displaces event-only OT-003 WIC; retain WIC outside WIP on substantive reply or actual official change. No verified student impact, correction, win or G2 credit.",
+      "reopen_trigger": "substantive_agency_response_or_planned_disposition",
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/issues/60#issuecomment-8112635301"
     },
     {
-      "id": "OT-013",
-      "country": "PK",
+      "id": null,
+      "candidate_ref": "research/public-benefits/2026-11-10-new-york-herr-age-eligibility-state-county-conflict.md",
+      "country": "US",
       "language": "en",
-      "scope": "LUMS Punjab school climate-atlas summary count and percentage consistency",
-      "status": "pending_external_publication",
-      "source_url": "https://city.lums.edu.pk/what-we-do/city-research/dare-rc/",
-      "next_due_utc": "2026-12-02T18:00:00Z",
-      "next_action": "Check 103/117 denominator, 84 percentage, top-five rainfall event dates on live original source. If corrected verify independent before/after and credit CITY; if unchanged do not send second routine follow-up.",
-      "last_contact_utc": "2026-11-22T04:47:53Z",
+      "scope": "MAIL-001 New York HERR: 2026–27 homeowner age eligibility and application-year wording",
+      "status": "parked_event_only",
+      "source_url": "https://www.ny.gov/services/apply-heating-equipment-repair-or-replacement",
+      "next_due_utc": null,
+      "next_action": "At the existing Dec 31 checkpoint, the Director reads the shared handoff first and executes once only if Claude Code has not already supplied the receipt; earlier material official evidence remains a trigger. Reuse any completed receipt rather than repeat checks. Independently verify state HERR and county page/PDF separately within the existing case; no duplicate contact, no eligibility or G2 claim.",
+      "last_contact_utc": "2026-12-24T20:20:01Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "Public site still had conflicting 103 vs 117 and 84/117 vs 81.6%, three of five listed events 2025; factual follow-up sent and verified Nov21."
+      "notes": "Existing MAIL-001 was owner-approved and sent once on Dec 24; program office acknowledged at 21:14:58Z and indicated it would request an update. Dec 26 state and county artifacts remain inconsistent; independent final disposition unverified. Evidence: https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8047782834 and https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862. Retain Montana as event-only outside WIP; no new case, contact, schedule or credit. The existing Dec 31 checkpoint is a planned disposition trigger, not a second selector deadline; the Director covers it if Claude Code is dormant.",
+      "reopen_trigger": "substantive_agency_response_or_planned_disposition",
+      "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862"
     }
   ],
   "operating_rules": {
@@ -243,7 +309,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Due OT-003 or OT-013 public-source recheck tied to active G2 cycle",
+      "Event-triggered #60 Maryland MHEC FAFSA or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or their recorded planned disposition; for HERR read the shared handoff first and reuse any completed receipt, otherwise the Director handles the existing Dec 31 checkpoint once. WIC or Montana may reopen only with a material trigger and a WIP replacement.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
@@ -258,7 +324,7 @@
     "permission_boundary": "Safe read-only checking, evidence capture, public project code fixes and bounded authorized factual replies may proceed without redundant owner re-confirmation. Higher-risk external publication, spending, account creation, new recurring workers, private-data processing and governance changes retain specific existing safeguards.",
     "independent_volunteer_blocking": false,
     "worker_source": "Original enabled Humanity Loop hourly coordinator; do not create a second worker.",
-    "next_action_without_due_signal": "inspect_incoming_replies_or_one_demonstrated_g2_case_cycle_blocker_only; do_not_repeat_no_change_checks_or_create_activity_artifacts",
+    "next_action_without_due_signal": "consider one authorized executable G3/G4 readiness item while G2 cases wait; do not repeat no-change checks or manufacture activity",
     "parallel_track_policy": {
       "development_is_allowed_before_prerequisites": true,
       "release_gate_completion_still_requires_prerequisites": true,

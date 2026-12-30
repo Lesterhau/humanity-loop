@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Deterministic verification tests for environmental_break_even.py."""
+import contextlib
+import io
+import json
 import unittest
+from unittest.mock import patch
 
-from environmental_break_even import HORIZONS, marginal_carbon_roi, recommendation, simulate
+from environmental_break_even import HORIZONS, marginal_carbon_roi, recommendation, simulate, main
 
 
 def fixed_cfg(daily_kwh=5.0, kg_per_kwh=1.0, daily_benefit=20.0, initial_debt=150.0):
@@ -70,6 +74,57 @@ class BreakEvenTests(unittest.TestCase):
         self.assertEqual(recommendation(base, scale), "SCALE")
         self.assertEqual(recommendation(base, hold), "HOLD")
         self.assertEqual(recommendation(base, reallocate), "REALLOCATE")
+
+
+    def test_zero_marginal_carbon_cost_is_not_infinite_roi_or_scale_authority(self):
+        # Positive modeled scale benefit, zero carbon intensity, finite water use.
+        cfg = fixed_cfg(kg_per_kwh=0.0, daily_benefit=0.5, initial_debt=200.0)
+        cfg["liters_water_per_kwh"] = 2.0
+        base = simulate(cfg, n=8, seed=1)
+        expanded = simulate(cfg, n=8, seed=1, scale=2.0)
+        self.assertGreater(expanded["annual_attributable_carbon_benefit_kg"]["median"],
+                           base["annual_attributable_carbon_benefit_kg"]["median"])
+        self.assertEqual(base["payback_probability"]["1y"], 0.0)
+        self.assertEqual(expanded["payback_probability"]["1y"], 1.0)
+        self.assertIsNone(marginal_carbon_roi(base, expanded))
+        self.assertEqual(recommendation(base, expanded), "HOLD")
+        self._assert_cli_undefined_roi(cfg, expect_water=True)
+
+    def test_zero_benefit_and_zero_cost_has_no_roi_or_reallocation_basis(self):
+        cfg = fixed_cfg(daily_kwh=0.0, daily_benefit=0.0, initial_debt=0.0)
+        base = simulate(cfg, n=8, seed=1)
+        expanded = simulate(cfg, n=8, seed=1, scale=2.0)
+        self.assertIsNone(marginal_carbon_roi(base, expanded))
+        self.assertEqual(recommendation(base, expanded), "HOLD")
+        self._assert_cli_undefined_roi(cfg)
+
+    def test_undefined_roi_preserves_payback_deterioration_signal(self):
+        def result(p, cost, benefit):
+            return {
+                "payback_probability": {"1y": p},
+                "annual_carbon_cost_kg": {"median": cost},
+                "annual_attributable_carbon_benefit_kg": {"median": benefit},
+            }
+        base = result(0.80, 100.0, 150.0)
+        expanded = result(0.50, 90.0, 80.0)
+        self.assertIsNone(marginal_carbon_roi(base, expanded))
+        self.assertEqual(recommendation(base, expanded), "REALLOCATE")
+
+    def _assert_cli_undefined_roi(self, cfg, expect_water=False):
+        stream = io.StringIO()
+        with (
+            patch("sys.argv", ["environmental_break_even.py", "fictional.json", "--samples", "8"]),
+            patch("pathlib.Path.read_text", return_value=json.dumps(cfg)),
+            contextlib.redirect_stdout(stream),
+        ):
+            main()
+        report = json.loads(stream.getvalue())
+        for scale in ("1.1", "1.5", "2.0"):
+            run = report["runs"][scale]
+            self.assertIsNone(run["marginal_carbon_roi_vs_base"])
+            self.assertEqual(run["recommendation_vs_base"], "HOLD")
+            if expect_water:
+                self.assertGreater(run["marginal_water_delta_liters_vs_base"], 0.0)
 
 
 if __name__ == "__main__":

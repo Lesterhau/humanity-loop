@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -61,8 +62,13 @@ def physical_ram_bytes(system: str) -> int | None:
     return None
 
 
+def _cloud_model_name(name: str) -> bool:
+    """Exclude explicit cloud tag variants; ordinary names do not prove locality."""
+    return bool(re.search(r"(?:^|[:-])cloud(?:$|[:-])", name, re.IGNORECASE))
+
+
 def get_local_models() -> tuple[str, list[str]]:
-    """GET local-only /api/tags, forbid redirects and environment proxy."""
+    """GET loopback /api/tags, excluding known remote descriptors."""
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             raise ValueError("redirect_refused")
@@ -79,8 +85,11 @@ def get_local_models() -> tuple[str, list[str]]:
         models = parsed.get("models", []) if isinstance(parsed, dict) else []
         if not isinstance(models, list):
             return "unexpected_reply", []
-        names = [x.get("name") for x in models if isinstance(x, dict)
-                 and isinstance(x.get("name"), str)]
+        names = [x["name"] for x in models if isinstance(x, dict)
+                 and isinstance(x.get("name"), str)
+                 and x["name"].strip()
+                 and not _cloud_model_name(x["name"])
+                 and not any(x.get(key) not in (None, "") for key in ("remote_model", "remote_host"))]
         return "local_service_ready", names[:30]
     except Exception:
         # Never log potentially sensitive local-service errors or URLs.
@@ -108,6 +117,8 @@ def diagnose(*, system: str | None = None, python: tuple[int, int] | None = None
         local_state, models = (local_probe or get_local_models)()
     if not isinstance(models, list):
         models = []
+    models = [name for name in models if isinstance(name, str)
+              and name.strip() and not _cloud_model_name(name)]
     # An informational heuristic, not a guarantee of successful inference.
     memory_category = (
         "unknown" if ram is None else
@@ -129,6 +140,7 @@ def diagnose(*, system: str | None = None, python: tuple[int, int] | None = None
         "status": status, "system": system, "python": f"{python[0]}.{python[1]}",
         "python_supported": py_ok, "ollama_installed": bool(ollama_executable),
         "local_service": local_state, "installed_models": models,
+        "model_locality_verified": False,
         "ram_gib": round(ram / GIB, 1) if ram is not None else None,
         "free_disk_gib": round(disk / GIB, 1) if disk is not None else None,
         "ram_guidance": memory_category,
@@ -138,6 +150,8 @@ def diagnose(*, system: str | None = None, python: tuple[int, int] | None = None
         "install_url": OLLAMA_DOWNLOAD,
         "recommendation": (
             "Run zero-model inspect first; optional local model only after opt-in. "
+            "Inventory excludes known remote models; remaining names do not prove local execution. "
+            "Verify cloud features are disabled on the daemon or isolate its network before any inference. "
             "Choose model based on available RAM and disk; no guaranteed automatic fit."
         ),
         "model_calls": 0, "appdeploy_credits_used": 0,
@@ -161,7 +175,7 @@ def main(argv=None) -> int:
         print(f"OS: {result['system']} | Python: {result['python']}"
               f" | Ollama installed: {result['ollama_installed']}")
         print(f"RAM: {result['ram_gib']} GiB | Free disk: {result['free_disk_gib']} GiB")
-        print(f"Local Ollama: {result['local_service']} | Models: "
+        print(f"Local Ollama: {result['local_service']} | Candidate models (locality unverified): "
               + (", ".join(result['installed_models']) or "not checked / none"))
         print("Next no-model test: " + result["zero_model_inspect_command"])
         if not result["ollama_installed"]:

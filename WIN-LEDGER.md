@@ -97,9 +97,24 @@ Wins are evidence that the loop works and should be communicated accordingly.
 - **External actor:** Internal Revenue Service, taxpayer guidance and multilingual web-content publishers. **No agency acknowledgment of Humanity Loop's report was located.**
 - **Verified change:** The [2026-11-07 independent IRS-page check](runtime/case-steward/ot005-2026-11-07-irs-eitc-multilingual-correction-reconciliation.md) verified that all six pages now displayed the correct **2025** investment ceiling `$11,950`, EITC endpoints `$19,104–$68,675`, and child credit `$2,200`. Those same 2025 figures were independently rechecked on all six official `irs.gov` pages on **2026-11-22**. The outreach page also changed to **one in five**; by November 22 its numeric section had already advanced to tax-year-2026 `$12,200` rather than retaining the formerly corrected 2025 example.
 - **Evidence / receipt:** [September report and November 7→22 source reconciliation](runtime/case-steward/ot005-2026-11-22-irs-outcome-adjudication.md) (public-safe), including original [IRS Spanish](https://www.irs.gov/es/credits-deductions/individuals/refundable-tax-credits), [simplified Chinese](https://www.irs.gov/zh-hans/credits-deductions/individuals/refundable-tax-credits), [traditional Chinese](https://www.irs.gov/zh-hant/credits-deductions/individuals/refundable-tax-credits), [Korean](https://www.irs.gov/ko/credits-deductions/individuals/refundable-tax-credits), [Vietnamese](https://www.irs.gov/vi/credits-deductions/individuals/refundable-tax-credits), and [Haitian Creole](https://www.irs.gov/ht/credits-deductions/individuals/refundable-tax-credits) public pages.
-- **Date independently verified:** **2026-11-07** (first documented corrected state), **2026-11-22** (fresh six-language confirmation). The exact IRS publication/edit date is unknown.
+- **Date independently verified:** 2026-11-07.
+- **Subsequent verification:** **2026-11-22** (fresh six-language confirmation). November 7 was the first documented corrected state; the exact IRS publication/edit date is unknown.
 - **Attribution confidence:** **Low / unproven causation.** A contemporaneous report preceded an independently verified agency correction, but the IRS did not acknowledge or attribute its change to Humanity Loop. Appropriate claim: **“We reported outdated 2025 IRS EITC guidance; those public pages were subsequently updated by the IRS.”** Neither exclusive causation nor taxpayer reliance should be suggested.
 - **Potential public benefit:** Better-aligned 2025 eligibility information across six language routes; no evidence of actual reader decisions, dollars recovered or how many people accessed it.
 - **Scope limitations:** This is **ONE** correction across six language variants, not six wins. Separate OT-005 EITC prior-year list and CP27 mailing instructions remain unresolved. By November 22 English IRS guidance had already advanced to 2026 while the translations remained on explicitly 2025 figures; that new cross-year difference is **unadjudicated**, not proof of a repeat correction or defect.
 - **Follow-on monitoring:** Compare tax-year labeling and numeric parity on next targeted IRS update, rather than assuming all-year multilingual synchronization.
 - **MOTHER post status:** Candidate only; external publication requires separate review, no automatic announcement.
+
+## WIN-005 — IRS corrected the list of prior years for which the EITC can still be claimed
+- **Source Outcome Tracker item:** OT-005 (**partial case outcome**, not whole-case closure).
+- **Problem:** The IRS page on claiming the EITC listed tax year 2022, whose April 15, 2026 deadline had passed, and left out tax year 2025.
+- **Humanity Loop action:** Reported the page and both faults to the IRS on 2026-09-18. An independent recheck on 2026-11-10 found both still present.
+- **External actor:** Internal Revenue Service. No acknowledgment of the report was located.
+- **Verified change:** The [page](https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/how-to-claim-the-earned-income-tax-credit-eitc) now lists 2025, 2024 and 2023. The expired 2022 entry is gone. The page is dated December 22, 2026.
+- **Evidence / receipt:** [Before, report and after record](runtime/case-steward/ot005-2026-12-24-irs-eitc-prior-year-list-corrected.md).
+- **Date independently verified:** 2026-12-24 UTC.
+- **Attribution confidence:** **Low / unproven causation.** The report came before the correction, but this may be a routine annual update. Appropriate claim: "We reported an outdated IRS deadline list; the IRS later updated it."
+- **Potential public benefit:** People with an unclaimed 2025 credit can now see that year listed. No reader use or money recovered is known.
+- **Scope limitations:** One correction on one page, separate from WIN-004. The CP27 mailing instruction in OT-005 remains unresolved.
+- **Follow-on monitoring:** None routine. Reopen on regression.
+- **MOTHER post status:** Candidate only; external publication requires separate review.

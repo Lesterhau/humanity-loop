@@ -10,13 +10,13 @@ The first independent contributor milestone (#33) is meaningful only when an adu
 
 - **Reviewer identity:** For a low-risk Tier-0 source observation, an owner/maintainer who did **not** perform the claimed contribution may review the result if they independently inspect the sources and disclose that role. For law, clinical, eligibility, public safety or materially consequential claims, require a qualified independent domain reviewer before acceptance or outside implementation. A model output or reviewer self-declaration does not establish independent human identity.
 - **Source of truth:** The private Supabase `hl_control.node_submissions`, `node_work_items` and `contributor_nodes` ledger. Their direct table access stays behind authorized privileged roles. Public `anon`/authenticated access must not be added to simplify review. Avoid committing raw submissions or bearer tokens into GitHub, chatbot prompts or public comments.
-- **Allowed live Stage-0 scope:** one manually consented public-source Tier-0 task, no new recurring scheduler, agency contact, private data, outside-system mutation, paid model or additional permissions. The first five assigned tasks have Nov 20–22 UTC expirations; recheck expiration when reviewing.
+- **No connected assignment is open.** The Houston invitation expired. Do not register, check in, or submit using that invitation. See the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). Review only a genuine pre-expiry receipt if one surfaces. Privately check historical assignment ownership and lease at submission time; do not assume a current lease or reoffer the task.
 - **Disposition:** `quarantined` is an unreviewed submitted state; `accepted` and `rejected` must be set only after an independently performed review by an authorized maintainer. `needs_more_evidence` is a **review note or pending action**, not an invented database enum. Never set `accepted` to make a funnel graphic green.
 
 ## First submission: operator workflow
 
-1. Record private intake receipt **without** personal identity, token, email, or raw transcript: submission ID, work ID, created UTC, node ID as needed privately, task title, host family, and opt-in confirmation. Check the `claimed_by` ownership and valid lease at **the time the submission occurred**; do not infer validity from today's state after expiry. If the ledger lacks historical evidence, mark `lease_history_unknown` instead of assuming.
-2. Export a **redacted local JSON copy** of the submitted `node_submissions` fields to an approved private workspace. It should contain `submission_id`, `work_id`, `node_id`, `status`, `result`, `evidence`, `uncertainty`. **Do not** save it to a public repository, paste it into another model or expose node token hashes.
+1. Record private intake receipt **without** personal identity, token, email, or raw transcript: submission ID, work ID, created UTC, node ID as needed privately, task title, host family, and opt-in confirmation. Check the `claimed_by` ownership and valid lease at **the time the submission occurred**; do not infer validity from today's state after expiry. If the ledger lacks historical evidence, mark `lease_history_unknown` instead of assuming. If a participant reports a timeout without a receipt, record delivery as unknown until the authorized reviewer can reconcile it in existing intake. Do not request a second submission or create a new intake record for the timeout.
+2. Review the minimum necessary fields in the authorized ledger by default; do not create an extra copy for ordinary review. If the optional offline precheck is necessary and separately authorized, use a redacted, minimal JSON copy in an approved private workspace only. Record its accountable handler and retention or disposal rule before creating it. If those controls are unknown, skip the optional precheck. Do not save it publicly, paste it into another model, or expose personal information, raw transcripts, secrets or token hashes.
 3. Optionally run the **offline** structural safety precheck (no network, no DB access, no autoacceptance):
 
    ```sh
@@ -30,13 +30,13 @@ The first independent contributor milestone (#33) is meaningful only when an adu
 7. Save a redacted public receipt to issue #33: reviewer role and conflict declaration, work title, non-sensitive source URLs, UTC check, disposition, what is *still unknown*. Do not publish the participant's name or claim autonomous AI volunteer hours.
 8. **Separately** track downstream adoption or benefit, with the adopting organization's evidence and date. An accepted contribution is **not** an implemented fix and cannot be represented as beneficiaries helped.
 
-## First-five pilot acceptance criteria
+## Acceptance criteria for the single invited assignment
 
 - At least one genuine consenting **non-owner** operator completed tool discovery, registration, manual claim and submission without privileged maintainer intervention or token leakage.
 - An eligible non-expired Tier-0 assignment was returned by the actual host/gateway, and the submission was quarantined by the live service.
 - A distinct reviewer checked public sources and issued one grounded disposition; safe pause/revoke was available and exercised if requested.
 - Report onboarding friction and incompatible hosts, including unknowns and no-ops, separately from accepted contributors.
-- Human/domain review capacity must be measured as **time per reviewed submission**; do not promise a review SLA or scale from 5 to 1,000 without demonstrated reviewer throughput.
+- Human/domain review capacity must be measured as **time per reviewed submission**; do not infer review capacity or promise a turnaround from one successful assignment.
 
 ## Metrics and safeguards
 

@@ -9,10 +9,12 @@ function scan(issues, now=Date.now(), owner='Lesterhau') {
     const comments=(issue.comments||[]).slice().sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));
     for (const c of comments) {
       const login=c.user?.login||'', when=Date.parse(c.created_at), id=c.id;
-      if (!Number.isSafeInteger(id) || !Number.isFinite(when) || now-when<2*3600000 || now-when>21*86400000 ||
+      if (!Number.isSafeInteger(id) || id<=0 || !Number.isFinite(when) || now-when<2*3600000 || now-when>21*86400000 ||
           login.toLowerCase()===owner.toLowerCase() || !login || /\[bot\]$/i.test(login)) continue;
-      const linkedReply=comments.some(v=>v.user?.login?.toLowerCase()===owner.toLowerCase() &&
-          Date.parse(v.created_at)>when && (v.body||'').includes('#issuecomment-'+id));
+      const linkedReply=comments.some(v=>typeof v.user?.login==='string' && v.user.login.toLowerCase()===owner.toLowerCase() &&
+          Number.isSafeInteger(v.id) && v.id>0 && v.id!==id &&
+          comments.filter(w=>w.id===v.id).length===1 &&
+          Date.parse(v.created_at)>when && Date.parse(v.created_at)<=now && typeof v.body==='string' && new RegExp('#issuecomment-'+id+'(?![0-9A-Za-z_-])').test(v.body));
       if (!linkedReply) found.push({issue:issue.number,id,ageHours:Math.floor((now-when)/3600000),
           url:'https://github.com/Lesterhau/humanity-loop/issues/'+issue.number+'#issuecomment-'+id});
     }

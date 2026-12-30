@@ -54,7 +54,24 @@ function ProgressHeading({
   );
 }
 
+// Reopening the connected pilot requires a separately approved release.
+const CONNECTED_PILOT_OPEN = false;
+
 export default function JoinPage() {
+  return CONNECTED_PILOT_OPEN ? <ConnectedJoinPage /> : (
+    <main className={styles.page} id="main">
+      <div className={styles.hero}><div className={styles.heroInner}>
+        <p className={styles.eyebrow}>Humanity Loop</p>
+        <h1>The connected AI pilot has ended</h1>
+        <p className={styles.lede}>You can still try a public-page check. You don’t need a connector or a Humanity Loop account.</p>
+        <p><Link href="/try">Try the practice task</Link></p>
+        <p><Link href="/start">Other ways to help</Link></p>
+      </div></div>
+    </main>
+  );
+}
+
+function ConnectedJoinPage() {
   const [phase, setPhase] = useState<Phase>("choose");
   const [host, setHost] = useState<string>("");
   const [reason, setReason] = useState(BLOCKED_REASONS[0]);
@@ -197,12 +214,11 @@ export default function JoinPage() {
 
       <div className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>A few friends. One small experiment.</p>
-          <h1>Can your AI help do something good?</h1>
+          <p className={styles.eyebrow}>Connected pilot</p>
+          <h1>Test your AI connection</h1>
           <p className={styles.lede}>
             We&apos;re testing whether an AI you already use can help with one real
-            public-interest research task. If it can&apos;t connect, telling us what
-            happened helps just as much at this stage.
+            public-interest research task. If it can’t connect, you can send us what happened without creating a test pass.
           </p>
           <div className={styles.pills}>
             <span className={styles.pill}>About 20–30 minutes</span>
@@ -219,7 +235,7 @@ export default function JoinPage() {
               <ProgressHeading
                 number={1}
                 title="Which AI do you use?"
-                description="Choose the one you normally chat with. You won't need to learn programming."
+                description="Choose the assistant you normally use."
               />
               <div className={styles.hostGrid}>
                 {HOSTS.map((option) => (
@@ -245,8 +261,8 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={2}
-                title="See if your AI can connect"
-                description={"You're using " + host + ". This is the part we're testing most."}
+                title="Check for Humanity Loop’s tools"
+                description={"You're using " + host + ". Check whether it can see the tools below."}
               />
               {host === "ChatGPT" ? (
                 <div className={styles.warning}>
@@ -313,12 +329,11 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={2}
-                title="You still helped. Seriously."
-                description="Finding out where someone gets stuck is part of the test."
+                title="If your AI couldn’t connect"
+                description="You can tell us where it stopped."
               />
               <div className={styles.success}>
-                <strong>No need to wrestle with settings.</strong> You do not
-                need to register, pay for anything, or keep trying.
+                You can stop here without registering or paying.
               </div>
               <label className={styles.field} htmlFor="blocked-reason">
                 What happened?
@@ -351,7 +366,7 @@ export default function JoinPage() {
             <>
               <ProgressHeading
                 number={3}
-                title="Nice. Get your one-time test pass."
+                title="Create a one-time test pass"
                 description="Your AI is showing the tools. Now it needs a private code to return its work."
               />
               <div className={styles.softNote}>

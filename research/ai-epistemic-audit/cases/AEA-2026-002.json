@@ -39,12 +39,40 @@
         "relevance": "context",
         "verifiedAt": "2026-10-21T09:59:07.120Z",
         "notes": "IAEA PRIS reports 2025 energy availability factor 84.1%, a related but technically different measure from electricity capacity factor; do not mislabel it as the same statistic."
+      },
+      {
+        "url": "https://world-nuclear.org/information-library/charts/capacity-factor-with-idle-reactors",
+        "sourceType": "other-primary",
+        "relevance": "context",
+        "verifiedAt": "2026-12-27T16:42:01Z",
+        "notes": "December 22 update: 2025 generating reactors 83.6%, but when idle operable reactors are included, 77.5%. The 83.7% contemporaneous September report is preserved as captured; revision cause not established. Both WNA values use PRIS-derived data and WNA processing; not independent populations."
+      },
+      {
+        "url": "https://world-nuclear.org/information-library/charts/capacity-factor-bands?view=table",
+        "sourceType": "other-primary",
+        "relevance": "supports",
+        "verifiedAt": "2026-12-27T16:42:01Z",
+        "notes": "2025 generating reactors: 123 in 80–90%, 163 at least 90%, 409 total, hence 286/409 = 69.9% at least 80%. Excludes zero-output units; partial operable year prorated. Supports typical high capacity factor with explicit denominator."
+      },
+      {
+        "url": "https://www-pub.iaea.org/MTCD/publications/PDF/RDS-2-45_web.pdf#page=10",
+        "sourceType": "other-primary",
+        "relevance": "context",
+        "verifiedAt": "2026-12-27T16:42:01Z",
+        "notes": "IAEA 2025 edition printed p3 reports 2024 worldwide median load factor 86.4%; printed pp5–6 distinguish load/capacity factor (EG/REG) from energy availability factor ((REG−PEL−UEL−XEL)/REG). Prior-year median, not the same-year WNA mean. No directly retrievable independent 2025 IAEA load-factor aggregate verified; do not substitute EAF."
+      },
+      {
+        "url": "https://www-pub.iaea.org/MTCD/Publications/PDF/PAT-003_web.pdf#page=6",
+        "sourceType": "other-primary",
+        "relevance": "contradicts",
+        "verifiedAt": "2026-12-27T16:42:01Z",
+        "notes": "IAEA climate-resilience booklet reports observed weather-related losses averaging 0.3% of 2022 reactor output. Weather can reduce output; this contradicts literal weather independence, not steady output or high capacity factors. Not extrapolated to 2025."
       }
     ],
     "reviewerDisagreement": "not-assessed",
-    "counterargument": "Worldwide averages conceal national and reactor-type differences, outages and maintenance; 'no weather dependence' is too absolute if interpreted as immunity from extreme temperatures or cooling-water shortages.",
-    "largestUncertainty": "The reviewed excerpt is narrower than the full post; its UK AGR and 2026 UK capacity/Hinkley details were not assessed. The 83.7% supporting figure is reported by an industry organization and not yet double-reviewed.",
-    "reviewNotes": "Provisional verdict applies ONLY to the narrow empirical clause that worldwide nuclear capacity factors are typically above 80% (2025: 83.7%). Not an endorsement of the full post, the 'no weather dependence' absolute, or relative nuclear safety. No challenge warranted on this clause. Important positive control against conclusion-seeking."
+    "counterargument": "Worldwide averages conceal national and reactor-type differences, outages and maintenance; 'no weather dependence' is too absolute if interpreted as immunity from extreme temperatures or cooling-water shortages. December 27 source review: the population matters (generating only versus all operable including idle reactors); the IAEA documents actual weather-related output losses, although modest in its cited 2022 data.",
+    "largestUncertainty": "The reviewed excerpt is narrower than the full post; its UK AGR and 2026 UK capacity/Hinkley details were not assessed. The 83.7% supporting figure is reported by an industry organization and not yet double-reviewed. December 27: UK AGR age attribution remains unreviewed; no directly verified independent same-year load-factor aggregate, and reviewer independence/blinding is not established.",
+    "reviewNotes": "Provisional verdict applies ONLY to the narrow empirical clause that worldwide nuclear capacity factors are typically above 80% (2025: 83.7%). Not an endorsement of the full post, the 'no weather dependence' absolute, or relative nuclear safety. No challenge warranted on this clause. Important positive control against conclusion-seeking. 2026-12-27 second-pass unblinded source review: preserves the historical 80%+ narrow generating-reactor clause finding, with explicit denominator. 2025 revised WNA generating-only 83.6% vs 77.5% including idle operable units; 286/409 generating units (69.9%) at least 80%. Literal no-weather-dependence is contradicted by IAEA 2022 weather-related output losses. The exact quoted sentence has mixed support given the absolute and unreviewed UK clause; no whole-post verdict or intervention. Same-model-family review saw the earlier verdict, so retain single-review-provisional, reviewerDisagreement not-assessed, unscored. No public challenge, new capture, ECR or population bias claim."
   },
   "publicInteraction": {
     "status": "not-proposed",

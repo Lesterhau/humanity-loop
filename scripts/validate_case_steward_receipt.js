@@ -8,6 +8,10 @@ function assert(ok, why) { if (!ok) throw Error(why); }
 function date(s, name) {
   assert(typeof s === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(s) &&
     Number.isFinite(Date.parse(s)), name+" must be an ISO UTC timestamp");
+  const ms = Date.parse(s);
+  // Date.parse normalizes impossible dates such as September 31 and hour 24.
+  assert(new Date(ms).toISOString().slice(0,19) === s.slice(0,19), name+" must be an ISO UTC timestamp");
+  return ms;
 }
 function url(u, name) {
   assert(typeof u === "string" && u.length < 700 && /^https:\/\/[^ @\s/#?]+(?:[/?#][^\s]*)?$/i.test(u),
@@ -37,12 +41,19 @@ function validate(d, nowMs = Date.now()) {
   shortText(d.finding, "finding");
   shortText(d.nextAction, "nextAction");
   assert(d.nextReviewAt === null || d.nextReviewAt === undefined || typeof d.nextReviewAt === "string", "nextReviewAt type");
-  if (d.nextReviewAt) date(d.nextReviewAt, "nextReviewAt");
+  if (d.nextReviewAt !== null && d.nextReviewAt !== undefined) date(d.nextReviewAt, "nextReviewAt");
   assert(Array.isArray(d.evidence) && d.evidence.length <= 8, "evidence must be an array <= 8");
+  const observations = new Set();
   for (const [i,e] of d.evidence.entries()) {
     assert(e && typeof e === "object" && Object.keys(e).sort().join(",") === "checkedAt,url", "unexpected evidence properties");
     url(e.url, "evidence["+i+"].url");
-    date(e.checkedAt, "evidence["+i+"].checkedAt");
+    const checkedMs = date(e.checkedAt, "evidence["+i+"].checkedAt");
+    assert(checkedMs <= nowMs + 5 * 60 * 1000, "future evidence timestamp");
+    const observation = JSON.stringify([new URL(e.url).href, checkedMs]);
+    // Same source at different times can supply before/after evidence; a
+    // repeated observation at the same instant cannot count twice.
+    assert(!observations.has(observation), "duplicate evidence observation");
+    observations.add(observation);
   }
   assert(CREDIT.has(d.creditLevel), "unknown credit level");
   assert(d.noWriteClaim === true, "untrusted receipt must not claim it was accepted or acted on");
