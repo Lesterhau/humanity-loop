@@ -296,7 +296,7 @@ jobs:
               [[ "$before" =~ ^[a-f0-9]{64}$ ]] || before=unavailable
             fi
           fi
-          node scripts/intake_snapshot.js "$receipt" || result=$?
+          node scripts/intake_snapshot.js "$tree/runtime/intake/latest.json" || result=$?
           if [[ "$before" != unavailable && -f "$receipt" && ! -L "$receipt" && ( "$result" == 0 || "$result" == 1 ) ]]; then
             after=$(sha256sum "$receipt" | cut -d' ' -f1) || after=unavailable
             if [[ "$after" != unavailable && "$after" != "$before" ]]; then
@@ -322,7 +322,7 @@ jobs:
             fi
           fi
           git push origin HEAD:main
-          echo 'legacy_persisted=true' >> "$GITHUB_OUTPUT"
+          if [[ "$shadow_capture" == true ]]; then echo 'legacy_persisted=true' >> "$GITHUB_OUTPUT"; fi
           exit "$result" # Red when a source is unknown; the receipt above already says which.
 
       - name: Verify complete SENTINEL shadow after ordinary intake persistence
