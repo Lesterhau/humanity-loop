@@ -58,6 +58,17 @@
         "external_pr_observed": false,
         "external_adopted": false,
         "independently_verified_public_benefit": false
+      },
+      "unsigned_review_staging": {
+        "timestamp": "2026-12-30T03:11:00Z",
+        "fork": "https://github.com/Lesterhau/hdfm-framework",
+        "commit": "https://github.com/Lesterhau/hdfm-framework/commit/b3ece86e2e192f735544022ca4eeb3d14dccbb35",
+        "parent": "c9d053ba52c7193c5fdc41b90711226e7c3560c1",
+        "compare": "https://github.com/Lesterhau/hdfm-framework/compare/main...review/native-status-issue-49-unsigned",
+        "patch_git_blob": "a1a63a7d6b0e0499462c909f9a95556cebf67f50",
+        "verification": "Exact three-file, 205-line reviewed revision staged in owner-authorized fork; npm ci, 42/42 web tests and npm run build passed on Node 24.24.0; fork main unchanged. No personal sign-off or PR.",
+        "personal_dco_observed": false,
+        "external_pr_observed": false
       }
     }
   },
@@ -75,13 +86,13 @@
   },
   "safety": {
     "decision": "REVIEWED_HOLD_PERSONAL_DCO_COMMIT_AND_PR",
-    "reason": "Upstream maintainer reviewed all three revisions and requires matching personal DCO sign-off on the actual commit. Ryan's issue attestation is genuine but does not satisfy the automated check. Prepare the patch for Ryan's review; do not certify or sign on his behalf.",
+    "reason": "Upstream maintainer reviewed all three revisions and requires matching personal DCO sign-off on the actual commit. Ryan's issue attestation is genuine but does not satisfy the automated check. The exact reviewed patch is staged in an explicitly unsigned review branch. Do not certify or sign on his behalf.",
     "contribution_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/CONTRIBUTING.md",
     "agent_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/AGENTS.md",
     "new_spending": false,
     "external_writes": true
   },
-  "next_review": "On owner-provided or visible authorized fork access, stage exact three-file revision against current upstream main, obtain Ryan's own commit-level DCO sign-off, then verify author/trailer match and submit the authorized PR for upstream tests. No duplicate issue contact; otherwise wait for a material response.",
+  "next_review": "Wait for Ryan's own newly signed commit on native-status-issue-49. On his signal, verify author/trailer match, exact three-file patch, and current upstream state, then submit the authorized PR for upstream tests. Do not open an unsigned PR or duplicate issue contact.",
   "stale_threshold": null,
   "outcome_status": "maintainer-reviewed-awaiting-personal-dco-and-pr",
   "success_condition": "External maintainer accepts or independently verifies useful adoption of the requested helper. No outcome, win, or G2 credit yet."

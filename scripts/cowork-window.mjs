@@ -28,10 +28,12 @@ function pinnedExpiry(pins) {
   }
   return expiry;
 }
+// Confirm the observed policy for the temporary get_protocol tool only.
+// Unknown or interactive approval is a hold; this does not change any tool permission.
 export function checkWindow(p, pins, now = Date.now()) {
   const artifactExpiry = pinnedExpiry(pins);
   if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('Missing operator observations');
-  for (const name of ['includedCapacityConfirmed','usageCreditsOff','remoteConnectorOnly','deleteControlSeen','operatorAvailableThroughCleanup']) {
+  for (const name of ['includedCapacityConfirmed','usageCreditsOff','remoteConnectorOnly','isolatedToolNoInteractiveApprovalConfirmed','deleteControlSeen','operatorAvailableThroughCleanup']) {
     if (p[name] !== true) throw new Error('Not confirmed: ' + name);
   }
   const usage = time(p.usageCheckedAt, 'usageCheckedAt');
