@@ -217,6 +217,13 @@ def g2_receipt_link_identity(url: Any) -> tuple:
             raise ValueError("invalid_g2_receipt_source")
     except ValueError as exc:
         raise ValueError("invalid_g2_receipt_source") from exc
+    # A GitHub comment permalink identifies the same record regardless of
+    # tracking query, repo-name case, or the issue/pull route alias.
+    if host == "github.com" and port in (None, 443):
+        comment = re.fullmatch(r"issuecomment-([1-9][0-9]*)", parsed.fragment)
+        thread = re.fullmatch(r"/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/(?:issues|pull)/([1-9][0-9]*)/?", parsed.path)
+        if comment and thread:
+            return (host, None, f"/{thread[1].lower()}/{thread[2].lower()}/issues/{thread[3]}", "", parsed.fragment)
     return (host, None if port == 443 else port, parsed.path or "/", parsed.query, parsed.fragment)
 
 

@@ -357,6 +357,20 @@ class MissionTests(unittest.TestCase):
             with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate_g2_case_or_receipt"):
                 self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
 
+    def test_g2_github_comment_aliases_cannot_be_independent_evidence(self):
+        url = "https://github.com/Example/Repo/issues/3#issuecomment-10"
+        for alias in ("https://github.com/example/repo/issues/3?utm_source=test#issuecomment-10",
+                      "https://github.com:443/EXAMPLE/REPO/pull/3/#issuecomment-10"):
+            with self.subTest(alias=alias):
+                with self.assertRaisesRegex(ValueError, "g2_missing_separate_verification"):
+                    self.call(self.achieved_g2([self.receipt(1, receipt_url=url, verification_url=alias), self.receipt(2)]))
+                with self.assertRaisesRegex(ValueError, "duplicate_g2_case_or_receipt"):
+                    self.call(self.achieved_g2([self.receipt(1, receipt_url=url), self.receipt(2, receipt_url=alias)]))
+        valid = self.call(self.achieved_g2([self.receipt(1, receipt_url=url,
+            verification_url="https://github.com/example/repo/pull/3?utm_source=test#issuecomment-11"), self.receipt(2)]))
+        self.assertEqual(valid["active_gate"], "G3")
+        self.assertTrue(valid["end_state_target_not_claimed"])
+
     def test_g2_rejects_invalid_link_syntax_but_preserves_distinct_comment_anchors(self):
         for variant in ("https://example.org/receipts/2\\n", "https://example.org:bad/a",
                         "https://@example.org/a", "https://example.org/a\\\\b"):
