@@ -12,17 +12,19 @@ const ISSUES_URL='https://api.github.com/repos/Lesterhau/humanity-loop/issues/';
 const COUNTS_URL='https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1';
 const COUNT_KEYS=['registered_nodes','submissions','awaiting_review','accepted','available_tasks'];
 const EXPECTED=[...WATCH.map(n=>'github_issue_'+n),'pilot_counts'];
-const TIMEOUT_MS=8000, PAGE=100, MAX_PAGES=20, SKEW_MS=10*60000;
+const REQUEST_MS=8000, TOTAL_MS=60000, PAGE=100, MAX_PAGES=20, SKEW_MS=10*60000;
 
 class Unknown extends Error { constructor(reason){super(reason);this.reason=reason;} }
 const need=(ok,reason)=>{if(!ok) throw new Unknown(reason);};
 const isCount=v=>Number.isSafeInteger(v)&&v>=0;
 const time=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)?Date.parse(v):NaN;
 
-async function readJson(fetchImpl,url,{headers={},maxBytes}) {
-  const chunks=[];let size=0;
+async function readJson(fetchImpl,url,{headers={},maxBytes,deadline}) {
+  const chunks=[], left=deadline-Date.now();let size=0;
+  need(left>0,'timeout');
   try {
-    const response=await fetchImpl(url,{method:'GET',redirect:'error',headers,signal:AbortSignal.timeout(TIMEOUT_MS)});
+    const response=await fetchImpl(url,{method:'GET',redirect:'error',headers,
+      signal:AbortSignal.timeout(Math.min(REQUEST_MS,left))});
     need(response.ok,'http_'+response.status);
     for await (const chunk of response.body||[]) {
       size+=chunk.byteLength;need(size<=maxBytes,'body_too_large');chunks.push(chunk);
@@ -53,10 +55,10 @@ function summarizeIssue(number,issue,comments,now) {
     outside_comment_count:outside.length,latest_outside_comment:newest(outside)};
 }
 
-async function readIssue(fetchImpl,number,now,token) {
+async function readIssue(fetchImpl,number,now,token,deadline) {
   const headers={accept:'application/vnd.github+json','user-agent':'humanity-loop-intake-snapshot',
     ...(token?{authorization:'Bearer '+token}:{})};
-  const get=suffix=>readJson(fetchImpl,ISSUES_URL+number+suffix,{headers,maxBytes:20*1024*1024});
+  const get=suffix=>readJson(fetchImpl,ISSUES_URL+number+suffix,{headers,maxBytes:20*1024*1024,deadline});
   for(let attempt=1;;attempt++) {
     const issue=await get('');
     const comments=[];
@@ -72,8 +74,8 @@ async function readIssue(fetchImpl,number,now,token) {
   }
 }
 
-async function readCounts(fetchImpl,now) {
-  const raw=await readJson(fetchImpl,COUNTS_URL,{headers:{accept:'application/json'},maxBytes:4096});
+async function readCounts(fetchImpl,now,deadline) {
+  const raw=await readJson(fetchImpl,COUNTS_URL,{headers:{accept:'application/json'},maxBytes:4096,deadline});
   need(raw&&typeof raw==='object'&&COUNT_KEYS.every(k=>isCount(raw[k])),'invalid_counts');
   const at=time(raw.checked_at);
   need(raw.awaiting_review+raw.accepted<=raw.submissions&&Number.isFinite(at),'invalid_counts');
@@ -81,9 +83,11 @@ async function readCounts(fetchImpl,now) {
   return Object.fromEntries(COUNT_KEYS.map(k=>[k,raw[k]])); // "rejected" is not public, so it is not covered.
 }
 
-async function snapshot({fetchImpl=fetch,now=Date.now(),token='',previous=null,trigger='local',runUrl=null}={}) {
+async function snapshot({fetchImpl=fetch,now=Date.now(),token='',previous=null,trigger='local',runUrl=null,totalMs=TOTAL_MS}={}) {
   const checked_at=new Date(now).toISOString();
-  const readers=[...WATCH.map(n=>()=>readIssue(fetchImpl,n,now,token)),()=>readCounts(fetchImpl,now)];
+  // One limit across every page and retry, so the step always has time left to save what it learned.
+  const deadline=Date.now()+totalMs;
+  const readers=[...WATCH.map(n=>()=>readIssue(fetchImpl,n,now,token,deadline)),()=>readCounts(fetchImpl,now,deadline)];
   const results=await Promise.all(readers.map(async (read,i)=>{
     try {return {status:'verified',...await read(),last_verified_at:checked_at};}
     catch(e) {
@@ -119,4 +123,4 @@ async function main() {
   if(!receipt.complete) process.exitCode=1;
 }
 if(require.main===module) main();
-module.exports={snapshot,readPrevious,writeReceipt};
+module.exports={snapshot,readPrevious,writeReceipt,TOTAL_MS};

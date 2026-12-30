@@ -38,7 +38,7 @@ Other workflow-sensitive paths include registry/release publishing and issue-onl
 
 ### B. Migrate direct writes before enforcement (separate owner-approved PR)
 
-1. Choose a reviewable, least-privilege persistence path for each of the **five** existing GitHub Actions receipt writers. Options to evaluate include bounded branch+PR batches or durable workflow artifacts with reviewed promotion. Record retention and discovery tradeoffs; **do not silently drop canonical GitHub evidence** or approve limitless bot bypass.
+1. Choose a reviewable, least-privilege persistence path for each of the **five** existing GitHub Actions receipt writers. Ops Sentinel needs a path for two separate commits: the watchdog report and the intake receipt. Options to evaluate include bounded branch+PR batches or durable workflow artifacts with reviewed promotion. Record retention and discovery tradeoffs; **do not silently drop canonical GitHub evidence** or approve limitless bot bypass.
 2. Separately modify the existing hourly worker's **write route** to a reviewable PR/branch path while preserving its read-only research, source checks, current schedule and appropriately scoped issue comments. Changing its saved automation prompt is a **separate action and requires explicit owner approval**.
 3. Before applying protection, test a real non-production receipt path and independently check the artifact exists in the expected durable location. Confirm latest substantive official-source reviews still produce a report, even when no change is found. Verify prior receipts survive.
 4. Prepare rollback triggers: missing/late receipts, denied CI checks, duplicate or lost jobs, wrong permission actor, accidental secrets, or loss of risk gates. Stop rather than auto-weakening protected control files.
@@ -72,7 +72,7 @@ Once A/B are independently accepted, use GitHub's actual available ruleset/branc
 ## Current limitations, handoff and no-action boundary
 
 - No distinct agent principal has been connected.
-- No existing direct-push workflow had been changed when this was drafted; no alternate receipt pipeline or bypass has been activated. Since then, the Ops Sentinel job gained one more direct push, for the intake receipt (December 30, listed above). It must move with the others.
+- No existing direct-push workflow had been changed when this was drafted; no alternate receipt pipeline or bypass has been activated. Since then, the Ops Sentinel job gained one more direct push, for the intake receipt (December 30, listed above). It must move with the others, and issue #68 stays open.
 - No branch rule, GitHub identity, secret, scheduler, automations, costs, AgentMail contact, website/production deployment, AppDeploy operation or external publishing is authorized by this planning draft.
 - Creating a draft PR may cause routine, automatic third-party **preview checks/builds** through repository integrations; a preview check is not a merge or production release and must not be represented as one.
 - The next implementation step is a **separately approved, narrowly scoped migration PR** with observable pass/fail tests. Preserve issue #14 and project privacy restrictions independently.

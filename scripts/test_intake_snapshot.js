@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {snapshot,writeReceipt,readPrevious}=require('./intake_snapshot');
+const {snapshot,writeReceipt,readPrevious,TOTAL_MS}=require('./intake_snapshot');
 const COUNTS_URL='https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1';
 const NOW=Date.parse('2026-12-30T06:00:00Z');
 const COUNTS={registered_nodes:0,submissions:0,awaiting_review:0,accepted:0,available_tasks:0,checked_at:'2026-12-30T05:59:58.123456+00:00',reminder:'x'};
@@ -210,6 +210,24 @@ test('a server that never answers is cut off after 8 seconds and reported as a t
   const r=await snapshot({fetchImpl:slow,now:NOW});
   assert.equal(r.sources.pilot_counts.reason,'timeout');assert.deepEqual([...limits],[8000]);
 });
+test('pages and retries share one overall limit; what was read in time is kept',async()=>{
+  const net=network();let pages=0;
+  // Every page is full and quick, so only the overall limit can end this read.
+  const endless=async(url,o)=>{
+    if(!url.includes('/issues/33/comments')) return net.fetchImpl(url,o);
+    pages++;await new Promise(done=>setTimeout(done,40));return reply(many(100,pages*1000));
+  };
+  const r=await snapshot({fetchImpl:endless,now:NOW,totalMs:200});
+  assert.equal(r.sources.github_issue_33.reason,'timeout');assert.ok(pages>1&&pages<10,String(pages));
+  assert.equal(r.verified_sources,3);
+});
+test('a hanging request is cut off by whatever overall time is left',async t=>{
+  const real=AbortSignal.timeout, limits=[];
+  t.after(()=>{AbortSignal.timeout=real;});
+  AbortSignal.timeout=ms=>{limits.push(ms);return real.call(AbortSignal,ms);};
+  await snapshot({...network(),now:NOW,totalMs:500});
+  assert.ok(limits.length>0&&limits.every(ms=>ms>0&&ms<=500));
+});
 const WORKFLOW=fs.readFileSync(path.join(__dirname,'../.github/workflows/ops-sentinel.yml'),'utf8');
 const STEP=WORKFLOW.split(/\n      - name: /).find(s=>s.startsWith('Deterministic intake receipt'));
 test('the workflow step saves good and failed reads to main and leaves the main checkout alone',()=>{
@@ -247,5 +265,8 @@ test('the workflow adds no schedule, permission or secret, and guards the push t
   assert.deepEqual([...new Set(y.match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN']);
   assert.match(step,/if: \$\{\{ !cancelled\(\) && github\.ref == 'refs\/heads\/main' \}\}/);
   assert.match(step,/continue-on-error: true\n        timeout-minutes: 2\n/);
+  assert.ok(y.indexOf('Deterministic intake receipt')>y.indexOf('- name: Persist daily or changed-state watchdog report'),
+    'the watchdog report must be saved before this step can spend any of the job time');
+  assert.ok(TOTAL_MS+30000<=120000,'reading must leave time to save within the 2-minute step limit');
   assert.match(step,/node scripts\/intake_snapshot\.js "\$tree\/runtime\/intake\/latest\.json"/);
 });

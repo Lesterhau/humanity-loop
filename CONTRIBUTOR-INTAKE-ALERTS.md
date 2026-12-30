@@ -2,12 +2,13 @@
 
 ## December 30, 2026: intake receipt that does not depend on a model
 
-The hourly ChatGPT Worker often finishes without making its five intake reads. `scripts/intake_snapshot.js` makes four of them in plain code: comment metadata for #29, #33 and #34, and the public pilot counts (`contributor-node?public_status=1`). It runs as one step of the existing Ops Sentinel job and saves `runtime/intake/latest.json`. It adds no schedule, permission, secret or model call.
+The hourly ChatGPT Worker often finishes without making its five intake reads. `scripts/intake_snapshot.js` makes four of them in plain code: comment metadata for #29, #33 and #34, and the public pilot counts (`contributor-node?public_status=1`). It runs as the last step of the existing Ops Sentinel job, after the watchdog report is saved, and writes `runtime/intake/latest.json`. It adds no schedule, permission, secret or model call.
 
 How to read the receipt:
 
 - Check `checked_at` first, then use only sources whose `status` is `verified`. GitHub starts this job one to six times a day, not hourly, so the receipt is a cross-check and does not replace the hourly reads.
-- `unknown` means the read failed. It never means zero. `last_verified_at` says when that source last worked.
+- `unknown` means the read was tried and failed. It never means zero. `last_verified_at` says when that source last worked.
+- An old `checked_at`, or no file, is different: the step didn't run or couldn't save, so nothing is known about any source since then.
 - `agentmail` is always `not_covered`, because that read needs an authorised connector. The public counts omit `rejected`, so do not infer it. A complete receipt is 4 of 4 covered sources, never "5/5".
 - It records and does not alert. The existing response check still raises outside comments older than two hours.
 - It is not a Worker run, a registration, an acceptance or a review.
