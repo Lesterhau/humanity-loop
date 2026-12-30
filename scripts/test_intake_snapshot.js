@@ -265,7 +265,7 @@ test('the active watchdog adds no schedule, permission or secret, and guards the
   assert.deepEqual([...new Set(y.match(/secrets\.[A-Z_]+/g))],['secrets.GITHUB_TOKEN']);
   // The new review-only job is hard-disabled; even if a later reviewed
   // revision enables it, alert continuity has a second fatal pre-token HOLD.
-  assert.match(future,/^    if: false && github.event_name == 'workflow_dispatch'/m);
+  assert.match(future,/^    if: false && \(github\.event_name == 'workflow_dispatch' \|\| github\.event_name == 'schedule'\)/m);
   assert.match(future,/permissions:\n      contents: read\n      issues: read/);
   const hold=future.indexOf('HOLD before remote promotion'), mint=future.indexOf('id: app_token');
   assert.ok(hold>=0&&mint>hold);

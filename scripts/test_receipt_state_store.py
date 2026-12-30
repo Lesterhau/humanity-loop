@@ -323,12 +323,12 @@ console.log(JSON.stringify(r));})().catch(e=>{console.error(e);process.exitCode=
             self.assertEqual(set(verified_writer),{remaining.SENTINEL,remaining.RECIPROCAL,store.INTAKE})
             self.assertTrue(json.loads(verified_writer[store.INTAKE])['complete'])
             report=verified_alert_report(repo,anchors['sentinel'],anchors['sentinel'],candidate,
-                'https://github.com/Lesterhau/humanity-loop/actions/runs/123',now=now)
+                'https://github.com/Lesterhau/humanity-loop/actions/runs/123',trigger='workflow_dispatch',now=now)
             self.assertEqual(report,verified_writer[remaining.SENTINEL])
             self.assertEqual(json.loads(report)['runAt'],json.loads(verified_writer[store.INTAKE])['checked_at'])
             with self.assertRaisesRegex(Hold,'alert_report_stale'):
                 verified_alert_report(repo,anchors['sentinel'],anchors['sentinel'],candidate,
-                    'https://github.com/Lesterhau/humanity-loop/actions/runs/123',now=now+timedelta(minutes=31))
+                    'https://github.com/Lesterhau/humanity-loop/actions/runs/123',trigger='workflow_dispatch',now=now+timedelta(minutes=31))
             for p,raw in verified_writer.items():self.assertEqual((future/'sentinel'/p).read_bytes(),raw)
             self.assertEqual(git(repo,'for-each-ref','--format=%(objectname) %(refname)'),before)
             # Reject a wrong ancestry and prove that the combined watchdog

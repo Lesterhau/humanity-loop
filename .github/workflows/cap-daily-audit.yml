@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   audit:
-    if: "${{ !(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha) }}"
+    if: "${{ !(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -146,13 +146,29 @@ jobs:
   # protected environment, full production permission readback and verified
   # reader transition are required before enabling. No schedule is added.
   receipt-only:
-    if: ${{ false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha }}
+    if: ${{ false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     environment: hl-cap-protected-promotion
     steps:
+      - name: Require exact owner-approved source pin before any checkout or scan
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CAP_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CAP_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" ]] || { echo 'HOLD: exact owner-approved source pin required'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '30 14 * * *' || "$EVENT_SCHEDULE" == '30 15 * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch|push) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
       - name: Checkout exact approved canonical commit without stored credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -161,6 +177,11 @@ jobs:
       - name: Verify anchor and prepare receipt candidate before token issuance
         id: candidate
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CAP_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CAP_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           PYTHONPATH: scripts
@@ -171,6 +192,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: exact approved source checkout required'; exit 1; }
           [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned CAP anchor required'; exit 1; }
           # Public effective branch rules are a necessary check, not proof of
           # actor-wide isolation. Owner review must cover bypasses, other refs,
@@ -186,10 +208,14 @@ jobs:
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/cap
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_cap_daily_audit.py scripts/test_cap_receipt_pilot.py
-          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace"
+          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
           printf 'prior=%s\nanchor=%s\n' "$prior" "$RECEIPT_ANCHOR" >> "$GITHUB_OUTPUT"
       - name: Recheck exact permission metadata immediately before token issuance
+        if: steps.candidate.outputs.should_run == 'true'
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CAP_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CAP_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           CURRENT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
           PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
@@ -200,10 +226,13 @@ jobs:
           from receipt_promotion import require_current_policy_from_env
           from cap_receipt_pilot import require
           require(os.environ['CURRENT_ANCHOR']==os.environ['PINNED_ANCHOR'],'cap_owner_anchor_changed')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
           require_current_policy_from_env(writer='cap', app_id='5945626',
               installation_id='186378327', app_slug='humanity-loop-cap-writer')
           PY
       - name: Issue short-lived CAP installation token
+        if: steps.candidate.outputs.should_run == 'true'
         id: app_token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
         with:
@@ -214,7 +243,11 @@ jobs:
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote exact candidate
+        if: steps.candidate.outputs.should_run == 'true'
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CAP_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CAP_CUTOVER_MODE }}
           CAP_TOKEN: ${{ steps.app_token.outputs.token }}
           APP_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
           APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
@@ -232,6 +265,8 @@ jobs:
           from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
           require(os.environ['ANCHOR']==os.environ['PINNED_ANCHOR'],'cap_owner_anchor_changed')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
           require_current_policy_from_env(writer='cap', app_id='5945626',
               installation_id='186378327', app_slug='humanity-loop-cap-writer')
           require(os.environ['APP_INSTALLATION']=='186378327' and os.environ['APP_SLUG']=='humanity-loop-cap-writer','cap_app_identity_mismatch')

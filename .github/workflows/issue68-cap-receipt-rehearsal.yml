@@ -16,6 +16,7 @@ on:
       - 'scripts/test_receipt_permission_preflight.py'
       - 'scripts/receipt_writer_execution.py'
       - 'scripts/test_receipt_writer_execution.py'
+      - 'scripts/test_receipt_schedule_gate.py'
       - 'scripts/test_future_receipt_workflows.py'
       - 'scripts/test_future_sentinel_workflow.py'
       - '.github/workflows/ops-sentinel.yml'
@@ -63,8 +64,8 @@ jobs:
       - name: Verify structural permission preflight fails closed (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_permission_preflight.py -v
       - name: Validate one fixed producer invocation per receipt lane (offline only)
-        run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_writer_execution.py -v
-      - name: Verify hard-disabled future manual writer wiring (offline only)
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_writer_execution.py scripts/test_receipt_schedule_gate.py -v
+      - name: Verify hard-disabled future writer wiring (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_future_receipt_workflows.py scripts/test_future_sentinel_workflow.py -v
       - name: Verify private checkpoint custody and evidence queue overflow (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_verify_receipt_checkpoint.py scripts/test_evidence_integrity_backup.py -v

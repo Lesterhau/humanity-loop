@@ -1,6 +1,6 @@
 """Single producer execution for a hydrated, independently verified receipt lane.
 
-No promotion logic here; execute only in an authorized manual job. Tests
+No promotion logic here; execute only in an authorized protected job. Tests
 inject an offline producer instead of contacting public sources.
 """
 import argparse
@@ -8,8 +8,10 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from cap_receipt_pilot import SHA, Hold, require, parse as parse_cap, ARCHIVE
-from monitor_cadence_gate import receipt_coverage_complete
+from monitor_cadence_gate import receipt_coverage_complete, scan_due
 from receipt_state_store import hydrate_lane, prepare_lane, verified_lane, parse, _workspace_file, scoped, check_counts, SOURCE_KEYS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,6 +21,46 @@ LANES = {
     'federal': ('federal_policy_delta.py', 'federal-policy-delta', 'latest-run.json', ()),
     'evidence': ('evidence_integrity_backup.py', 'evidence-integrity-backup', 'latest.json', ('--append-only-queue',)),
 }
+
+
+# Existing schedule slots only. The offset calculation matches the two legacy
+# daily gates, including DST; never infer a run from an arbitrary cron.
+DAILY_SLOTS={
+    'cap': ('30 14 * * *','30 15 * * *'),
+    'federal': ('15 15 * * *','15 16 * * *'),
+}
+CRITICAL_SLOT='23 */3 * * *'
+EVIDENCE_SLOT='23 3 * * *'
+
+
+def scheduled_due(writer,event_name,event_schedule='',*,now=None,workspace=None,prior_state=None):
+    require(writer in LANES,'unsupported_writer')
+    if event_name in ('workflow_dispatch','push'):
+        return True
+    if event_name!='schedule':
+        return False
+    if writer in DAILY_SLOTS:
+        now=now or datetime.now(timezone.utc)
+        require(now.tzinfo is not None,'timezone_aware_cadence_required')
+        offset=now.astimezone(ZoneInfo('America/New_York')).utcoffset()
+        summer,winter=DAILY_SLOTS[writer]
+        expected=summer if offset and offset.total_seconds()==-4*3600 else winter
+        return event_schedule==expected
+    if writer=='evidence':
+        return event_schedule==EVIDENCE_SLOT
+    if writer!='critical' or event_schedule!=CRITICAL_SLOT:
+        return False
+    require(workspace is not None and type(prior_state) is dict,'verified_critical_receipt_required')
+    name='runtime/critical-guidance-delta/latest-run.json'
+    require(name in prior_state and _workspace_file(workspace,name)==prior_state[name],
+            'critical_cadence_receipt_mismatch')
+    # The only cadence input is the exact hydrated/verified lane receipt.
+    # The legacy helper is used unchanged, including partial coverage retry.
+    return scan_due(Path(workspace)/name,event_name,now=now)
+
+
+def skipped_result():
+    return {'candidate':None,'fail_after_promotion':False}
 
 
 def validate_latest(writer, workspace):
@@ -70,12 +112,19 @@ def run_producer(argv):
         raise Hold('producer_execution_failed') from None
 
 
-def prepare_writer(repo, writer, anchor, prior, workspace, *, producer=run_producer):
+def prepare_writer(repo, writer, anchor, prior, workspace, *, producer=run_producer,event_name='workflow_dispatch',event_schedule='',now=None):
     require(writer in LANES, 'unsupported_writer')
     require(all(type(x) is str and SHA.fullmatch(x) for x in (anchor, prior)),
             'immutable_commit_required')
+    # Daily wrong-slot and unsupported events need no lane hydration or scan.
+    critical_schedule=writer=='critical' and event_name=='schedule' and event_schedule==CRITICAL_SLOT
+    if not critical_schedule and not scheduled_due(writer,event_name,event_schedule,now=now):
+        return skipped_result()
     workspace = Path(workspace).absolute()
     old = hydrate_lane(repo, writer, anchor, prior, workspace)
+    if critical_schedule and not scheduled_due(writer,event_name,event_schedule,now=now,
+                                                workspace=workspace,prior_state=old):
+        return skipped_result()
     script, directory, latest, flags = LANES[writer]
     argv = [sys.executable, str(ROOT / 'scripts' / script), '--output-dir',
             str(workspace / 'runtime' / directory), *flags]
@@ -114,11 +163,15 @@ def main():
     p.add_argument('--anchor', required=True)
     p.add_argument('--prior', required=True)
     p.add_argument('--workspace', required=True, type=Path)
+    p.add_argument('--event-name',required=True,choices=('workflow_dispatch','push','schedule'))
+    p.add_argument('--event-schedule',default='')
     a = p.parse_args()
     require(bool(os.environ.get('GITHUB_OUTPUT')), 'workflow_output_required')
-    result = prepare_writer(a.repo, a.writer, a.anchor, a.prior, a.workspace)
+    result = prepare_writer(a.repo, a.writer, a.anchor, a.prior, a.workspace,
+                            event_name=a.event_name,event_schedule=a.event_schedule)
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-        output.write('candidate=' + result['candidate'] + '\n')
+        output.write('should_run=' + str(result['candidate'] is not None).lower() + '\n')
+        output.write('candidate=' + (result['candidate'] or '') + '\n')
         output.write('fail_after_promotion=' + str(result['fail_after_promotion']).lower() + '\n')
 
 

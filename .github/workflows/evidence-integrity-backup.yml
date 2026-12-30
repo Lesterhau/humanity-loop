@@ -21,7 +21,7 @@ concurrency:
 jobs:
   metadata-triage:
     # Keep the exact complement of the hard-disabled receipt-only job.
-    if: "!(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_EVIDENCE_CUTOVER_MODE == 'receipt-only' && vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA == github.sha)"
+    if: "!(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main')"
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -113,13 +113,29 @@ jobs:
   # No variable, secret, dispatch or environment approval can enable this job
   # while the literal false gate remains. Do not activate either route alone.
   receipt-only:
-    if: false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_EVIDENCE_CUTOVER_MODE == 'receipt-only' && vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA == github.sha
+    if: false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     permissions:
       contents: read
     environment: hl-evidence-protected-promotion
     steps:
+      - name: Require exact reviewed SHA before checkout or source execution
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_EVIDENCE_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed source SHA required; no legacy fallback'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '23 3 * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch|push) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
       - name: Checkout exact approved canonical commit without stored credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -128,6 +144,11 @@ jobs:
       - name: Verify independent pins and prepare one receipt candidate before token issuance
         id: candidate
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_EVIDENCE_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           APP_ID: ${{ vars.HL_EVIDENCE_APP_ID }}
@@ -141,6 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
           python3 - <<'PYCODE'
           import os
@@ -154,10 +176,14 @@ jobs:
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/evidence
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_evidence_integrity_backup.py scripts/test_remaining_receipt_cutover.py
-          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer evidence --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace"
+          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer evidence --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
           printf 'prior=%s\napp_id=%s\ninstallation_id=%s\napp_slug=%s\nanchor=%s\n' "$prior" "$APP_ID" "$APP_INSTALLATION" "$APP_SLUG" "$RECEIPT_ANCHOR" >> "$GITHUB_OUTPUT"
       - name: Recheck permission metadata and exact pins before token issuance
+        if: steps.candidate.outputs.should_run == 'true'
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_EVIDENCE_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           APP_ID: ${{ vars.HL_EVIDENCE_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_EVIDENCE_INSTALLATION_ID }}
@@ -168,7 +194,10 @@ jobs:
           PINNED_SLUG: ${{ steps.candidate.outputs.app_slug }}
           PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
           PYTHONPATH: scripts
+        shell: bash
         run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           python3 - <<'PYCODE'
           import os
           from receipt_promotion import require_current_policy_from_env
@@ -180,6 +209,7 @@ jobs:
                                            installation_id=os.environ['APP_INSTALLATION'], app_slug=os.environ['APP_SLUG'])
           PYCODE
       - name: Issue short-lived lane installation token
+        if: steps.candidate.outputs.should_run == 'true'
         id: app_token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
         with:
@@ -190,7 +220,11 @@ jobs:
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote the exact candidate
+        if: steps.candidate.outputs.should_run == 'true'
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_EVIDENCE_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_EVIDENCE_CUTOVER_MODE }}
           LANE_TOKEN: ${{ steps.app_token.outputs.token }}
           ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
           ACTUAL_SLUG: ${{ steps.app_token.outputs.app-slug }}
@@ -209,7 +243,10 @@ jobs:
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           PYTHONPATH: scripts
+        shell: bash
         run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           python3 - <<'PYCODE'
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env

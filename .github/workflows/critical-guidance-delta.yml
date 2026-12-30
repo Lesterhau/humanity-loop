@@ -32,7 +32,7 @@ concurrency:
 jobs:
   detect:
     # Complement of the hard-disabled future route; legacy behavior is unchanged.
-    if: "${{ !(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CRITICAL_CUTOVER_MODE == 'receipt-only' && vars.HL_CRITICAL_CUTOVER_APPROVED_SHA == github.sha) }}"
+    if: "${{ !(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 12
 
@@ -169,13 +169,29 @@ jobs:
   # protected environment, full production permission readback and verified
   # reader transition are required before enabling. No schedule is added.
   receipt-only:
-    if: ${{ false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CRITICAL_CUTOVER_MODE == 'receipt-only' && vars.HL_CRITICAL_CUTOVER_APPROVED_SHA == github.sha }}
+    if: ${{ false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
       contents: read
     environment: hl-critical-protected-promotion
     steps:
+      - name: Require exact owner-approved source pin before any checkout or scan
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CRITICAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CRITICAL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" ]] || { echo 'HOLD: exact owner-approved source pin required'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '23 */3 * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch|push) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
       - name: Checkout exact approved canonical commit without stored credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -184,6 +200,11 @@ jobs:
       - name: Verify anchor and prepare receipt candidate before token issuance
         id: candidate
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CRITICAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CRITICAL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           OWNER_APP_ID: ${{ vars.HL_CRITICAL_APP_ID }}
@@ -197,6 +218,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: exact approved source checkout required'; exit 1; }
           [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned CRITICAL anchor required'; exit 1; }
           # Public effective branch rules are a necessary check, not proof of
           # actor-wide isolation. Owner review must cover bypasses, other refs,
@@ -216,10 +238,14 @@ jobs:
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/critical
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_critical_guidance_delta.py scripts/test_monitor_cadence_gate.py
-          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer critical --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace"
+          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer critical --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
           printf 'prior=%s\nanchor=%s\n' "$prior" "$RECEIPT_ANCHOR" >> "$GITHUB_OUTPUT"
       - name: Recheck exact permission metadata immediately before token issuance
+        if: steps.candidate.outputs.should_run == 'true'
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CRITICAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CRITICAL_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           OWNER_APP_ID: ${{ steps.candidate.outputs.app_id }}
           OWNER_INSTALLATION_ID: ${{ steps.candidate.outputs.installation_id }}
@@ -240,10 +266,13 @@ jobs:
           for k in ('APP_ID','INSTALLATION_ID','APP_SLUG'):
               require(os.environ['OWNER_'+k]==os.environ['CURRENT_'+k],'critical_owner_identity_changed')
           require(os.environ['FAIL_AFTER_PROMOTION'] in ('true','false'),'critical_coverage_status_missing')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
           require_current_policy_from_env(writer='critical', app_id=os.environ['OWNER_APP_ID'],
               installation_id=os.environ['OWNER_INSTALLATION_ID'], app_slug=os.environ['OWNER_APP_SLUG'])
           PY
       - name: Issue short-lived CRITICAL installation token
+        if: steps.candidate.outputs.should_run == 'true'
         id: app_token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
         with:
@@ -254,8 +283,12 @@ jobs:
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote exact candidate
+        if: steps.candidate.outputs.should_run == 'true'
         id: promote
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_CRITICAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_CRITICAL_CUTOVER_MODE }}
           CRITICAL_TOKEN: ${{ steps.app_token.outputs.token }}
           APP_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
           OWNER_APP_ID: ${{ steps.candidate.outputs.app_id }}
@@ -282,6 +315,8 @@ jobs:
           require(os.environ['CURRENT_ANCHOR']==os.environ['PINNED_ANCHOR'],'critical_owner_anchor_changed')
           for k in ('APP_ID','INSTALLATION_ID','APP_SLUG'):
               require(os.environ['OWNER_'+k]==os.environ['CURRENT_'+k],'critical_owner_identity_changed')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
           require_current_policy_from_env(writer='critical', app_id=os.environ['OWNER_APP_ID'],
               installation_id=os.environ['OWNER_INSTALLATION_ID'], app_slug=os.environ['OWNER_APP_SLUG'])
           require(os.environ['APP_INSTALLATION']==os.environ['OWNER_INSTALLATION_ID']

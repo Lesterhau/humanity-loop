@@ -1,6 +1,7 @@
 """Offline static checks; never invoke workflow steps or producers."""
 from pathlib import Path
 import re
+import os
 import subprocess
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
@@ -33,7 +34,12 @@ class FutureReceipts(unittest.TestCase):
                 self.assertIn("github.event_name == 'workflow_dispatch'",selector)
                 self.assertIn("github.ref == 'refs/heads/main'",selector)
                 self.assertIn("github.repository == 'Lesterhau/humanity-loop'",selector)
-                self.assertIn('HL_'+lane.upper()+'_CUTOVER_APPROVED_SHA == github.sha',selector)
+                self.assertIn("github.event_name == 'schedule'",selector)
+                self.assertIn("github.event_name == 'push'",selector)
+                self.assertNotIn("github.event_name == 'pull_request'",selector)
+                self.assertNotIn('CUTOVER_MODE',selector)
+                self.assertNotIn('APPROVED_SHA',selector)
+                self.assertNotIn('github.sha',selector)
                 self.assertEqual(re.findall(r"^    - cron: '([^']+)'",before,re.M),cron)
                 self.assertNotIn('schedule:',future)
                 self.assertIn('    permissions:\n      contents: read',future)
@@ -48,6 +54,14 @@ class FutureReceipts(unittest.TestCase):
                 self.assertEqual(future.count('result=promote_live('),1)
                 self.assertEqual(future.count('require_current_policy_from_env(writer='+repr(lane)),3)
                 self.assertIn('--writer '+lane,future)
+                self.assertIn('--event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"',future)
+                self.assertEqual(future.count("if: steps.candidate.outputs.should_run == 'true'"),3)
+                if lane=='evidence':
+                    self.assertGreaterEqual(future.count('"$MODE" == receipt-only'),4)
+                    self.assertGreaterEqual(future.count('"$APPROVED_SHA" == "$CANONICAL"'),4)
+                else:
+                    self.assertEqual(future.count("os.environ['CUTOVER_MODE']=='receipt-only'"),2)
+                    self.assertEqual(future.count("os.environ['APPROVED_SHA']"),2)
                 self.assertIn('refs/heads/receipts/'+lane,future)
                 self.assertNotIn('git push',future)
                 self.assertIn("result.get('remote_readback') is True",future)
@@ -63,6 +77,31 @@ class FutureReceipts(unittest.TestCase):
                 self.assertIn('token_scope_',future)
                 if lane=='critical':
                     self.assertLess(future.index("out.write('remote_persisted=true"),future.index('if: steps.promote.outputs.remote_persisted'))
+
+    def test_precheckout_pin_and_mode_fail_closed_in_pure_shell(self):
+        sha='a'*40
+        for lane in LANES:
+            _,future,_,cron=self.load(lane)
+            first=future.split('    steps:\n',1)[1].split('      - name:',2)[1]
+            self.assertIn('APPROVED_SHA: ${{ vars.HL_'+lane.upper()+'_CUTOVER_APPROVED_SHA }}',first)
+            self.assertIn('vars.HL_'+lane.upper()+'_CUTOVER_MODE',first)
+            self.assertNotIn('uses:',first)
+            shell=re.search(r'^        run: \|\n((?:^          .*\n|^\n)+)',first,re.M)[1]
+            shell='\n'.join(line[10:] for line in shell.splitlines())+'\n'
+            for event,slot,mode,pin,ok in (
+                ('workflow_dispatch','','receipt-only',sha,True),
+                ('push','','receipt-only',sha,True),
+                ('schedule',cron[0],'receipt-only',sha,True),
+                ('schedule','* * * * *','receipt-only',sha,False),
+                ('pull_request','','receipt-only',sha,False),
+                ('schedule',cron[0],'',sha,False),
+                ('schedule',cron[0],'legacy',sha,False),
+                ('schedule',cron[0],'receipt-only','b'*40,False),
+                ('schedule',cron[0],'receipt-only','',False)):
+                env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'CANONICAL':sha,'APPROVED_SHA':pin,
+                     'MODE':mode,'CUTOVER_MODE':mode,'EVENT_NAME':event,'EVENT_SCHEDULE':slot}
+                r=subprocess.run(['bash','-c',shell],env=env,text=True,capture_output=True)
+                self.assertEqual(r.returncode==0,ok,(lane,event,slot,mode,pin,r.stderr))
 
     def test_embedded_scripts_compile_without_execution(self):
         for lane in LANES:

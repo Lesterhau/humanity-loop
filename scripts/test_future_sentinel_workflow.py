@@ -16,6 +16,11 @@ class FutureSentinelWorkflow(unittest.TestCase):
     def test_hard_disabled_and_legacy_alert_continuity_hold(self):
         selector=re.search(r'^    if: (.+)$',self.future,re.M)[1]
         self.assertTrue(selector.startswith('false && '))
+        self.assertIn("github.event_name == 'schedule'",selector)
+        self.assertIn("github.event_name == 'workflow_dispatch'",selector)
+        self.assertNotIn('APPROVED_SHA',selector)
+        self.assertNotIn('CUTOVER_MODE',selector)
+        self.assertNotIn("github.event_name == 'push'",selector)
         old_selector=re.search(r'^    if: (.+)$',self.legacy.split('  watchdog:\n',1)[1],re.M)[1].strip('"')
         self.assertEqual(old_selector,'!('+selector+')')
         self.assertEqual(re.findall(r"^    - cron: '([^']+)'",self.legacy,re.M),['41 * * * *'])
@@ -70,7 +75,7 @@ let fetches=0,methods=0,attempts=0;
 const count='https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1';
 const gh='https://api.github.com/repos/Lesterhau/humanity-loop/issues/29/comments?per_page=100&page=20';
 const valid={method:'GET',redirect:'error',headers:{}};
-const fakeProcess={env:{SHADOW:'/tmp/fictional',READ_ONLY_INTAKE_TOKEN:'fictional-read-only',RUN_URL:'https://example.invalid'},exitCode:0};
+const fakeProcess={env:{SHADOW:'/tmp/fictional',READ_ONLY_INTAKE_TOKEN:'fictional-read-only',EVENT_NAME:process.argv[2],RUN_URL:'https://example.invalid'},exitCode:0};
 const result=vm.runInNewContext(process.argv[1],{
   require(name){
     if(name==='node:path')return require(name);
@@ -80,6 +85,7 @@ const result=vm.runInNewContext(process.argv[1],{
         attempts++; assert.equal(opts.token,'fictional-read-only');
         assert.equal(opts.workspace,'/tmp/fictional/workspace');
         assert.equal(opts.persistFreshWatchdog,true);
+        assert.equal(opts.trigger,process.argv[2]);
         await opts.verifySource();
         await opts.fetchImpl(gh,valid);
         await opts.fetchImpl(count,valid);
@@ -95,11 +101,16 @@ const result=vm.runInNewContext(process.argv[1],{
   process:fakeProcess,
   fetch:async()=>{fetches++;return {};},console
 });
-Promise.resolve(result).then(()=>{assert.equal(attempts,1);assert.equal(methods,1);assert.equal(fetches,2);assert.equal(fakeProcess.exitCode,0)})
+Promise.resolve(result).then(()=>{
+ if(process.argv[2]==='local'){assert.equal(attempts,0);assert.equal(methods,0);assert.equal(fetches,0);assert.equal(fakeProcess.exitCode,1);}
+ else{assert.equal(attempts,1);assert.equal(methods,1);assert.equal(fetches,2);assert.equal(fakeProcess.exitCode,0);}
+})
 .catch(e=>{console.error(e);process.exitCode=1});
 """
-        result=subprocess.run(['node','-e',harness,code],text=True,capture_output=True)
-        self.assertEqual(result.returncode,0,result.stderr)
+        for event in ('workflow_dispatch','schedule','local'):
+            with self.subTest(event=event):
+                result=subprocess.run(['node','-e',harness,code,event],text=True,capture_output=True)
+                self.assertEqual(result.returncode,0,result.stderr)
 
     def test_future_alert_job_hard_disabled_with_distinct_minimum_permission(self):
         self.assertIn("!cancelled() && false &&",self.alerts)
@@ -116,6 +127,35 @@ Promise.resolve(result).then(()=>{assert.equal(attempts,1);assert.equal(methods,
         self.assertIn('== "$CANDIDATE"',self.alerts)
         self.assertIn('verified_alert_report(',self.alerts)
 
+    def test_exact_precheckout_gate_never_falls_back_on_stale_approval(self):
+        # Execute only the small, self-contained preflight shell from each
+        # protected job. No external commands, credentials, source or checkout.
+        for name,sections,cron,push in (
+            ('ops-sentinel.yml',('receipt-only:', 'receipt-alert-continuity:'),'41 * * * *',False),
+            ('evidence-integrity-backup.yml',('receipt-only:',),'23 3 * * *',True)):
+            source=(ROOT/'.github/workflows'/name).read_text()
+            for section in sections:
+                block=source.split('  '+section+'\n',1)[1]
+                selector=re.search(r'^    if: (.+)$',block,re.M)[1]
+                self.assertNotIn('APPROVED_SHA',selector)
+                self.assertNotIn('CUTOVER_MODE',selector)
+                first=block.split('    steps:\n',1)[1].split('      - name:',2)[1]
+                self.assertIn('Require exact reviewed SHA before checkout',first)
+                self.assertNotIn('uses:',first)
+                shell=first.split('        run: |\n',1)[1]
+                shell='\n'.join(line[10:] for line in shell.splitlines())+'\n'
+                pin='a'*40
+                for event,slot,approved,mode,ok in (
+                    ('workflow_dispatch','',pin,'receipt-only',True),('schedule',cron,pin,'receipt-only',True),
+                    ('schedule','bad',pin,'receipt-only',False),('schedule',cron,'b'*40,'receipt-only',False),
+                    ('workflow_dispatch','', '','receipt-only',False),('push','',pin,'receipt-only',push),
+                    ('pull_request','',pin,'receipt-only',False),('schedule',cron,pin,'',False),
+                    ('schedule',cron,pin,'legacy',False)):
+                    with self.subTest(name=name,section=section,event=event,slot=slot,approved=approved):
+                        result=subprocess.run(['bash','-s'],input=shell,text=True,capture_output=True,
+                            env={'CANONICAL':pin,'APPROVED_SHA':approved,'MODE':mode,'EVENT_NAME':event,'EVENT_SCHEDULE':slot})
+                        self.assertEqual(result.returncode==0,ok,result.stdout+result.stderr)
+
     def test_exact_current_alert_report_requires_valid_lineage_and_freshness(self):
         import json
         from datetime import datetime,timezone,timedelta
@@ -131,9 +171,21 @@ Promise.resolve(result).then(()=>{assert.equal(attempts,1);assert.equal(methods,
         def state(r,i):
             return {reader.store.latest_path('sentinel'):json.dumps(r).encode(),reader.store.INTAKE:json.dumps(i).encode()}
         with patch.object(reader,'git',return_value=P.encode()+b'\n'),patch.object(reader.store,'verified_lane',return_value=state(report,intake)):
-            self.assertEqual(reader.verified_alert_report('.',A,P,C,url,now=now),state(report,intake)[reader.store.latest_path('sentinel')])
+            self.assertEqual(reader.verified_alert_report('.',A,P,C,url,trigger='workflow_dispatch',now=now),state(report,intake)[reader.store.latest_path('sentinel')])
             with self.assertRaisesRegex(Hold,'alert_report_stale'):
-                reader.verified_alert_report('.',A,P,C,url,now=now+timedelta(minutes=31))
+                reader.verified_alert_report('.',A,P,C,url,trigger='workflow_dispatch',now=now+timedelta(minutes=31))
+        # Actual schedule also passes, only when independently supplied event
+        # exactly matches the stored current-run trigger.
+        scheduled=dict(intake,trigger='schedule')
+        with patch.object(reader,'git',return_value=P.encode()+b'\n'),patch.object(reader.store,'verified_lane',return_value=state(report,scheduled)):
+            self.assertEqual(reader.verified_alert_report('.',A,P,C,url,trigger='schedule',now=now),state(report,scheduled)[reader.store.latest_path('sentinel')])
+            with self.assertRaisesRegex(Hold,'alert_report_not_current_run'):
+                reader.verified_alert_report('.',A,P,C,url,trigger='workflow_dispatch',now=now)
+        with patch.object(reader,'git') as git,patch.object(reader.store,'verified_lane') as history:
+            for event in ('local','push','',None):
+                with self.subTest(event=event), self.assertRaisesRegex(Hold,'alert_trigger_unsupported'):
+                    reader.verified_alert_report('.',A,P,C,url,trigger=event,now=now)
+            git.assert_not_called();history.assert_not_called()
         for r,i,reason in (
             (dict(report,runAt='2026-12-30T07:00:00.000Z'),intake,'alert_report_not_current_run'),
             (report,dict(intake,run_url=url+'4'),'alert_report_not_current_run'),
@@ -141,10 +193,10 @@ Promise.resolve(result).then(()=>{assert.equal(attempts,1);assert.equal(methods,
             (dict(report,fingerprint='wrong'),intake,'alert_report_invalid')):
             with patch.object(reader,'git',return_value=P.encode()+b'\n'),patch.object(reader.store,'verified_lane',return_value=state(r,i)):
                 with self.assertRaisesRegex(Hold,reason):
-                    reader.verified_alert_report('.',A,P,C,url,now=now)
+                    reader.verified_alert_report('.',A,P,C,url,trigger='workflow_dispatch',now=now)
         with patch.object(reader,'git',return_value=A.encode()+b'\n'),patch.object(reader.store,'verified_lane') as history:
             with self.assertRaisesRegex(Hold,'alert_candidate_parent_mismatch'):
-                reader.verified_alert_report('.',A,P,C,url,now=now)
+                reader.verified_alert_report('.',A,P,C,url,trigger='workflow_dispatch',now=now)
             history.assert_not_called()
 
 if __name__=='__main__': unittest.main()

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   watchdog:
     # Keep the exact complement of the hard-disabled candidate route.
-    if: "!(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha)"
+    if: "!(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main')"
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -267,7 +267,7 @@ jobs:
   # HOLD: replacing watchdog also suppresses all three existing issue alerts.
   # Preserve legacy alert continuity before changing either route's hard gate.
   receipt-only:
-    if: false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha
+    if: false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -280,6 +280,22 @@ jobs:
       anchor: ${{ steps.candidate.outputs.anchor }}
       prior: ${{ steps.candidate.outputs.prior }}
     steps:
+      - name: Require exact reviewed SHA before checkout or source execution
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed source SHA required; no legacy fallback'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '41 * * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
       - name: Checkout exact approved canonical commit without stored credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -289,6 +305,8 @@ jobs:
         id: reader
         env:
           CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
           ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
           ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
           ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
@@ -306,7 +324,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: exact canonical commit required'; exit 1; }
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           for lane in CAP CRITICAL FEDERAL EVIDENCE SENTINEL; do
             pin="ANCHOR_$lane"
             [[ "${!pin}" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: five independent anchors required'; exit 1; }
@@ -347,6 +365,7 @@ jobs:
       - name: Run each verified Sentinel producer once (read-only intake token, public methods)
         id: producers
         env:
+          EVENT_NAME: ${{ github.event_name }}
           READ_ONLY_INTAKE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHADOW: ${{ steps.reader.outputs.shadow }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -366,10 +385,11 @@ jobs:
             return fetch(url,opts);
           };
           (async()=>{
+            if(!['schedule','workflow_dispatch'].includes(process.env.EVENT_NAME)) throw Error('unsupported_sentinel_event');
             const result=await prepareOutputs({
               workspace:path.join(process.env.SHADOW,'workspace'),now:Date.now(),
               verifySource:()=>verifyPublishedMethods(),fetchImpl:readOnlyFetch,
-              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:'workflow_dispatch',runUrl:process.env.RUN_URL,persistFreshWatchdog:true
+              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:process.env.EVENT_NAME,runUrl:process.env.RUN_URL,persistFreshWatchdog:true
             });
             // Unknown sources are not zero. The candidate preserves the
             // partial receipt; any downstream alert semantics remain HOLD.
@@ -408,6 +428,9 @@ jobs:
           exit 1
       - name: Recheck policy and owner pins before any future token issuance
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
@@ -422,7 +445,10 @@ jobs:
           ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
           ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
           PYTHONPATH: scripts
+        shell: bash
         run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           python3 - <<'PYCODE'
           import json,os
           from cap_receipt_pilot import require
@@ -449,6 +475,9 @@ jobs:
       - name: Verify token scope and promote exact candidate (future only)
         id: promote
         env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
           SENTINEL_TOKEN: ${{ steps.app_token.outputs.token }}
           ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
           ACTUAL_SLUG: ${{ steps.app_token.outputs.app-slug }}
@@ -470,7 +499,10 @@ jobs:
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           PYTHONPATH: scripts
+        shell: bash
         run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           python3 - <<'PYCODE'
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env
@@ -524,13 +556,29 @@ jobs:
   # No promotion credentials or workspace/artifact transfer to issue maintenance.
   receipt-alert-continuity:
     needs: receipt-only
-    if: ${{ !cancelled() && false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha && needs.receipt-only.outputs.remote_persisted == 'true' }}
+    if: ${{ !cancelled() && false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && needs.receipt-only.outputs.remote_persisted == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
       contents: read
       issues: write
     steps:
+      - name: Require exact reviewed SHA before checkout or source execution
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed source SHA required; no legacy fallback'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '41 * * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
       - name: Checkout exact approved source without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -540,6 +588,9 @@ jobs:
         id: receipt
         env:
           CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
           ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
           PINNED_ANCHOR: ${{ needs.receipt-only.outputs.anchor }}
           PRIOR: ${{ needs.receipt-only.outputs.prior }}
@@ -553,7 +604,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || exit 1
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
           [[ "$ANCHOR" =~ ^[a-f0-9]{40}$ && "$ANCHOR" == "$PINNED_ANCHOR" && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]] || exit 1
           local_read=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-alert.XXXXXXXX")
           printf 'work=%s\n' "$local_read" >> "$GITHUB_OUTPUT"
@@ -567,7 +618,7 @@ jobs:
           from sentinel_receipt_reader import verified_alert_report
           local=Path(os.environ['LOCAL_READ'])
           raw=verified_alert_report(str(local/'git'),os.environ['ANCHOR'],os.environ['PRIOR'],
-                                    os.environ['CANDIDATE'],os.environ['RUN_URL'])
+                                    os.environ['CANDIDATE'],os.environ['RUN_URL'],trigger=os.environ['EVENT_NAME'])
           with (local/'report.json').open('xb') as out: out.write(raw)
           PYCODE
       - name: Maintain existing watchdog alert from exact promoted receipt
