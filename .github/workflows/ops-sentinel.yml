@@ -274,6 +274,11 @@ jobs:
       contents: read
       issues: read
     environment: hl-sentinel-protected-promotion
+    outputs:
+      remote_persisted: ${{ steps.promote.outputs.remote_persisted }}
+      candidate: ${{ steps.candidate.outputs.candidate }}
+      anchor: ${{ steps.candidate.outputs.anchor }}
+      prior: ${{ steps.candidate.outputs.prior }}
     steps:
       - name: Checkout exact approved canonical commit without stored credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -364,7 +369,7 @@ jobs:
             const result=await prepareOutputs({
               workspace:path.join(process.env.SHADOW,'workspace'),now:Date.now(),
               verifySource:()=>verifyPublishedMethods(),fetchImpl:readOnlyFetch,
-              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:'workflow_dispatch',runUrl:process.env.RUN_URL
+              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:'workflow_dispatch',runUrl:process.env.RUN_URL,persistFreshWatchdog:true
             });
             // Unknown sources are not zero. The candidate preserves the
             // partial receipt; any downstream alert semantics remain HOLD.
@@ -393,6 +398,8 @@ jobs:
           intake=store.parse(store._workspace_file(root/'sentinel',store.INTAKE))
           with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
               out.write('candidate='+candidate+'\n')
+              out.write('anchor='+pins['anchors']['sentinel']+'\n')
+              out.write('prior='+pins['heads']['sentinel']+'\n')
               out.write('intake_complete='+str(intake['complete']).lower()+'\n')
           PYCODE
       - name: HOLD before remote promotion until alert continuity is independently accepted
@@ -440,6 +447,7 @@ jobs:
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote exact candidate (future only)
+        id: promote
         env:
           SENTINEL_TOKEN: ${{ steps.app_token.outputs.token }}
           ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
@@ -495,6 +503,8 @@ jobs:
                               pins['heads']['sentinel'],os.environ['CANDIDATE'],os.environ['SENTINEL_TOKEN'])
           require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
                   'sentinel_candidate_readback_missing')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('remote_persisted=true\n')
           print(json.dumps(result))
           PYCODE
       - name: Preserve visible incomplete-intake status after verified persistence
@@ -509,3 +519,91 @@ jobs:
         shell: bash
         run: |
           if [[ "$SHADOW" == "$RUNNER_TEMP"/hl-sentinel-cutover.* ]]; then rm -rf -- "$SHADOW"; fi
+
+  # Future only. The promotion HOLD above is deliberately retained.
+  # No promotion credentials or workspace/artifact transfer to issue maintenance.
+  receipt-alert-continuity:
+    needs: receipt-only
+    if: ${{ !cancelled() && false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha && needs.receipt-only.outputs.remote_persisted == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout exact approved source without credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact promoted current-run watchdog receipt
+        id: receipt
+        env:
+          CANONICAL: ${{ github.sha }}
+          ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          PINNED_ANCHOR: ${{ needs.receipt-only.outputs.anchor }}
+          PRIOR: ${{ needs.receipt-only.outputs.prior }}
+          CANDIDATE: ${{ needs.receipt-only.outputs.candidate }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PYTHONPATH: scripts
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || exit 1
+          [[ "$ANCHOR" =~ ^[a-f0-9]{40}$ && "$ANCHOR" == "$PINNED_ANCHOR" && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          local_read=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-alert.XXXXXXXX")
+          printf 'work=%s\n' "$local_read" >> "$GITHUB_OUTPUT"
+          export LOCAL_READ="$local_read"
+          git init --bare -q "$local_read/git"
+          git -C "$local_read/git" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/sentinel
+          [[ "$(git -C "$local_read/git" rev-parse FETCH_HEAD)" == "$CANDIDATE" ]] || { echo 'HOLD: Sentinel receipt head changed before alerts'; exit 1; }
+          python3 - <<'PYCODE'
+          import os
+          from pathlib import Path
+          from sentinel_receipt_reader import verified_alert_report
+          local=Path(os.environ['LOCAL_READ'])
+          raw=verified_alert_report(str(local/'git'),os.environ['ANCHOR'],os.environ['PRIOR'],
+                                    os.environ['CANDIDATE'],os.environ['RUN_URL'])
+          with (local/'report.json').open('xb') as out: out.write(raw)
+          PYCODE
+      - name: Maintain existing watchdog alert from exact promoted receipt
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          REPORT_WORK: ${{ steps.receipt.outputs.work }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path'),fs=require('node:fs');
+            const file=path.join(process.env.REPORT_WORK,'report.json');
+            const { maintainWatchdogAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            const report=JSON.parse(fs.readFileSync(file,'utf8'));
+            await maintainWatchdogAlert({github,context,report,receiptUrl:'https://github.com/Lesterhau/humanity-loop/blob/receipts/sentinel/runtime/ops-sentinel/latest.json'});
+      - name: Maintain existing public contributor response SLA alert (one check)
+        continue-on-error: true
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path');
+            const { maintainContributorSlaAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            await maintainContributorSlaAlert({github,context,core});
+      - name: Maintain existing public Waystation reply alert (one check)
+        continue-on-error: true
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path');
+            const { maintainWaystationAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            await maintainWaystationAlert({github,context,core});
+      - name: Remove only local alert receipt workspace
+        if: always()
+        env:
+          WORK: ${{ steps.receipt.outputs.work }}
+        shell: bash
+        run: |
+          if [[ "$WORK" == "$RUNNER_TEMP"/hl-sentinel-alert.* ]]; then rm -rf -- "$WORK"; fi

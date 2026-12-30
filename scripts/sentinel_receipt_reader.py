@@ -124,3 +124,29 @@ def prepare_writer(repo,canonical,anchors,heads,workspace):
     except FileExistsError:
         raise store.Hold('sentinel_candidate_already_attempted') from None
     return store.prepare_lane(repo,'sentinel',anchor,head,root)
+
+
+def verified_alert_report(repo,anchor,prior,candidate,run_url,*,now=None):
+    """Read the exact promoted current-run watchdog report, not a new scan.
+    The caller pins the observed receipt head to candidate before invoking.
+    """
+    require(all(type(pin) is str and SHA.fullmatch(pin) for pin in (anchor,prior,candidate))
+            and prior!=candidate,'immutable_alert_pins_required')
+    require(git(repo,'show','-s','--format=%P',candidate).decode().split()==[prior],
+            'alert_candidate_parent_mismatch')
+    state=store.verified_lane(repo,'sentinel',anchor,candidate)
+    raw=state[store.latest_path('sentinel')]
+    report=store.parse(raw)
+    intake=store.parse(state[store.INTAKE])
+    require(intake['trigger']=='workflow_dispatch' and intake['run_url']==run_url and
+            isinstance(run_url,str) and report['runAt']==intake['checked_at'],
+            'alert_report_not_current_run')
+    # A delayed/retried alert job must never close an issue from an old run.
+    from datetime import datetime,timedelta,timezone
+    now=now or datetime.now(timezone.utc)
+    require(timedelta(0)<=now-store.stamp(report['runAt'])<=timedelta(minutes=30),
+            'alert_report_stale')
+    require(report.get('schemaVersion')==1 and isinstance(report.get('fingerprint'),str) and
+            len(report['fingerprint'])==12 and all(c in '0123456789abcdef' for c in report['fingerprint']) and
+            isinstance(report.get('limitation'),str),'alert_report_invalid')
+    return raw

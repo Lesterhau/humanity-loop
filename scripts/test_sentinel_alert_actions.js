@@ -20,8 +20,8 @@ function fixture({items=[], createError=null, listError=null}={}) {
     calls.push(['list',args]); if(listError)throw listError; return items;
   }};
   const context={repo:{owner:'owner',repo:'repo'}};
-  const run=(status='warning',fingerprint='new')=>maintainWatchdogAlert({
-    github,context,report:{status,fingerprint,checks:[],runAt:'2026-12-30T00:00:00Z',limitation:'fixture'},log:()=>{}
+  const run=(status='warning',fingerprint='new',receiptUrl)=>maintainWatchdogAlert({
+    github,context,receiptUrl,report:{status,fingerprint,checks:[],runAt:'2026-12-30T00:00:00Z',limitation:'fixture'},log:()=>{}
   });
   return {calls,run};
 }
@@ -135,4 +135,18 @@ test('Waystation HTTP, missing body, excess bytes, invalid JSON/shape never impl
   for(const [payload,options,error] of [['x',{status:503},/http_503/],['',{missingBody:true},/body_missing/],['x'.repeat(65537),{},/body_too_large/],['x',{},/json_invalid/],['{}',{},/shape_unknown/]]){
     const f=transport({items:[item(WAY_TITLE)]});await assert.rejects(maintainWaystationAlert({...f.opts,fetchImpl:fakeFetch(f,payload,options)}),error);assert.deepEqual(records(f),[]);
   }
+});
+
+test('only future route refreshes a stable receipt link once without claiming health changed',async()=>{
+  const url='https://github.com/Lesterhau/humanity-loop/blob/receipts/sentinel/runtime/ops-sentinel/latest.json';
+  const same='<!-- sentinel:new -->';
+  const f=fixture({items:[issue('open',same)]});
+  await f.run('warning','new',url);
+  assert.deepEqual(names(f),['list','update','comment']);
+  assert.match(f.calls[1][1].body,/receipts\/sentinel/);
+  assert.match(f.calls[2][1].body,/receipt location changed/);
+  const g=fixture({items:[issue('open',same+' '+url)]});
+  await g.run('warning','new',url);assert.deepEqual(names(g),['list']);
+  const legacy=fixture({items:[issue('open',same)]});
+  await legacy.run('warning','new');assert.deepEqual(names(legacy),['list']);
 });

@@ -65,7 +65,7 @@ jobs:
       - name: Validate one fixed producer invocation per receipt lane (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_writer_execution.py -v
       - name: Verify hard-disabled future manual writer wiring (offline only)
-        run: python3 -m unittest scripts/test_future_receipt_workflows.py scripts/test_future_sentinel_workflow.py -v
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_future_receipt_workflows.py scripts/test_future_sentinel_workflow.py -v
       - name: Verify private checkpoint custody and evidence queue overflow (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_verify_receipt_checkpoint.py scripts/test_evidence_integrity_backup.py -v
       - name: Checkout exact historical public receipt seed (no credentials)

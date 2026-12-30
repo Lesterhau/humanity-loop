@@ -210,3 +210,16 @@ test("Federal and Critical Guidance failure counts must match source failure arr
     assert.equal(s.evaluate(NOW,fixture({[path]:{...base,failuresCount:1,failures:one}})).status,"warning");
   }
 });
+
+test("future receipt-only producer may preserve the exact same-day report without changing legacy dedupe", () => {
+  const fs=require("node:fs"), os=require("node:os"), path=require("node:path");
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"hl-sentinel-fresh-"));
+  const output=path.join(dir,"latest.json");
+  const first=s.evaluate(NOW,fixture()), sameDay=s.evaluate(NOW+60000,fixture());
+  try {
+    assert.equal(s.persistReport(first,output),true);
+    assert.equal(s.persistReport(sameDay,output),false);
+    assert.equal(s.persistReport(sameDay,output,{force:true}),true);
+    assert.deepEqual(JSON.parse(fs.readFileSync(output,"utf8")),sameDay);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});

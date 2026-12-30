@@ -3,14 +3,14 @@
 // Caller owns receipt generation/persistence; this function never re-evaluates.
 const { alertBody, ALERT_TITLE } = require('./ops_sentinel.js');
 
-async function maintainWatchdogAlert({github, context, report: r, log = console.log}) {
+async function maintainWatchdogAlert({github, context, report: r, receiptUrl, log = console.log}) {
   const { owner, repo } = context.repo;
   const all = await github.paginate(github.rest.issues.listForRepo, {
     owner, repo, state: 'all', per_page: 100, sort: 'created', direction: 'desc'
   });
   const issue = all.find(i => i.title === ALERT_TITLE && !i.pull_request);
   const unhealthy = ['warning', 'critical'].includes(r.status);
-  const body = alertBody(r);
+  const body = alertBody(r, receiptUrl);
   const marker = '<!-- sentinel:' + r.fingerprint + ' -->';
   if (unhealthy && !issue) {
     try {
@@ -25,10 +25,10 @@ async function maintainWatchdogAlert({github, context, report: r, log = console.
       await github.rest.issues.update({owner, repo, issue_number: issue.number, state: 'open', body});
       await github.rest.issues.createComment({owner, repo, issue_number: issue.number,
         body: 'A new abnormal condition was independently observed. See updated checklist. No production job was modified.'});
-    } else if (!(issue.body || '').includes(marker)) {
+    } else if (!(issue.body || '').includes(marker) || (receiptUrl && !(issue.body || '').includes(receiptUrl))) {
       await github.rest.issues.update({owner, repo, issue_number: issue.number, body});
       await github.rest.issues.createComment({owner, repo, issue_number: issue.number,
-        body: 'The monitored health state changed. Review the latest issue description. No production job was modified.'});
+        body: (issue.body || '').includes(marker) ? 'The saved watchdog receipt location changed. Review the latest issue description. No production job was modified.' : 'The monitored health state changed. Review the latest issue description. No production job was modified.'});
     }
   } else if (!unhealthy && issue && issue.state === 'open') {
     await github.rest.issues.createComment({owner, repo, issue_number: issue.number,

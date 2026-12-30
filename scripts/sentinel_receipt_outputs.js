@@ -22,12 +22,12 @@ function file(root,name,optional=false){
   if(!fs.statSync(p).isFile())throw Error('unsafe_workspace_file');
   return p;
 }
-async function prepareOutputs({workspace,now,verifySource,fetchImpl,token='',trigger='local',runUrl=null}={}){
+async function prepareOutputs({workspace,now,verifySource,fetchImpl,token='',trigger='local',runUrl=null,persistFreshWatchdog=false}={}){
   // The future caller supplies one instant and both adapters. Tests must
   // never fall through to live defaults of the underlying producers. token
   // is an optional read-only intake credential, never a promotion credential.
   if(!Number.isSafeInteger(now)||now<0||typeof verifySource!=='function'||typeof fetchImpl!=='function'||
-     !['schedule','workflow_dispatch','local'].includes(trigger)||typeof token!=='string'||
+     !['schedule','workflow_dispatch','local'].includes(trigger)||typeof token!=='string'||typeof persistFreshWatchdog!=='boolean'||
      !(runUrl===null||(typeof runUrl==='string'&&/^https:\/\/github\.com\/Lesterhau\/humanity-loop\/actions\/runs\/\d+$/.test(runUrl))))
     throw Error('explicit_sentinel_producer_inputs_required');
   const base=path.resolve(workspace);
@@ -79,7 +79,7 @@ async function prepareOutputs({workspace,now,verifySource,fetchImpl,token='',tri
   fs.closeSync(fs.openSync(path.join(writer,START),'wx',0o600));
   const reciprocalResult=await reciprocal.main(new Date(now),canonical,verifySource,writer);
   const report=sentinel.evaluateVerified(now,canonical,verified);
-  const watchdogChanged=sentinel.persistReport(report,watchdogFile);
+  const watchdogChanged=sentinel.persistReport(report,watchdogFile,{force:persistFreshWatchdog});
   const receipt=await intake.snapshot({fetchImpl,now,token,previous:oldIntake?intake.readPrevious(oldIntake):null,
                                       trigger,runUrl});
   intake.writeReceipt(receipt,path.join(writer,OUTPUTS[2]));

@@ -141,7 +141,7 @@ function evaluateVerified(nowMs, canonicalRoot, verifiedRoot) {
     return readJSON(real);
   });
 }
-function alertBody(r) {
+function alertBody(r, receiptUrl = ROOT + "/blob/main/runtime/ops-sentinel/latest.json") {
   const broken = r.checks.filter(c => ["critical", "warning"].includes(c.status));
   const lines = [
     "## Something needs attention", "",
@@ -150,7 +150,7 @@ function alertBody(r) {
     ...broken.map(c => "- **" + c.name + "**: " + c.detail + " (" + c.path + ")"),
     "", "## What to do (no coding required)", "",
     "1. Open [GitHub Actions](" + ROOT + "/actions) and look for any red X beside the CAP, Federal, Critical, or Ops Sentinel runs.",
-    "2. Open [the latest saved watchdog report](" + ROOT + "/blob/main/runtime/ops-sentinel/latest.json).",
+    "2. Open [the latest saved watchdog report](" + receiptUrl + ").",
     "3. If a worker heartbeat is missing, check the ChatGPT hourly worker's recent task runs. Do not assume it is dead from this warning alone.",
     "4. Ask a maintainer to examine the named failure and verify any repair before closing this issue.",
     "5. Do **not** automatically disable jobs, send emails, spend money, restart Foundry, or create a second worker.", "",
@@ -160,13 +160,13 @@ function alertBody(r) {
   ];
   return lines.join("\n");
 }
-function persistReport(r, path = "runtime/ops-sentinel/latest.json") {
+function persistReport(r, path = "runtime/ops-sentinel/latest.json", {force = false} = {}) {
   let old;
   try { old = readJSON(path); } catch (_) { /* first run */ }
   // An unreadable or incomplete old receipt is not evidence of a completed check.
   // Never let a malformed prior file block the other steps of this watchdog job.
   const oldTime = typeof old?.runAt === "string" ? Date.parse(old.runAt) : NaN;
-  if (old?.schemaVersion === 1 && Number.isFinite(oldTime) &&
+  if (!force && old?.schemaVersion === 1 && Number.isFinite(oldTime) &&
       old.runAt === new Date(oldTime).toISOString() && oldTime <= Date.parse(r.runAt) &&
       old.runAt.slice(0, 10) === r.runAt.slice(0, 10) &&
       old.fingerprint === r.fingerprint && old.status === r.status &&

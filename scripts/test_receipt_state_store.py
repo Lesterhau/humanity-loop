@@ -259,7 +259,7 @@ process.stdout.write(JSON.stringify(s.evaluateVerified(now,process.argv[3],proce
             self.assertEqual(healthy['status'],'healthy')
             self.assertEqual([x['status'] for x in healthy['checks']],['ok']*5)
             # Future reusable reader/writer path, no active workflow or remote.
-            from sentinel_receipt_reader import hydrate_reader,prepare_writer
+            from sentinel_receipt_reader import hydrate_reader,prepare_writer,verified_alert_report
             future=root/'future-verified'
             allheads={**heads,'sentinel':anchors['sentinel']}
             before=git(repo,'for-each-ref','--format=%(objectname) %(refname)')
@@ -276,7 +276,7 @@ process.stdout.write(JSON.stringify(s.evaluateVerified(now,process.argv[3],proce
             js=Path(__file__).with_name('sentinel_receipt_outputs.js').resolve()
             cmd="""const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),s=require(process.argv[1]),now=Number(process.argv[3]);
 let reads=0,methods=0;
-const opts={workspace:process.argv[2],now,verifySource:async()=>{methods++;throw Error('offline fixture')},
+const opts={workspace:process.argv[2],now,trigger:'workflow_dispatch',runUrl:'https://github.com/Lesterhau/humanity-loop/actions/runs/123',persistFreshWatchdog:true,verifySource:async()=>{methods++;throw Error('offline fixture')},
 fetchImpl:async(url)=>{reads++;let value;
 if(url.includes('public_status'))value={checked_at:new Date(now).toISOString(),registered_nodes:0,submissions:0,awaiting_review:0,accepted:0,available_tasks:0};
 else if(url.includes('/comments?'))value=[];
@@ -322,6 +322,13 @@ console.log(JSON.stringify(r));})().catch(e=>{console.error(e);process.exitCode=
             verified_writer=store.verified_lane(repo,'sentinel',anchors['sentinel'],candidate)
             self.assertEqual(set(verified_writer),{remaining.SENTINEL,remaining.RECIPROCAL,store.INTAKE})
             self.assertTrue(json.loads(verified_writer[store.INTAKE])['complete'])
+            report=verified_alert_report(repo,anchors['sentinel'],anchors['sentinel'],candidate,
+                'https://github.com/Lesterhau/humanity-loop/actions/runs/123',now=now)
+            self.assertEqual(report,verified_writer[remaining.SENTINEL])
+            self.assertEqual(json.loads(report)['runAt'],json.loads(verified_writer[store.INTAKE])['checked_at'])
+            with self.assertRaisesRegex(Hold,'alert_report_stale'):
+                verified_alert_report(repo,anchors['sentinel'],anchors['sentinel'],candidate,
+                    'https://github.com/Lesterhau/humanity-loop/actions/runs/123',now=now+timedelta(minutes=31))
             for p,raw in verified_writer.items():self.assertEqual((future/'sentinel'/p).read_bytes(),raw)
             self.assertEqual(git(repo,'for-each-ref','--format=%(objectname) %(refname)'),before)
             # Reject a wrong ancestry and prove that the combined watchdog

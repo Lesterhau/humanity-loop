@@ -7,9 +7,10 @@ ROOT=Path(__file__).resolve().parents[1]
 class FutureSentinelWorkflow(unittest.TestCase):
     def setUp(self):
         content=(ROOT/'.github/workflows/ops-sentinel.yml').read_text()
-        self.legacy,self.future=content.split('  receipt-only:\n',1)
+        self.legacy,tail=content.split('  receipt-only:\n',1)
+        self.future,self.alerts=tail.split('  receipt-alert-continuity:\n',1)
         self.shells=[]
-        for block in re.findall(r'^        run: \|\n((?:^          .*\n|^\n)+)',self.future,re.M):
+        for block in re.findall(r'^        run: \|\n((?:^          .*\n|^\n)+)',self.future+'\n'+self.alerts,re.M):
             self.shells.append('\n'.join(line[10:] for line in block.splitlines())+'\n')
 
     def test_hard_disabled_and_legacy_alert_continuity_hold(self):
@@ -78,6 +79,7 @@ const result=vm.runInNewContext(process.argv[1],{
       prepareOutputs:async(opts)=>{
         attempts++; assert.equal(opts.token,'fictional-read-only');
         assert.equal(opts.workspace,'/tmp/fictional/workspace');
+        assert.equal(opts.persistFreshWatchdog,true);
         await opts.verifySource();
         await opts.fetchImpl(gh,valid);
         await opts.fetchImpl(count,valid);
@@ -98,5 +100,51 @@ Promise.resolve(result).then(()=>{assert.equal(attempts,1);assert.equal(methods,
 """
         result=subprocess.run(['node','-e',harness,code],text=True,capture_output=True)
         self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_future_alert_job_hard_disabled_with_distinct_minimum_permission(self):
+        self.assertIn("!cancelled() && false &&",self.alerts)
+        self.assertIn("needs.receipt-only.outputs.remote_persisted == 'true'",self.alerts)
+        self.assertIn("permissions:\n      contents: read\n      issues: write",self.alerts)
+        for forbidden in ('APP_PRIVATE_KEY','SENTINEL_TOKEN','promote_live','prepareOutputs','evaluate','upload-artifact','download-artifact'):
+            self.assertNotIn(forbidden,self.alerts)
+        self.assertEqual(self.alerts.count('await maintainWatchdogAlert('),1)
+        self.assertEqual(self.alerts.count('await maintainContributorSlaAlert('),1)
+        self.assertEqual(self.alerts.count('await maintainWaystationAlert('),1)
+        self.assertEqual(self.alerts.count('continue-on-error: true'),2)
+        self.assertLess(self.future.index("'sentinel_candidate_readback_missing'"),self.future.index("out.write('remote_persisted=true"))
+        self.assertLess(self.future.index("out.write('remote_persisted=true"),self.future.index('Preserve visible incomplete-intake status'))
+        self.assertIn('== "$CANDIDATE"',self.alerts)
+        self.assertIn('verified_alert_report(',self.alerts)
+
+    def test_exact_current_alert_report_requires_valid_lineage_and_freshness(self):
+        import json
+        from datetime import datetime,timezone,timedelta
+        from unittest.mock import patch
+        import sentinel_receipt_reader as reader
+        from cap_receipt_pilot import Hold
+        A,P,C='a'*40,'b'*40,'c'*40
+        t='2026-12-30T08:00:00.000Z'
+        url='https://github.com/Lesterhau/humanity-loop/actions/runs/123'
+        now=datetime(2026,12,30,8,1,tzinfo=timezone.utc)
+        report={'schemaVersion':1,'runAt':t,'fingerprint':'abcdef012345','limitation':'test'}
+        intake={'schemaVersion':1,'trigger':'workflow_dispatch','run_url':url,'checked_at':t}
+        def state(r,i):
+            return {reader.store.latest_path('sentinel'):json.dumps(r).encode(),reader.store.INTAKE:json.dumps(i).encode()}
+        with patch.object(reader,'git',return_value=P.encode()+b'\n'),patch.object(reader.store,'verified_lane',return_value=state(report,intake)):
+            self.assertEqual(reader.verified_alert_report('.',A,P,C,url,now=now),state(report,intake)[reader.store.latest_path('sentinel')])
+            with self.assertRaisesRegex(Hold,'alert_report_stale'):
+                reader.verified_alert_report('.',A,P,C,url,now=now+timedelta(minutes=31))
+        for r,i,reason in (
+            (dict(report,runAt='2026-12-30T07:00:00.000Z'),intake,'alert_report_not_current_run'),
+            (report,dict(intake,run_url=url+'4'),'alert_report_not_current_run'),
+            (report,dict(intake,trigger='schedule'),'alert_report_not_current_run'),
+            (dict(report,fingerprint='wrong'),intake,'alert_report_invalid')):
+            with patch.object(reader,'git',return_value=P.encode()+b'\n'),patch.object(reader.store,'verified_lane',return_value=state(r,i)):
+                with self.assertRaisesRegex(Hold,reason):
+                    reader.verified_alert_report('.',A,P,C,url,now=now)
+        with patch.object(reader,'git',return_value=A.encode()+b'\n'),patch.object(reader.store,'verified_lane') as history:
+            with self.assertRaisesRegex(Hold,'alert_candidate_parent_mismatch'):
+                reader.verified_alert_report('.',A,P,C,url,now=now)
+            history.assert_not_called()
 
 if __name__=='__main__': unittest.main()
