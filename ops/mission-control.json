@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T17:16:31Z",
+  "updated_utc": "2026-12-30T20:43:52Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -55,7 +55,7 @@
       "independent_volunteer_required": false,
       "blocked_on": "Need two distinct owner-independent, zero-new-cash case cycles with verified outside source dispositions; five historical WIN records do not prove operational repeatability.",
       "next_steps": [
-        "Retain existing issue #60 Maryland MHEC FAFSA (event-only, report provider-accepted but delivery unconfirmed) and MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. Claude Code owns the Dec 31 HERR checkpoint; use its receipt before any fallback. MHEC replaces OT-003 Texas WIC on stronger current actionable evidence; WIC and Montana SNAP remain event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
+        "Retain existing issue #60 Maryland MHEC FAFSA (event-only, report provider-accepted but delivery unconfirmed) and MAIL-001 New York HERR (acknowledged; no correction verified) as the two focus slots. The Director owns the existing Dec 31 HERR checkpoint if Claude Code has not already supplied its receipt; read the shared handoff first. MHEC replaces OT-003 Texas WIC on stronger current actionable evidence; WIC and Montana SNAP remain event-only outside WIP; LUMS OT-013 closed unsuccessfully. No routine repeat checks or outreach.",
         "For every case log evidence snapshot, reviewed permitted action, live external disposition, human/independent source check, and cycle time.",
         "Re-use existing hourly coordinator for scheduling; do not require new volunteers or Ollama on a memory-constrained laptop."
       ],
@@ -294,11 +294,11 @@
       "status": "parked_event_only",
       "source_url": "https://www.ny.gov/services/apply-heating-equipment-repair-or-replacement",
       "next_due_utc": null,
-      "next_action": "Await Claude Code's existing Dec 31 checkpoint or material new official evidence. Reuse its receipt rather than repeat checks. Independently verify state HERR and county page/PDF separately within the existing case; no duplicate contact, no eligibility or G2 claim.",
+      "next_action": "At the existing Dec 31 checkpoint, the Director reads the shared handoff first and executes once only if Claude Code has not already supplied the receipt; earlier material official evidence remains a trigger. Reuse any completed receipt rather than repeat checks. Independently verify state HERR and county page/PDF separately within the existing case; no duplicate contact, no eligibility or G2 claim.",
       "last_contact_utc": "2026-12-24T20:20:01Z",
       "contact_limit_exhausted": true,
       "do_not_count_as_win": true,
-      "notes": "Existing MAIL-001 was owner-approved and sent once on Dec 24; program office acknowledged at 21:14:58Z and indicated it would request an update. Dec 26 state and county artifacts remain inconsistent; independent final disposition unverified. Evidence: https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8047782834 and https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862. Retain Montana as event-only outside WIP; no new case, contact, schedule or credit. The existing Claude-owned checkpoint is a planned disposition trigger, not a second selector deadline.",
+      "notes": "Existing MAIL-001 was owner-approved and sent once on Dec 24; program office acknowledged at 21:14:58Z and indicated it would request an update. Dec 26 state and county artifacts remain inconsistent; independent final disposition unverified. Evidence: https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8047782834 and https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862. Retain Montana as event-only outside WIP; no new case, contact, schedule or credit. The existing Dec 31 checkpoint is a planned disposition trigger, not a second selector deadline; the Director covers it if Claude Code is dormant.",
       "reopen_trigger": "substantive_agency_response_or_planned_disposition",
       "last_check_receipt": "https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8079848862"
     }
@@ -309,7 +309,7 @@
     "secondary_metric": "completed legitimate source checks and verified external actions, each distinct from outcomes",
     "priority_order": [
       "Urgent safety/incident or substantive institutional reply with directly relevant evidence",
-      "Event-triggered #60 Maryland MHEC FAFSA or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or their recorded planned disposition; for HERR reuse Claude Code's receipt first. WIC or Montana may reopen only with a material trigger and a WIP replacement.",
+      "Event-triggered #60 Maryland MHEC FAFSA or MAIL-001 HERR source check after substantive agency response, materially changed official publication, or their recorded planned disposition; for HERR read the shared handoff first and reuse any completed receipt, otherwise the Director handles the existing Dec 31 checkpoint once. WIC or Montana may reopen only with a material trigger and a WIP replacement.",
       "Within WIP=2, resolve a documented bottleneck in repeatable zero-cost discovery→verification→permitted action→external disposition, with executable or outcome receipt",
       "Only if no due case and a clearly superior official-source opportunity is proven: replace one focus case with explanation and maintain WIP=2"
     ],
