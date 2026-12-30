@@ -36,5 +36,41 @@ class PsychologicalMaintenanceCapacityTests(unittest.TestCase):
             model(1000, [Tier("bad", .1, -1, 0, 0)])
 
 
+    def test_nonnumeric_and_nonfinite_model_scalars_rejected(self):
+        for invalid in (float("nan"), float("inf"), float("-inf"), "1000", True, 10**1000):
+            with self.subTest(value=type(invalid).__name__, field="population"):
+                with self.assertRaises(ValueError):
+                    model(invalid, DEFAULT_SCENARIOS["base"])
+            with self.subTest(value=type(invalid).__name__, field="hours"):
+                with self.assertRaises(ValueError):
+                    model(1000, DEFAULT_SCENARIOS["base"], invalid)
+
+    def test_nonnumeric_and_nonfinite_tier_fields_rejected(self):
+        for index in range(4):
+            for invalid in (float("nan"), float("inf"), float("-inf"), "1", True):
+                inputs = [0.1, 10.0, 1.0, 1.0]
+                inputs[index] = invalid
+                with self.subTest(field=index, value=invalid):
+                    with self.assertRaises(ValueError):
+                        model(1000, [Tier("bad", *inputs)])
+
+    def test_single_use_iterable_preserves_all_validated_tiers(self):
+        expected = model(1000, DEFAULT_SCENARIOS["base"])
+        self.assertEqual(model(1000, iter(DEFAULT_SCENARIOS["base"])), expected)
+        with self.assertRaises(ValueError):
+            model(1000, iter([Tier("a", .7, 1, 0, 0), Tier("b", .5, 1, 0, 0)]))
+
+    def test_finite_inputs_that_overflow_computed_capacity_rejected(self):
+        with self.assertRaises(ValueError):
+            model(1e308, [Tier("overflow", .5, 10.0, 1.0, 1.0)])
+        with self.assertRaises(ValueError):
+            model(1000, [Tier("overflow", .5, 1.0, 1.0, 1.0)], 5e-324)
+        with self.assertRaises(ValueError):
+            model(1.0, [
+                Tier("a", .5, 1.7e308, 1e308, 1e308),
+                Tier("b", .5, 1.7e308, 1e308, 1e308),
+            ], .1)
+
+
 if __name__ == "__main__":
     unittest.main()

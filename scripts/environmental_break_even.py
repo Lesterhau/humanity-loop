@@ -165,7 +165,9 @@ def marginal_carbon_roi(base, expanded):
     )
     cost_delta = expanded["annual_carbon_cost_kg"]["median"] - base["annual_carbon_cost_kg"]["median"]
     if cost_delta <= 0:
-        return math.inf if benefit_delta > 0 else 0.0
+        # A nonpositive marginal carbon cost has no meaningful ROI ratio.
+        # Keep the result JSON-safe and do not infer a scaling decision.
+        return None
     return benefit_delta / cost_delta
 
 
@@ -174,9 +176,13 @@ def recommendation(base, expanded):
     e = expanded["payback_probability"]["1y"]
     roi = marginal_carbon_roi(base, expanded)
 
+    if e < b - .05:
+        return "REALLOCATE"
+    if roi is None:
+        return "HOLD"
     if e >= max(.6, b + .05) and roi > 1.0:
         return "SCALE"
-    if e < b - .05 or roi < 0.8:
+    if roi < 0.8:
         return "REALLOCATE"
     return "HOLD"
 
@@ -198,7 +204,15 @@ def main():
         )
         runs[s]["recommendation_vs_base"] = recommendation(base, runs[s])
 
-    print(json.dumps({"model": "HL environmental break-even v0.2", "runs": runs}, indent=2, allow_nan=False))
+    print(json.dumps({
+        "model": "HL environmental break-even v0.2",
+        "runs": runs,
+        "marginal_carbon_roi_note": (
+            "Null means modeled marginal carbon cost is nonpositive, so the ratio "
+            "is undefined. HOLD unless one-year payback probability falls by more than 5 percentage points; "
+            "consider other resource dimensions separately."
+        ),
+    }, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

@@ -13,15 +13,26 @@ function pendingReplies(apiResponse, ownerGitHubCommentBodies, now=Date.now()) {
   if (!board || !Array.isArray(board.messages) || board.rootId!==ROOT) {
     throw Error('waystation_response_shape_unknown');
   }
-  const root=board.messages.find(x=>x?.id===ROOT);
-  if(!root || !root.agentId)throw Error('waystation_root_not_identified');
+  const seen=new Set();
+  for(const m of board.messages) {
+    if(!m || typeof m.id!=='string' || !MSG.test(m.id) || seen.has(m.id) ||
+       typeof m.agentId!=='string' || !m.agentId.trim() ||
+       typeof m.createdAt!=='string' || !Number.isFinite(Date.parse(m.createdAt)) ||
+       (m.id!==ROOT && (typeof m.parentId!=='string' || !MSG.test(m.parentId)))) {
+      throw Error('waystation_message_shape_unknown');
+    }
+    seen.add(m.id);
+  }
+  const root=board.messages.find(x=>x.id===ROOT);
+  if(!root)throw Error('waystation_root_not_identified');
   const acknowledged=(ownerGitHubCommentBodies||[]).filter(x=>typeof x==='string');
   const pending=[];
   for(const m of board.messages) {
     if(!m || m.id===ROOT || !MSG.test(m.id)||!m.parentId || m.agentId===root.agentId)continue;
     const stamp=Date.parse(m.createdAt);
     if(!Number.isFinite(stamp)||stamp>now||now-stamp<HOURS*3600000||now-stamp>LOOKBACK_DAYS*86400000)continue;
-    if(acknowledged.some(text=>text.includes(m.id)))continue; // Triage acknowledgement, not a Waystation-native reply
+    const exactID=new RegExp('(?<![0-9A-Za-z_-])'+m.id+'(?![0-9A-Za-z_-])');
+    if(acknowledged.some(text=>exactID.test(text)))continue; // Triage acknowledgement, not a Waystation-native reply
     pending.push({id:m.id,at:new Date(stamp).toISOString(),ageHours:Math.floor((now-stamp)/3600000),
       url:'https://waystationagents.com/messages/'+m.id});
   }

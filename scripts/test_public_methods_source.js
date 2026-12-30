@@ -61,3 +61,58 @@ test('public non-200 responses do not create a verified source',async()=>{
 test('changed external file cannot be treated as approved',async()=>{
  await assert.rejects(m.verifyPublishedMethods(mockGet(content)),/mismatch/);
 });
+
+test('slow but continuously active response cannot delay the watchdog beyond the wall deadline',async()=>{
+ let destroyed=0,interval,finish;
+ const request=(url,opts,handler)=>{
+  const req=new EventEmitter();
+  req.setTimeout=()=>{}; // every chunk would keep the socket active
+  req.destroy=()=>{destroyed++;clearInterval(interval);clearTimeout(finish);};
+  process.nextTick(()=>{
+   const response=new PassThrough();response.statusCode=200;
+   handler(response);
+   interval=setInterval(()=>response.write('x'),2);
+   finish=setTimeout(()=>{clearInterval(interval);response.end('late');},80);
+  });
+  return req;
+ };
+ try {
+  await assert.rejects(m.readText(request,20),/timed out/);
+  assert.equal(destroyed,1);
+ } finally {clearInterval(interval);clearTimeout(finish);}
+});
+
+test('premature response close rejects rather than leaving the optional fetch pending',async()=>{
+ const request=(url,opts,handler)=>{
+  const req=new EventEmitter();req.setTimeout=()=>{};req.destroy=()=>{};
+  process.nextTick(()=>{
+   const response=new PassThrough();response.statusCode=200;
+   handler(response);response.write('partial');response.destroy();
+  });
+  return req;
+ };
+ let timer;
+ try {
+  await assert.rejects(Promise.race([m.readText(request,200),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('unresolved response')),75);})]),/interrupted/);
+ } finally {clearTimeout(timer);}
+});
+
+test('noncanonical UTF-8 bytes cannot be transformed into verified text',async()=>{
+ await assert.rejects(m.readText(mockGet(Buffer.from([0x63,0xc0,0xaf]))),/Invalid UTF-8/);
+});
+
+test('oversize streaming body is rejected and its request is stopped',async()=>{
+ await assert.rejects(m.readText(mockGet(Buffer.alloc(m.MAX_BYTES+1))),/exceeds 32KiB/);
+});
+
+test('request without any response is stopped by the same wall deadline',async()=>{
+ let stopped=false;
+ const request=()=>{const req=new EventEmitter();req.destroy=()=>{stopped=true;};return req;};
+ let timer;
+ try {
+  await assert.rejects(Promise.race([m.readText(request,10),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('unresolved request')),75);})]),/timed out/);
+  assert.equal(stopped,true);
+ } finally {clearTimeout(timer);}
+});

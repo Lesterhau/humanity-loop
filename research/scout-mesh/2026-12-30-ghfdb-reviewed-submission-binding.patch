@@ -1,0 +1,211 @@
+--- a/project/review/views.py
++++ b/project/review/views.py
+@@ -215,7 +215,7 @@
+ 
+         uploaded_file = form.cleaned_data["file"]
+         content = uploaded_file.read()
+-        SubmittedFile.objects.create(
++        submission = SubmittedFile.objects.create(
+             review=review,
+             file=ContentFile(content, name=uploaded_file.name),
+             submitted_by=request.user,
+@@ -231,7 +231,9 @@
+             )
+         report = build_report(outcome)
+         return self.render_to_response(
+-            self.get_context_data(form=GHFDBImportForm(), report=report)
++            self.get_context_data(
++                form=GHFDBImportForm(), report=report, submission=submission
++            )
+         )
+ 
+ 
+@@ -262,7 +264,8 @@
+     transaction. The assessment's own state is the idempotency key: a
+     confirmation for an assessment that has already moved past ``DESCRIBED``
+-    or ``CHANGES_REQUESTED`` is a no-op redirect, which covers both a
+-    doubled submission and a report that has gone stale.
++    or ``CHANGES_REQUESTED`` is a no-op redirect for a
++    doubled submission. A confirmation must additionally name the current
++    submission that produced its report.
+     """
+ 
+     model = Review
+@@ -280,7 +283,9 @@
+             return redirect(review.dataset.get_absolute_url())
+ 
+         submission = review.current
+-        if submission is None:
++        if submission is None or request.POST.getlist("submission_id") != [
++            str(submission.pk)
++        ]:
+             return redirect("review-upload", pk=review.pk)
+ 
+         outcome = import_ghfdb_template(
+--- a/project/review/templates/review/upload_report.html
++++ b/project/review/templates/review/upload_report.html
+@@ -48,6 +48,7 @@
+     <form method="post"
+           action="{% url 'review-confirm' pk=review.pk %}">
+       {% csrf_token %}
++      <input type="hidden" name="submission_id" value="{{ submission.pk }}" />
+       <c-button type="submit"
+                 text="{% trans "Confirm and import" %}"
+                 variant="primary" />
+--- a/tests/test_review/test_views.py
++++ b/tests/test_review/test_views.py
+@@ -789,7 +789,10 @@
+         return ReviewUploadView.as_view()(request, pk=review.pk)
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -923,9 +926,14 @@
+     ):
+         review = ReviewFactory(uploaded_by=assessor)
+ 
+-        self._post(rf, assessor, review, valid_upload_file)
+-
+-        submission = SubmittedFile.objects.get(review=review)
++        response = self._post(rf, assessor, review, valid_upload_file)
++
++        submission = SubmittedFile.objects.get(review=review)
++        assert response.context_data["submission"].pk == submission.pk
++        response.render()
++        assert (
++            f'name="submission_id" value="{submission.pk}"' in response.content.decode()
++        )
+         assert submission.submitted_by_id == assessor.pk
+         assert submission.imported_at is None
+ 
+@@ -1238,7 +1246,10 @@
+     # upload route.
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1282,7 +1293,10 @@
+     # check against the stored file and writes in the same transaction.
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1301,6 +1315,40 @@
+         assert submission.imported_at is not None
+         assert HeatFlowSite.objects.filter(dataset=review.dataset).exists()
+ 
++    @pytest.mark.parametrize(
++        "posted", ["stale", "missing", "foreign", "malformed", "duplicate"]
++    )
++    def test_confirmation_does_not_import_a_different_file(
++        self, rf, assessor, valid_upload_bytes, posted
++    ):
++        review = ReviewFactory(uploaded_by=assessor)
++        first = _submitted_file(review, assessor, valid_upload_bytes)
++        current = _submitted_file(review, assessor, valid_upload_bytes)
++        foreign = _submitted_file(
++            ReviewFactory(uploaded_by=assessor), assessor, valid_upload_bytes
++        )
++        data = {
++            "stale": {"submission_id": str(first.pk)},
++            "missing": {},
++            "foreign": {"submission_id": str(foreign.pk)},
++            "malformed": {"submission_id": "not-a-pk"},
++            "duplicate": {"submission_id": [str(first.pk), str(current.pk)]},
++        }[posted]
++        request = rf.post(f"/assessments/{review.pk}/confirm/", data=data)
++        request.user = assessor
++
++        with mock.patch("review.views.import_ghfdb_template") as reader:
++            response = ReviewConfirmView.as_view()(request, pk=review.pk)
++
++        reader.assert_not_called()
++        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
++        review.refresh_from_db()
++        first.refresh_from_db()
++        current.refresh_from_db()
++        assert review.state == States.DESCRIBED
++        assert first.imported_at is None
++        assert current.imported_at is None
++
+     def test_confirming_by_an_assessor_moves_the_assessment_to_awaiting_decision(
+         self, rf, assessor, valid_upload_bytes
+     ):
+@@ -1368,7 +1416,10 @@
+     # idempotency key, so nothing is written twice.
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1409,7 +1460,10 @@
+     # writes nothing to ``Dataset.visibility`` — the framework's own default (PRIVATE).
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1445,7 +1499,10 @@
+     # scenario 3) — asserted directly against each, so removing either write fails this
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1471,7 +1528,10 @@
+     # each stays distinguishable from the current one (``Review.current``).
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 
+@@ -1511,7 +1571,10 @@
+     # (Reviewer_name/Reviewer_comment/Review_date) contribute nothing on confirmation.
+ 
+     def _confirm(self, rf, user, review):
+-        request = rf.post(f"/assessments/{review.pk}/confirm/")
++        request = rf.post(
++            f"/assessments/{review.pk}/confirm/",
++            data={"submission_id": str(review.current.pk)},
++        )
+         request.user = user
+         return ReviewConfirmView.as_view()(request, pk=review.pk)
+ 

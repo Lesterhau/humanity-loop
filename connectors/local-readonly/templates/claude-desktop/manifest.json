@@ -1,0 +1,19 @@
+{
+  "manifest_version": "0.1",
+  "name": "humanity-loop-readonly",
+  "display_name": "Humanity Loop Read-Only",
+  "version": "0.1.0",
+  "description": "Read a dated copy of Humanity Loop's public protocol. Manual and offline.",
+  "author": { "name": "Humanity Loop", "url": "https://github.com/Lesterhau/humanity-loop" },
+  "homepage": "https://humanity-loop.vercel.app/",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server.mjs"] }
+  },
+  "tools": [
+    { "name": "get_protocol", "description": "Return the included public protocol snapshot dated 2026-12-12." }
+  ],
+  "compatibility": { "platforms": ["darwin", "win32"], "runtimes": { "node": ">=22" } }
+}

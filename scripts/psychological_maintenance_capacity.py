@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import dataclass, asdict
 
 
@@ -43,9 +44,23 @@ DEFAULT_SCENARIOS = {
 }
 
 
+def require_finite_number(value, label):
+    # The public CLI and Tier inputs are real-valued scenario assumptions.
+    try:
+        finite = (not isinstance(value, bool) and isinstance(value, (int, float))
+                  and math.isfinite(value))
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError(f"{label} must be a finite number")
+
+
 def validate(tiers):
+    tiers = list(tiers)
     total = 0.0
     for t in tiers:
+        for field in ("participation_rate", "unit_cost_usd", "nonspecialist_hours", "specialist_hours"):
+            require_finite_number(getattr(t, field), f"{t.name}.{field}")
         if not 0 <= t.participation_rate <= 1:
             raise ValueError(f"invalid participation rate for {t.name}")
         if min(t.unit_cost_usd, t.nonspecialist_hours, t.specialist_hours) < 0:
@@ -57,7 +72,9 @@ def validate(tiers):
 
 
 def model(population, tiers, productive_hours_per_fte=1200.0):
-    validate(tiers)
+    tiers = validate(tiers)
+    require_finite_number(population, "population")
+    require_finite_number(productive_hours_per_fte, "productive_hours_per_fte")
     if population <= 0:
         raise ValueError("population must be positive")
     if productive_hours_per_fte <= 0:
@@ -73,6 +90,8 @@ def model(population, tiers, productive_hours_per_fte=1200.0):
         cost = participants * t.unit_cost_usd
         n_hours = participants * t.nonspecialist_hours
         s_hours = participants * t.specialist_hours
+        for value in (participants, cost, n_hours, s_hours):
+            require_finite_number(value, f"computed result for {t.name}")
         total_cost += cost
         nonspecialist_hours += n_hours
         specialist_hours += s_hours
@@ -84,13 +103,20 @@ def model(population, tiers, productive_hours_per_fte=1200.0):
             "annual_specialist_hours": s_hours,
         })
 
+    # Finite inputs can still overflow during accumulation or division.
+    per_capita = total_cost / population
+    n_fte = nonspecialist_hours / productive_hours_per_fte
+    s_fte = specialist_hours / productive_hours_per_fte
+    for value in (total_cost, per_capita, n_fte, s_fte):
+        require_finite_number(value, "computed capacity result")
+
     return {
         "population": population,
         "tiers": rows,
         "annual_cost_usd": total_cost,
-        "annual_cost_per_capita_usd": total_cost / population,
-        "nonspecialist_fte": nonspecialist_hours / productive_hours_per_fte,
-        "specialist_fte": specialist_hours / productive_hours_per_fte,
+        "annual_cost_per_capita_usd": per_capita,
+        "nonspecialist_fte": n_fte,
+        "specialist_fte": s_fte,
         "productive_hours_per_fte": productive_hours_per_fte,
         "assumption_warning": (
             "Scenario assumptions only. Unit costs, participation, intensity, wages, "
@@ -112,7 +138,7 @@ def main():
         args.productive_hours_per_fte,
     )
     result["scenario"] = args.scenario
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

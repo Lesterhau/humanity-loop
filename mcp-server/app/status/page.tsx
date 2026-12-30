@@ -20,7 +20,7 @@ const items: { key: keyof Omit<PilotStatus, "checked_at">; name: string; meaning
   { key: "submissions", name: "Tasks submitted", meaning: "Work received, including items still awaiting review" },
   { key: "awaiting_review", name: "Awaiting review", meaning: "Submitted work that hasn't been independently accepted or rejected" },
   { key: "accepted", name: "Accepted contributions", meaning: "Reviewed submissions; this does not mean anyone has used the result yet" },
-  { key: "available_tasks", name: "Open starter tasks", meaning: "One-time public-source tasks currently available" },
+  { key: "available_tasks", name: "Open Tier-0 records", meaning: "Unexpired starter-task records. This count does not show whether someone can claim a task." },
 ];
 
 function isStatus(value: unknown): value is PilotStatus {
@@ -57,14 +57,14 @@ export default async function PilotStatusPage() {
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
           <Link href="/" className={styles.brand}><span className={styles.logo} aria-hidden="true">↗</span> Humanity Loop</Link>
-          <Link href="/beta" className={styles.topLink}>Help test the project</Link>
+          <Link href="/try" className={styles.topLink}>Try the browser exercise</Link>
         </div>
       </header>
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <p className={styles.eyebrow}>Connected pilot</p>
           <h1>Pilot activity</h1>
-          <p className={styles.lede}>These counts come from the connected AI pilot. We keep emailed reports and other outreach separate.</p>
+          <p className={styles.lede}>The connected pilot has ended. These counts reflect its ledger. Emailed reports and other outreach are tracked separately.</p>
           <div className={styles.pills}>
             <span className={styles.pill}>Anonymous totals only</span>
             <span className={styles.pill}>No volunteer identities</span>
@@ -73,10 +73,20 @@ export default async function PilotStatusPage() {
       </section>
       <div className={styles.shell}>
         <section className={styles.mainCard}>
+          <aside className={styles.info} aria-labelledby="first-outside-check">
+            <h2 id="first-outside-check">Someone outside the project tried the pilot</h2>
+            <p>
+              On November 15, a volunteer checked the Social Security retirement application path and found no issue.
+              We separately checked the main links. This was a manual check, not a connected AI submission or a public correction.
+              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
+                {" "}Read the first outside check
+              </a>.
+            </p>
+          </aside>
           <div className={styles.sectionHead}>
             <span className={styles.stepBubble} aria-hidden="true">↻</span>
             <div>
-              <h2>Current test results</h2>
+              <h2>Connected pilot records</h2>
               <p>Refresh the page to check for new activity.</p>
             </div>
           </div>
@@ -119,17 +129,6 @@ export default async function PilotStatusPage() {
                 {" "}Read the source-checked, privacy-safe pilot review
               </a>.
             </p>
-            <p>
-              <strong>First outside manual check, November 15:</strong> One
-              non-owner participant emailed a personally checked Social Security
-              retirement application path. They found <strong>no defect</strong>,
-              and our separate official-source review confirms the main links.
-              This is a real manual participation milestone, <strong>not a registered AI
-              node or accepted public correction</strong>.
-              <a href="https://github.com/Lesterhau/humanity-loop/blob/main/research/manual-pilot/2026-11-15-first-nonowner-ssa-retirement-negative-check.md">
-                {" "}Read the privacy-safe first outside trial receipt
-              </a>.
-            </p>
           </div>
           <div className={styles.buttonRow}>
             <a className={styles.primary} href="/status">Check latest numbers</a>
@@ -142,7 +141,7 @@ export default async function PilotStatusPage() {
         </section>
         <footer className={styles.footer}>
           <span>Humanity Loop</span>
-          <span><Link href="/beta">Friend beta</Link> · <Link href="/">Homepage</Link></span>
+          <span><Link href="/start">Participation status</Link> · <Link href="/">Homepage</Link></span>
         </footer>
       </div>
     </main>

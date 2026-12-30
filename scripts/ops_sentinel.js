@@ -36,8 +36,11 @@ function receiptCheck(name, path, limitHours, nowMs, read = readJSON) {
           !Array.isArray(r.failures) || !Number.isInteger(r.failuresCount) || r.failuresCount !== r.failures.length ||
           !Array.isArray(r.coverageGaps) || !Number.isInteger(r.coverageGapsCount) || r.coverageGapsCount !== r.coverageGaps.length)
         throw Error("Evidence backup totals disagree");
-    } else if (!Array.isArray(r.changes) || !Number.isInteger(r.changesDetected) || r.changesDetected !== r.changes.length) {
-      throw Error("Change totals disagree");
+    } else {
+      if (!Array.isArray(r.changes) || !Number.isInteger(r.changesDetected) || r.changesDetected !== r.changes.length)
+        throw Error("Change totals disagree");
+      if (!Array.isArray(r.failures) || !Number.isSafeInteger(r.failuresCount) || r.failuresCount < 0 || r.failuresCount !== r.failures.length)
+        throw Error("Source failure totals disagree");
     }
     if (age > limitHours) {
       out.status = "critical";
@@ -142,7 +145,17 @@ function alertBody(r) {
 function persistReport(r, path = "runtime/ops-sentinel/latest.json") {
   let old;
   try { old = readJSON(path); } catch (_) { /* first run */ }
-  if (old && old.runAt.slice(0, 10) === r.runAt.slice(0, 10) && old.fingerprint === r.fingerprint) return false;
+  // An unreadable or incomplete old receipt is not evidence of a completed check.
+  // Never let a malformed prior file block the other steps of this watchdog job.
+  const oldTime = typeof old?.runAt === "string" ? Date.parse(old.runAt) : NaN;
+  if (old?.schemaVersion === 1 && Number.isFinite(oldTime) &&
+      old.runAt === new Date(oldTime).toISOString() && oldTime <= Date.parse(r.runAt) &&
+      old.runAt.slice(0, 10) === r.runAt.slice(0, 10) &&
+      old.fingerprint === r.fingerprint && old.status === r.status &&
+      Array.isArray(old.checks) && old.checks.length === r.checks.length &&
+      old.checks.every((c, i) => c?.name === r.checks[i].name &&
+        c?.status === r.checks[i].status && c?.path === r.checks[i].path &&
+        c?.reason === r.checks[i].reason && typeof c?.detail === "string")) return false;
   fs.mkdirSync(require("node:path").dirname(path), {recursive:true});
   fs.writeFileSync(path, JSON.stringify(r, null, 2) + "\n");
   return true;

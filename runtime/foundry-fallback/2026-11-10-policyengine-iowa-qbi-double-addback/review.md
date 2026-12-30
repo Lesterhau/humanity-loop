@@ -1,5 +1,11 @@
 # Review-only build: Iowa QBI double addback (PolicyEngine-US #10512)
 
+## December 27, 2026 — parked; existing upstream implementations overlap
+
+At independently observed [PolicyEngine-US main `05469ef3a6bdf4dd27944921ee3870122dd7a293`](https://github.com/PolicyEngine/policyengine-us/blob/05469ef3a6bdf4dd27944921ee3870122dd7a293/policyengine_us/parameters/gov/states/ia/tax/income/modified_income/sources.yaml), the exact historical source-list blob `f938a7d2bffe774e2fe7161e7b6d385374c492b3` remains unchanged and [#10512](https://github.com/PolicyEngine/policyengine-us/issues/10512) is open. However the active [upstream PR #11158](https://github.com/PolicyEngine/policyengine-us/pull/11158) already proposes removing the extra 2023+ QBI entry and supplies tests; [#11296](https://github.com/PolicyEngine/policyengine-us/pull/11296) also edits the same source list and handles broader Iowa modified-income/alternate-tax interactions. Both are open and neither is confirmed merged. **Do not submit or rebase this parallel historical candidate or contact maintainers.** Revisit only when a maintainer requests a distinct uncovered regression or a materially changed implementation creates one, with qualified policy review. Original source and test history below are preserved, no current tax advice, submission, release, external outcome or Humanity Loop attribution.
+
+---
+
 **Date:** 2026-11-10 UTC. **Scope:** Tier-0 public-source review and local isolated tests. **Mode:** one ChatGPT model with logically separated Foundry roles, **not** eight independent LLMs or an active Foundry scheduler. **Status:** tested candidate, not upstream accepted.
 
 ## Scout → Verifier

@@ -49,3 +49,24 @@ test("public evidence links must not contain embedded credentials",()=>{
  x.evidence=[{url:"https://token@private.example.com/path",checkedAt:"2026-10-23T22:00:00Z"}];
  assert.throws(()=>validate(x,NOW),/https URL|credentials/);
 });
+
+test("rejects normalized impossible timestamps and empty review dates",()=>{
+ const x=base(); x.runAt="2026-09-31T22:00:00Z";
+ assert.throws(()=>validate(x,NOW),/ISO UTC timestamp/);
+ x.runAt="2026-10-23T22:00:00Z"; x.evidence[0].checkedAt="2026-02-30T22:00:00Z";
+ assert.throws(()=>validate(x,NOW),/ISO UTC timestamp/);
+ x.evidence=base().evidence; x.nextReviewAt="";
+ assert.throws(()=>validate(x,NOW),/ISO UTC timestamp/);
+ x.nextReviewAt=null; assert.equal(validate(x,NOW).acceptedForReview,true);
+});
+test("rejects evidence dated materially in the future",()=>{
+ const x=base(); x.evidence[0].checkedAt="2026-10-24T00:00:00Z";
+ assert.throws(()=>validate(x,NOW),/future evidence/);
+});
+test("identical source and observation instant cannot count twice toward impact",()=>{
+ const x={...base(),status:"impact_candidate",impactRationale:"Documented public correction.",creditLevel:"flagged_then_corrected"};
+ x.evidence.push({url:x.evidence[0].url,checkedAt:"2026-10-23T22:00:00.000Z"});
+ assert.throws(()=>validate(x,NOW),/duplicate evidence/);
+ x.evidence[1].checkedAt="2026-10-23T22:30:00Z";
+ assert.equal(validate(x,NOW).status,"impact_candidate");
+});

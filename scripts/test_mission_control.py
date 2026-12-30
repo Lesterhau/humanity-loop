@@ -1,5 +1,6 @@
 """Offline mission-control gates: structural constraints are not impact verification."""
 import json
+import hashlib
 import sys
 import unittest
 from copy import deepcopy
@@ -7,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from mission_control import validate_and_select
+from mission_control import validate_and_select, rolling_win_record_summary, scout_public_review_advisory
 
 ROOT=Path(__file__).resolve().parent.parent
 # Pinned regression inputs, never a live status source.
@@ -19,11 +20,104 @@ WINS="""## WIN-001 — Fixture win
 ## WIN-004 — IRS corrected tax-year-2025 EITC
 """
 
+SCOUT_RECEIPTS = [
+    {
+        "cell": "global-en-ai-infra",
+        "path": "research/scout-mesh/2026-12-27-global-en-ai-infra-kepler-current-triage-no-signal.md",
+        "sha256": "3afd6e136c9aae3a5ec6bd1ae27ec80c99b57cc9941e73ca01734399219b3209",
+        "completed_utc": "2026-12-27T10:12:32Z",
+        "timestamp_precision": "second",
+        "decision": "no_signal"
+    },
+    {
+        "cell": "se-asia-id-civic",
+        "path": "research/scout-mesh/2026-12-27-se-asia-id-civic-implementation-requests-no-signal.md",
+        "sha256": "6b2ec90c47a00ac988c23c89b7a3de848f13a9e59b720166e51fa3f266981693",
+        "completed_utc": "2026-12-27T11:52:00Z",
+        "timestamp_precision": "minute",
+        "decision": "no_signal"
+    }
+]
+
+
 def at(s): return datetime.fromisoformat(s.replace("Z","+00:00"))
 
 class MissionTests(unittest.TestCase):
     def call(self,cfg=None,wins=WINS,at_time="2026-11-22T05:00:00Z"):
         return validate_and_select(deepcopy(CONFIG if cfg is None else cfg),wins,now=at(at_time))
+
+
+    def test_public_scout_advisory_exact_canonical_receipts_and_expiry(self):
+        # Historical pins: independent of future changes to the bounded current index.
+        rows = SCOUT_RECEIPTS
+        cases = [
+            ("2026-12-27T10:12:31Z", []),
+            ("2026-12-27T10:12:32Z", ["global-en-ai-infra"]),
+            ("2026-12-27T11:52:59Z", ["global-en-ai-infra"]),
+            ("2026-12-27T12:10:00Z", ["global-en-ai-infra", "se-asia-id-civic"]),
+            ("2026-12-28T10:12:32Z", ["se-asia-id-civic"]),
+            ("2026-12-28T11:53:00Z", []),
+        ]
+        for moment, expected in cases:
+            with self.subTest(moment=moment):
+                r = scout_public_review_advisory(rows, now=at(moment))
+                self.assertEqual(r["status"], "indexed_public_receipts")
+                self.assertEqual(r["errors"], [])
+                self.assertEqual(r["active_cell_exclusions"], expected)
+                self.assertEqual([x["exclude_until_utc"] for x in r["receipts"]],
+                                 ["2026-12-28T10:12:32Z", "2026-12-28T11:53:00Z"])
+                for key in ("private_completion_verified", "private_due_order_checked", "worker_completion_verified",
+                            "durable_scheduler_recovery_verified", "assignment_authorized"):
+                    self.assertIs(r[key], False)
+
+    def test_scout_advisory_index_refuses_mismatches_and_duplicates(self):
+        first, second = deepcopy(SCOUT_RECEIPTS)
+        variants = [
+            [dict(first, cell="unknown")], [dict(first, decision="source_blocked")],
+            [dict(first, path="../../private.md")], [dict(first, path=second["path"])],
+            [dict(first, sha256="0"*64)], [dict(first, completed_utc="2026-12-26T10:12:32Z")],
+            [dict(first, timestamp_precision="minute")], [first, first], [None], {},
+            [dict(first, completed_utc="2026-12-27T10:12:33Z")],
+            [dict(first, decision="rejected")], [dict(second, timestamp_precision="second")],
+        ]
+        for rows in variants:
+            with self.subTest(rows=rows):
+                r = scout_public_review_advisory(rows, now=at("2026-12-27T12:10:00Z"))
+                self.assertEqual(r["status"], "invalid_index")
+                self.assertEqual(r["active_cell_exclusions"], [])
+
+    def test_scout_advisory_failed_file_digest_size_or_semantic_header(self):
+        row = deepcopy(SCOUT_RECEIPTS[0])
+        raw = (ROOT / row["path"]).read_bytes()
+        def missing(_):
+            raise FileNotFoundError("private detail not reported")
+        for reader in (missing, lambda _: b"", lambda _: b"x" * 131073,
+                       lambda _: raw+b"changed", lambda _: None):
+            with self.subTest(reader=reader):
+                r = scout_public_review_advisory([row], now=at("2026-12-27T12:10:00Z"), read=reader)
+                self.assertEqual(r["status"], "invalid_index")
+                self.assertEqual(r["active_cell_exclusions"], [])
+                self.assertEqual(r["errors"], ["invalid_receipt_at_index_0"])
+        for original, replacement in ((b"\x60global-en-ai-infra\x60", b"\x60se-asia-id-civic\x60"),
+                                      (b"2026-12-27T10:12:32Z", b"2026-12-27T10:12:33Z"),
+                                      (b"\x60no_signal\x60", b"\x60rejected\x60")):
+            modified = raw.replace(original, replacement, 1)
+            self.assertNotEqual(raw, modified)
+            r = scout_public_review_advisory([dict(row, sha256=hashlib.sha256(modified).hexdigest())],
+                                            now=at("2026-12-27T12:10:00Z"), read=lambda _: modified)
+            self.assertEqual(r["status"], "invalid_index")
+            self.assertEqual(r["active_cell_exclusions"], [])
+
+    def test_scout_advisory_does_not_change_case_selection_even_when_invalid(self):
+        cfg = deepcopy(CONFIG)
+        before = self.call(cfg, at_time="2026-12-14T18:00:00Z")
+        self.assertEqual(before.pop("scout_public_review_advisory")["status"], "not_configured")
+        for rows in (SCOUT_RECEIPTS, [None]):
+            cfg["scout_public_review_receipts"] = rows
+            after = self.call(cfg, at_time="2026-12-14T18:00:00Z")
+            advisory = after.pop("scout_public_review_advisory")
+            self.assertEqual(advisory["active_cell_exclusions"], [])
+            self.assertEqual(before, after)
 
     def test_live_canonical_file_valid_without_freezing_progress(self):
         cfg=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))
@@ -34,6 +128,20 @@ class MissionTests(unittest.TestCase):
         self.assertFalse(r["can_autocontact_institutions"])
         self.assertEqual(r["new_model_calls"],0)
         self.assertEqual(r["new_scheduled_jobs"],0)
+
+    def test_g5_maturity_targets_are_passive_reporting_metadata(self):
+        cfg=json.loads((ROOT/"ops/mission-control.json").read_text(encoding="utf-8"))
+        ledger=(ROOT/"WIN-LEDGER.md").read_text(encoding="utf-8")
+        g5=next(stage for stage in cfg["milestones"] if stage["id"]=="G5")
+        targets=g5["maturity_targets"]
+        self.assertEqual(targets["active_independent_nodes_rolling_28_days"],20000)
+        self.assertEqual(targets["verified_recurring_monthly_supporters"],1000)
+        before=self.call(cfg,wins=ledger)
+        del g5["maturity_targets"]
+        self.assertEqual(before,self.call(cfg,wins=ledger))
+        self.assertEqual(before["new_model_calls"],0)
+        self.assertEqual(before["new_scheduled_jobs"],0)
+        self.assertFalse(before["can_autocontact_institutions"])
 
     def test_pinned_g2_regression_snapshot(self):
         r=self.call()
@@ -100,7 +208,12 @@ class MissionTests(unittest.TestCase):
         r=self.call()
         self.assertEqual(r["status"],"wait_for_due_or_new_evidence")
         self.assertNotIn("case_id",r)
-        self.assertIn("remain idle",r["next_action"])
+        self.assertIn("one authorized, testable G3/G4 readiness item",r["next_action"])
+        self.assertIn("park only if no useful item is executable",r["next_action"])
+        self.assertIn("does not grant permission",r["next_action"])
+        self.assertEqual(r["new_model_calls"],0)
+        self.assertEqual(r["new_scheduled_jobs"],0)
+        self.assertFalse(r["can_autocontact_institutions"])
         self.assertEqual(r["next_due_at"],"2026-12-14T18:00:00+00:00")
 
     def test_due_one_action_is_read_only_and_case_specific(self):
@@ -232,6 +345,45 @@ class MissionTests(unittest.TestCase):
             ):
                 self.call(self.achieved_g2([self.receipt(1),second]))
 
+    def test_g2_rejects_same_source_disguised_as_a_distinct_link(self):
+        for variant in ("https://EXAMPLE.ORG/receipts/2",
+                        "https://example.org:443/receipts/2",
+                        "https://example.org./receipts/2"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(
+                ValueError, "g2_missing_separate_verification"
+            ):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+        for variant in ("https://EXAMPLE.ORG:443/verification/1", "https://example.org./verification/1"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate_g2_case_or_receipt"):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+
+    def test_g2_github_comment_aliases_cannot_be_independent_evidence(self):
+        url = "https://github.com/Example/Repo/issues/3#issuecomment-10"
+        for alias in ("https://github.com/example/repo/issues/3?utm_source=test#issuecomment-10",
+                      "https://github.com:443/EXAMPLE/REPO/pull/3/#issuecomment-10"):
+            with self.subTest(alias=alias):
+                with self.assertRaisesRegex(ValueError, "g2_missing_separate_verification"):
+                    self.call(self.achieved_g2([self.receipt(1, receipt_url=url, verification_url=alias), self.receipt(2)]))
+                with self.assertRaisesRegex(ValueError, "duplicate_g2_case_or_receipt"):
+                    self.call(self.achieved_g2([self.receipt(1, receipt_url=url), self.receipt(2, receipt_url=alias)]))
+        valid = self.call(self.achieved_g2([self.receipt(1, receipt_url=url,
+            verification_url="https://github.com/example/repo/pull/3?utm_source=test#issuecomment-11"), self.receipt(2)]))
+        self.assertEqual(valid["active_gate"], "G3")
+        self.assertTrue(valid["end_state_target_not_claimed"])
+
+    def test_g2_rejects_invalid_link_syntax_but_preserves_distinct_comment_anchors(self):
+        for variant in ("https://example.org/receipts/2\\n", "https://example.org:bad/a",
+                        "https://@example.org/a", "https://example.org/a\\\\b"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "invalid_g2_receipt_source"):
+                self.call(self.achieved_g2([self.receipt(1), self.receipt(2, verification_url=variant)]))
+        result = self.call(self.achieved_g2([
+            self.receipt(1, receipt_url="https://github.com/example/repo/issues/3#issuecomment-10",
+                         verification_url="https://github.com/example/repo/issues/3#issuecomment-11"),
+            self.receipt(2)
+        ]))
+        self.assertEqual(result["active_gate"], "G3")
+        self.assertTrue(result["end_state_target_not_claimed"])
+
     def test_g2_requires_one_case_not_founder_operated_at_every_step(self):
         with self.assertRaisesRegex(ValueError,"g2_founder_independence_not_recorded"):
             self.call(self.achieved_g2([
@@ -346,6 +498,46 @@ class MissionTests(unittest.TestCase):
         cfg["focus_cases"][0]["source_url"]="http://127.0.0.1/sensitive"
         with self.assertRaisesRegex(ValueError,"unsafe_public_source"):
             self.call(cfg)
+
+    def test_rolling_window_counts_first_verification_not_rechecks(self):
+        ledger = """## WIN-001 — Older correction
+- **Date verified:** 2026-11-28
+- **Subsequent verification:** 2026-12-26
+## WIN-002 — Boundary uncertainty
+- **Date verified:** 2026-11-29.
+## WIN-003 — Included lower boundary
+- **Date independently verified:** 2026-11-30.
+## WIN-004 — Today
+- **Date independently verified:** 2026-12-27 UTC.
+## WIN-005 — Later verification
+- **Date verified:** 2026-12-28
+"""
+        summary = rolling_win_record_summary(ledger, now=at("2026-12-27T11:10:00Z"), target=4)
+        self.assertEqual(summary["dated_win_records_in_calendar_window"], 2)
+        self.assertEqual(summary["counted_win_record_ids"], ["WIN-003", "WIN-004"])
+        self.assertEqual(summary["elapsed_window_boundary_uncertain_record_ids"], ["WIN-002"])
+        self.assertEqual(summary["later_than_as_of_record_ids"], ["WIN-005"])
+        self.assertEqual(summary["first_included_utc_date"], "2026-11-30")
+
+    def test_rolling_window_unknown_for_missing_duplicate_or_invalid_dates(self):
+        for fields in ("", "- **Date verified:** 2026-12-99",
+                       "- **Date verified:** 2026-12-24 and 2026-12-25",
+                       "- **Date verified:** 2026-12-24\n- **Date independently verified:** 2026-12-25"):
+            with self.subTest(fields=fields):
+                ledger = "## WIN-001 — Correction\n" + fields + "\n## Other section\n- **Date verified:** 2026-12-27\n"
+                summary = rolling_win_record_summary(ledger, now=at("2026-12-27T11:10:00Z"), target=4)
+                self.assertIsNone(summary["dated_win_records_in_calendar_window"])
+                self.assertEqual(summary["missing_or_ambiguous_date_record_ids"], ["WIN-001"])
+
+    def test_rolling_count_is_passive_and_historical_count_unchanged(self):
+        ledger = "\n".join(f"## WIN-{i:03} — Synthetic\n- **Date verified:** 2026-11-{i+15:02}"
+                           for i in range(1,5))
+        result = self.call(wins=ledger)
+        self.assertEqual(result["verified_win_records"], 4)
+        self.assertEqual(result["rolling_28_day_ledger"]["dated_win_records_in_calendar_window"], 4)
+        self.assertTrue(result["end_state_target_not_claimed"])
+        self.assertEqual(result["active_gate"], "G2")
+        self.assertFalse(result["can_autocontact_institutions"])
 
     def test_absolute_no_unapproved_spend_or_high_risk_actions(self):
         cfg=deepcopy(CONFIG)

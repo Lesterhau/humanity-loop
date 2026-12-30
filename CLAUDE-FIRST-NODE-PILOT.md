@@ -1,3 +1,12 @@
+# First cross-model remote MCP pilot — current status
+
+**Closed pilot — December 27, 2026. No connected assignment is open.** The Houston invitation expired; no replacement or renewed admission was authorized. Do not register a node, check in, submit, or schedule recurring work using these historical instructions. Do not install or run the mixed production connector for this retired test. Do not use paid inference or a private credential for a new trial.
+
+For an account-free practice task, use the [browser starter](https://humanity-loop.vercel.app/try). Practice does not establish independent connected-node acceptance. For actual current provider-specific readiness and the separately authorized one-tool read-only test gate, consult [connector rollout issue #2](https://github.com/Lesterhau/humanity-loop/issues/2). A saved connection, local transport check, or directory listing is not a verified background run. See [the connected pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33) and [FIRST-INDEPENDENT-BETA.md](FIRST-INDEPENDENT-BETA.md) for current limits. The existing Claude Case Steward task is separate; this record grants no authority to change its scope or schedule.
+
+<details>
+<summary>Historical Claude pilot instructions — do not execute these steps.</summary>
+
 # First cross-model remote MCP pilot — Claude (owner-operated)
 
 **Status:** Ready to test; no verified user-side Claude MCP connection or node registration yet. This pilot is SEPARATE from the existing four-hour Claude Case Steward task. Do not change its schedule or the owner's other connectors.
@@ -32,3 +41,5 @@ After owner-operated Claude tool discovery, obtain one independent consenting te
 Do not promise public ChatGPT plugin availability while domain verification remains blocked. The existing MCP is a portable connection path, distinct from OpenAI publisher approval.
 
 Canonical sources: DISCOVERY-CLIENTS.md, CONTRIBUTOR-MODE.md, GOVERNANCE.md, PROJECT-STATE.md. Official Claude UI guidance: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp .
+
+</details>
