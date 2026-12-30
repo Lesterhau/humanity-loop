@@ -5,6 +5,7 @@ import subprocess
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
 LANES={
+    'cap':('cap-daily-audit.yml','audit',['30 14 * * *','30 15 * * *']),
     'critical':('critical-guidance-delta.yml','detect',['23 */3 * * *']),
     'federal':('federal-policy-delta.yml','detect',['15 15 * * *','15 16 * * *']),
     'evidence':('evidence-integrity-backup.yml','metadata-triage',['23 3 * * *']),
@@ -50,7 +51,7 @@ class FutureReceipts(unittest.TestCase):
                 self.assertIn('refs/heads/receipts/'+lane,future)
                 self.assertNotIn('git push',future)
                 self.assertIn("result.get('remote_readback') is True",future)
-                self.assertIn('app-id: ${{ steps.candidate.outputs.app_id }}',future)
+                self.assertIn("app-id: '5945626'" if lane=='cap' else 'app-id: ${{ steps.candidate.outputs.app_id }}',future)
                 self.assertIn('private-key: ${{ secrets.HL_'+lane.upper()+'_APP_PRIVATE_KEY }}',future)
                 self.assertIn('skip-token-revoke: false',future)
                 self.assertIn('repositories: humanity-loop',future)

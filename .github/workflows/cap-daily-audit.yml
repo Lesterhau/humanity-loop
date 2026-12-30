@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   audit:
-    if: "!(github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha)"
+    if: "${{ !(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha) }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -142,11 +142,11 @@ jobs:
           echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
           exit 1
 
-  # Draft manual cutover route. A separate, explicit owner authorization,
+  # Draft manual cutover route, hard-disabled. A separate, explicit owner authorization,
   # protected environment, full production permission readback and verified
   # reader transition are required before enabling. No schedule is added.
   receipt-only:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha
+    if: ${{ false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_CAP_CUTOVER_MODE == 'receipt-only' && vars.HL_CAP_CUTOVER_APPROVED_SHA == github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -177,7 +177,8 @@ jobs:
           # tags/releases and every workflow entrypoint before approval.
           python3 - <<'PY'
           from receipt_promotion import require_current_policy_from_env
-          require_current_policy_from_env()
+          require_current_policy_from_env(writer='cap', app_id='5945626',
+              installation_id='186378327', app_slug='humanity-loop-cap-writer')
           PY
           shadow=$(mktemp -d "$RUNNER_TEMP/hl-cap-cutover.XXXXXXXX")
           echo "shadow=$shadow" >> "$GITHUB_OUTPUT"
@@ -186,15 +187,21 @@ jobs:
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_cap_daily_audit.py scripts/test_cap_receipt_pilot.py
           python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace"
-          printf 'prior=%s\n' "$prior" >> "$GITHUB_OUTPUT"
+          printf 'prior=%s\nanchor=%s\n' "$prior" "$RECEIPT_ANCHOR" >> "$GITHUB_OUTPUT"
       - name: Recheck exact permission metadata immediately before token issuance
         env:
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          CURRENT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
           PYTHONPATH: scripts
         run: |
           python3 - <<'PY'
+          import os
           from receipt_promotion import require_current_policy_from_env
-          require_current_policy_from_env()
+          from cap_receipt_pilot import require
+          require(os.environ['CURRENT_ANCHOR']==os.environ['PINNED_ANCHOR'],'cap_owner_anchor_changed')
+          require_current_policy_from_env(writer='cap', app_id='5945626',
+              installation_id='186378327', app_slug='humanity-loop-cap-writer')
           PY
       - name: Issue short-lived CAP installation token
         id: app_token
@@ -215,6 +222,7 @@ jobs:
           PRIOR: ${{ steps.candidate.outputs.prior }}
           CANDIDATE: ${{ steps.candidate.outputs.candidate }}
           ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           PYTHONPATH: scripts
@@ -223,16 +231,22 @@ jobs:
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
-          require_current_policy_from_env()
+          require(os.environ['ANCHOR']==os.environ['PINNED_ANCHOR'],'cap_owner_anchor_changed')
+          require_current_policy_from_env(writer='cap', app_id='5945626',
+              installation_id='186378327', app_slug='humanity-loop-cap-writer')
           require(os.environ['APP_INSTALLATION']=='186378327' and os.environ['APP_SLUG']=='humanity-loop-cap-writer','cap_app_identity_mismatch')
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs): return None
           opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
           request=urllib.request.Request('https://api.github.com/installation/repositories?per_page=100',headers={'Authorization':'Bearer '+os.environ['CAP_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'HL-CAP-promotion'})
           with opener.open(request,timeout=15) as response:
-              scope=json.loads(response.read(1000001))
+              raw=response.read(1000001)
+              require(len(raw)<=1000000 and 'rel="next"' not in response.headers.get('Link',''),'cap_token_scope_readback_incomplete')
+              scope=json.loads(raw)
           require(scope.get('total_count')==1 and [(r.get('id'),r.get('full_name')) for r in scope.get('repositories',[])]==[(1392281143,'Lesterhau/humanity-loop')],'cap_token_repository_mismatch')
-          print(json.dumps(promote_live(os.environ['SHADOW'],'cap',os.environ['ANCHOR'],os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['CAP_TOKEN'])))
+          result=promote_live(os.environ['SHADOW'],'cap',os.environ['ANCHOR'],os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['CAP_TOKEN'])
+          require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],'cap_candidate_readback_missing')
+          print(json.dumps(result))
           PY
       - name: Remove local candidate objects
         if: always()

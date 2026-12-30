@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   watchdog:
+    # Keep the exact complement of the hard-disabled candidate route.
+    if: "!(false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha)"
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -363,3 +365,250 @@ jobs:
           [[ "$(git -C "$shadow" rev-parse FETCH_HEAD)" == "$PRIOR" ]] || { echo 'HOLD: sentinel prior changed during shadow'; exit 1; }
           python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$CANONICAL" --anchor "$RECEIPT_ANCHOR" --head "$PRIOR" --workspace "$SHADOW_INPUTS"
           echo 'All three SENTINEL receipt paths verified locally; no remote promotion attempted.'
+
+  # FUTURE ONLY. No schedule, credential or dispatch can overcome literal false.
+  # HOLD: replacing watchdog also suppresses all three existing issue alerts.
+  # Preserve legacy alert continuity before changing either route's hard gate.
+  receipt-only:
+    if: false && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_CUTOVER_MODE == 'receipt-only' && vars.HL_SENTINEL_CUTOVER_APPROVED_SHA == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      issues: read
+    environment: hl-sentinel-protected-promotion
+    steps:
+      - name: Checkout exact approved canonical commit without stored credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify custody and hydrate all five exact receipt lanes
+        id: reader
+        env:
+          CANONICAL: ${{ github.sha }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PYTHONPATH: scripts
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: exact canonical commit required'; exit 1; }
+          for lane in CAP CRITICAL FEDERAL EVIDENCE SENTINEL; do
+            pin="ANCHOR_$lane"
+            [[ "${!pin}" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: five independent anchors required'; exit 1; }
+          done
+          python3 - <<'PYCODE'
+          import os
+          from receipt_promotion import require_current_policy_from_env
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          PYCODE
+          node --test scripts/test_ops_sentinel.js scripts/test_reciprocal_audit.js scripts/test_public_methods_source.js scripts/test_intake_snapshot.js
+          PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_state_store.py -k integrated_five_writer_shadow_cutover
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-cutover.XXXXXXXX")
+          printf 'shadow=%s\n' "$shadow" >> "$GITHUB_OUTPUT"
+          export SHADOW="$shadow"
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
+          for lane in cap critical federal evidence sentinel; do
+            git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git "refs/heads/receipts/$lane"
+            head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+            [[ "$head" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact lane head required'; exit 1; }
+            export "HEAD_${lane^^}=$head"
+          done
+          python3 - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          from sentinel_receipt_reader import LANES,hydrate_reader
+          pins={'canonical':os.environ['CANONICAL'],
+                'anchors':{w:os.environ['ANCHOR_'+w.upper()] for w in LANES},
+                'heads':{w:os.environ['HEAD_'+w.upper()] for w in LANES}}
+          hydrate_reader(os.environ['SHADOW'],pins['canonical'],pins['anchors'],pins['heads'],
+                         Path(os.environ['SHADOW'])/'workspace')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('pins='+json.dumps(pins,sort_keys=True,separators=(',',':'))+'\n')
+              for key in ('APP_ID','APP_INSTALLATION','APP_SLUG'):
+                  out.write(key.lower()+'='+os.environ[key]+'\n')
+          PYCODE
+      - name: Run each verified Sentinel producer once (read-only intake token, public methods)
+        id: producers
+        env:
+          READ_ONLY_INTAKE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node - <<'JSCODE'
+          const path=require('node:path');
+          const {prepareOutputs}=require('./scripts/sentinel_receipt_outputs');
+          const {verifyPublishedMethods}=require('./scripts/public_methods_source');
+          // Limit the explicit adapter to the same bounded GET allowlist as
+          // intake_snapshot. Never forward credentials to the counts endpoint.
+          const readOnlyFetch=(url,opts)=>{
+            const gh=/^https:\/\/api\.github\.com\/repos\/Lesterhau\/humanity-loop\/issues\/(29|33|34)(?:\/comments\?per_page=100&page=(?:[1-9]|1[0-9]|20))?$/.test(url);
+            const counts=url==='https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1';
+            if((!gh&&!counts)||opts.method!=='GET'||opts.redirect!=='error'||
+               (counts&&Object.keys(opts.headers||{}).some(k=>k.toLowerCase()==='authorization')))
+              throw Error('intake_read_only_allowlist');
+            return fetch(url,opts);
+          };
+          (async()=>{
+            const result=await prepareOutputs({
+              workspace:path.join(process.env.SHADOW,'workspace'),now:Date.now(),
+              verifySource:()=>verifyPublishedMethods(),fetchImpl:readOnlyFetch,
+              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:'workflow_dispatch',runUrl:process.env.RUN_URL
+            });
+            // Unknown sources are not zero. The candidate preserves the
+            // partial receipt; any downstream alert semantics remain HOLD.
+            console.log(JSON.stringify({intakeComplete:result.intakeComplete,outputs:result.outputs}));
+          })().catch(()=>{console.error('HOLD: Sentinel producer attempt failed; do not retry');process.exitCode=1;});
+          JSCODE
+      - name: Prepare local candidate from exact pins and all three producer outputs
+        id: candidate
+        env:
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          from sentinel_receipt_reader import prepare_writer
+          from cap_receipt_pilot import require,SHA
+          import receipt_state_store as store
+          pins=json.loads(os.environ['PINS'])
+          repo=os.environ['SHADOW']
+          root=Path(repo)/'workspace'
+          candidate=prepare_writer(repo,pins['canonical'],pins['anchors'],pins['heads'],root)
+          require(type(candidate) is str and SHA.fullmatch(candidate) and candidate!=pins['heads']['sentinel'],
+                  'sentinel_candidate_required')
+          intake=store.parse(store._workspace_file(root/'sentinel',store.INTAKE))
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('candidate='+candidate+'\n')
+              out.write('intake_complete='+str(intake['complete']).lower()+'\n')
+          PYCODE
+      - name: HOLD before remote promotion until alert continuity is independently accepted
+        run: |
+          echo '::error::HOLD: legacy watchdog, contributor SLA and Waystation alert continuity not established for receipt-only mode.'
+          exit 1
+      - name: Recheck policy and owner pins before any future token issuance
+        env:
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PINNED_APP_ID: ${{ steps.reader.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.reader.outputs.app_installation }}
+          PINNED_SLUG: ${{ steps.reader.outputs.app_slug }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          from cap_receipt_pilot import require
+          from receipt_promotion import require_current_policy_from_env
+          from sentinel_receipt_reader import LANES
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          require(json.loads(os.environ['PINS'])['anchors']=={w:os.environ['ANCHOR_'+w.upper()] for w in LANES},
+                  'receipt_anchor_changed')
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          PYCODE
+      - name: Issue short-lived Sentinel installation token for promotion only
+        id: app_token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+        with:
+          app-id: ${{ steps.reader.outputs.app_id }}
+          private-key: ${{ secrets.HL_SENTINEL_APP_PRIVATE_KEY }}
+          owner: Lesterhau
+          repositories: humanity-loop
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Verify token scope and promote exact candidate (future only)
+        env:
+          SENTINEL_TOKEN: ${{ steps.app_token.outputs.token }}
+          ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
+          ACTUAL_SLUG: ${{ steps.app_token.outputs.app-slug }}
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          CANDIDATE: ${{ steps.candidate.outputs.candidate }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PINNED_APP_ID: ${{ steps.reader.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.reader.outputs.app_installation }}
+          PINNED_SLUG: ${{ steps.reader.outputs.app_slug }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+          HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,urllib.request
+          from receipt_promotion import promote_live,require_current_policy_from_env
+          from cap_receipt_pilot import require
+          from sentinel_receipt_reader import LANES
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          pins=json.loads(os.environ['PINS'])
+          require(pins['anchors']=={w:os.environ['ANCHOR_'+w.upper()] for w in LANES},'receipt_anchor_changed')
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          require(os.environ['ACTUAL_INSTALLATION']==os.environ['PINNED_INSTALLATION'] and
+                  os.environ['ACTUAL_SLUG']==os.environ['PINNED_SLUG'],'sentinel_app_identity_mismatch')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+          request=urllib.request.Request('https://api.github.com/installation/repositories?per_page=100',
+                  headers={'Authorization':'Bearer '+os.environ['SENTINEL_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'HL-Sentinel-promotion'})
+          with opener.open(request,timeout=15) as response:
+              raw=response.read(1000001)
+              require(len(raw)<=1000000 and 'rel="next"' not in response.headers.get('Link',''),'sentinel_token_scope_incomplete')
+          scope=json.loads(raw)
+          rows=scope.get('repositories')
+          require(type(scope.get('total_count')) is int and scope['total_count']==1 and
+                  type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['REPOSITORY_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop','sentinel_token_repository_mismatch')
+          result=promote_live(os.environ['SHADOW'],'sentinel',pins['anchors']['sentinel'],
+                              pins['heads']['sentinel'],os.environ['CANDIDATE'],os.environ['SENTINEL_TOKEN'])
+          require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
+                  'sentinel_candidate_readback_missing')
+          print(json.dumps(result))
+          PYCODE
+      - name: Preserve visible incomplete-intake status after verified persistence
+        env:
+          COMPLETE: ${{ steps.candidate.outputs.intake_complete }}
+        run: |
+          [[ "$COMPLETE" == true ]] || { echo '::error::Intake snapshot incomplete; unknown is not zero.'; exit 1; }
+      - name: Remove only local candidate objects
+        if: always()
+        env:
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+        shell: bash
+        run: |
+          if [[ "$SHADOW" == "$RUNNER_TEMP"/hl-sentinel-cutover.* ]]; then rm -rf -- "$SHADOW"; fi
