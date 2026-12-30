@@ -221,7 +221,7 @@
     {
       "cell": "global-en-ai-infra",
       "path": "research/scout-mesh/2026-12-30-global-en-ai-infra-boavizta-aws-embodied-comparison.md",
-      "sha256": "b7587d99cd15ddce7a0e5001784e0f137713eadc828451b072195917a7cb1ba6",
+      "sha256": "e73b5ff2af6a419cd8ce48170e1f26394e0de9873f4e756c771f96dc8a86518a",
       "completed_utc": "2026-12-30T10:42:20Z",
       "timestamp_precision": "second",
       "decision": "verified_candidate"
