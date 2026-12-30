@@ -41,3 +41,11 @@ test('exact comment ID accepts Markdown link, punctuation, and end of body',()=>
     assert.deepEqual(scan([issue(33,[offer,comment(99999,'Lesterhau','2026-11-16T10:00:00Z','Reply to '+reference)])],NOW),[]);
   }
 });
+
+test('future or invalid, duplicate, or self-ID owner replies cannot suppress intake alert',()=>{
+  const offer=comment(1234,'outside','2026-11-15T10:00:00Z');
+  const reference='Thanks for #issuecomment-1234';
+  for (const replies of [[comment(99999,'Lesterhau','2026-11-18T10:00:00Z',reference)],[comment(-1,'Lesterhau','2026-11-16T10:00:00Z',reference)],[comment(1234,'Lesterhau','2026-11-16T10:00:00Z',reference)],[comment(99999,'Lesterhau','2026-11-16T10:00:00Z',reference),comment(99999,'outside','2026-11-17T17:59:00Z')]]) {
+    assert.deepEqual(scan([issue(33,[offer,...replies])],NOW).map(x=>x.id),[1234]);
+  }
+});
