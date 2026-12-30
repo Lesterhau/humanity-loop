@@ -13,6 +13,7 @@ on:
       - 'scripts/test_remaining_receipt_cutover.py'
       - 'scripts/receipt_state_store.py'
       - 'scripts/receipt_promotion.py'
+      - 'scripts/test_receipt_permission_preflight.py'
       - 'scripts/test_receipt_state_store.py'
       - 'scripts/check_receipt_state_seed.py'
       - 'scripts/evidence_integrity_backup.py'
@@ -48,6 +49,8 @@ jobs:
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_remaining_receipt_cutover.py -v
       - name: Exercise shared receipt storage implementation
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_state_store.py -v
+      - name: Verify structural permission preflight fails closed (offline only)
+        run: PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_permission_preflight.py -v
       - name: Verify private checkpoint custody and evidence queue overflow (offline only)
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_verify_receipt_checkpoint.py scripts/test_evidence_integrity_backup.py -v
       - name: Checkout exact historical public receipt seed (no credentials)

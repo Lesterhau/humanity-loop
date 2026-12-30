@@ -162,6 +162,8 @@ jobs:
         id: candidate
         env:
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          PYTHONPATH: scripts
           GIT_CONFIG_NOSYSTEM: '1'
           GIT_CONFIG_GLOBAL: /dev/null
           GIT_TERMINAL_PROMPT: '0'
@@ -174,14 +176,8 @@ jobs:
           # actor-wide isolation. Owner review must cover bypasses, other refs,
           # tags/releases and every workflow entrypoint before approval.
           python3 - <<'PY'
-          import json,urllib.request
-          base='https://api.github.com/repos/Lesterhau/humanity-loop/rules/branches/'
-          for branch,needed in [('main',{'pull_request','required_status_checks','deletion','non_fast_forward'}),('receipts%2Fcap',{'creation','update','deletion','required_linear_history','non_fast_forward'})]:
-              req=urllib.request.Request(base+branch,headers={'Accept':'application/vnd.github+json','User-Agent':'HL-CAP-cutover'})
-              with urllib.request.urlopen(req,timeout=15) as response:
-                  rules=json.loads(response.read(1000001))
-              if not isinstance(rules,list) or not needed <= {r.get('type') for r in rules}:
-                  raise SystemExit('HOLD: required effective branch rules not observed')
+          from receipt_promotion import require_current_policy_from_env
+          require_current_policy_from_env()
           PY
           shadow=$(mktemp -d "$RUNNER_TEMP/hl-cap-cutover.XXXXXXXX")
           echo "shadow=$shadow" >> "$GITHUB_OUTPUT"
@@ -195,6 +191,15 @@ jobs:
           [[ "$candidate" =~ ^[a-f0-9]{40}$ ]]
           python3 scripts/receipt_state_store.py verify --repo "$shadow" --writer cap --anchor "$RECEIPT_ANCHOR" --head "$candidate"
           printf 'prior=%s\ncandidate=%s\n' "$prior" "$candidate" >> "$GITHUB_OUTPUT"
+      - name: Recheck exact permission metadata immediately before token issuance
+        env:
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PY'
+          from receipt_promotion import require_current_policy_from_env
+          require_current_policy_from_env()
+          PY
       - name: Issue short-lived CAP installation token
         id: app_token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
@@ -215,12 +220,14 @@ jobs:
           CANDIDATE: ${{ steps.candidate.outputs.candidate }}
           ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
           PYTHONPATH: scripts
         run: |
           python3 - <<'PY'
           import json,os,urllib.request
-          from receipt_promotion import promote_live
+          from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
+          require_current_policy_from_env()
           require(os.environ['APP_INSTALLATION']=='186378327' and os.environ['APP_SLUG']=='humanity-loop-cap-writer','cap_app_identity_mismatch')
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs): return None
