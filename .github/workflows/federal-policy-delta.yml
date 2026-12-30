@@ -94,6 +94,7 @@ jobs:
         continue-on-error: true
         if: steps.gate.outputs.should_run == 'true' && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_FEDERAL_SHADOW_MODE == 'verify-only'
         env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
           GIT_CONFIG_NOSYSTEM: '1'
           GIT_CONFIG_GLOBAL: /dev/null
@@ -108,7 +109,8 @@ jobs:
           trap 'rm -rf -- "$shadow"' EXIT
           git init --bare -q "$shadow"
           git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/federal
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer federal --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
           echo 'Shadow candidate verified locally; no remote promotion attempted.'
@@ -175,6 +177,8 @@ jobs:
           EVENT_SCHEDULE: ${{ github.event.schedule }}
           RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
           APP_ID: ${{ vars.HL_FEDERAL_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_FEDERAL_INSTALLATION_ID }}
           APP_SLUG: ${{ vars.HL_FEDERAL_APP_SLUG }}
@@ -194,10 +198,11 @@ jobs:
           require_current_policy_from_env(writer='federal', app_id=os.environ['APP_ID'],
                                            installation_id=os.environ['APP_INSTALLATION'], app_slug=os.environ['APP_SLUG'])
           PYCODE
+          printf 'receipt_repo_id=%s\n' "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
           shadow=$(mktemp -d "$RUNNER_TEMP/hl-federal-cutover.XXXXXXXX")
           printf 'shadow=%s\n' "$shadow" >> "$GITHUB_OUTPUT"
           git init --bare -q "$shadow"
-          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop.git refs/heads/receipts/federal
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
           prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
           PYTHONPATH=scripts python3 -m unittest scripts/test_federal_policy_delta.py scripts/test_federal_policy_cutover.py
           python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer federal --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
@@ -209,6 +214,9 @@ jobs:
           APPROVED_SHA: ${{ vars.HL_FEDERAL_CUTOVER_APPROVED_SHA }}
           CUTOVER_MODE: ${{ vars.HL_FEDERAL_CUTOVER_MODE }}
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
           APP_ID: ${{ vars.HL_FEDERAL_APP_ID }}
           APP_INSTALLATION: ${{ vars.HL_FEDERAL_INSTALLATION_ID }}
           APP_SLUG: ${{ vars.HL_FEDERAL_APP_SLUG }}
@@ -223,6 +231,7 @@ jobs:
           import os
           from receipt_promotion import require_current_policy_from_env
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
                                  ('APP_SLUG','PINNED_SLUG'),('ANCHOR','PINNED_ANCHOR')]:
               require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
@@ -239,7 +248,7 @@ jobs:
           app-id: ${{ steps.candidate.outputs.app_id }}
           private-key: ${{ secrets.HL_FEDERAL_APP_PRIVATE_KEY }}
           owner: Lesterhau
-          repositories: humanity-loop
+          repositories: humanity-loop-receipts
           permission-contents: write
           skip-token-revoke: false
       - name: Verify token scope and promote the exact candidate
@@ -262,15 +271,18 @@ jobs:
           PINNED_INSTALLATION: ${{ steps.candidate.outputs.installation_id }}
           PINNED_SLUG: ${{ steps.candidate.outputs.app_slug }}
           PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
-          REPOSITORY_ID: ${{ github.repository_id }}
           HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
           HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
           PYTHONPATH: scripts
         run: |
           python3 - <<'PYCODE'
           import json,os,urllib.request
           from receipt_promotion import promote_live,require_current_policy_from_env
           from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
           for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
                                  ('APP_SLUG','PINNED_SLUG'),('ANCHOR','PINNED_ANCHOR')]:
               require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
@@ -293,8 +305,8 @@ jobs:
           rows=scope.get('repositories')
           require(type(scope.get('total_count')) is int and scope['total_count']==1 and
                   type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
-                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['REPOSITORY_ID'] and
-                  rows[0].get('full_name')=='Lesterhau/humanity-loop','lane_token_repository_mismatch')
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop-receipts','lane_token_repository_mismatch')
           result=promote_live(os.environ['SHADOW'],'federal',os.environ['ANCHOR'],
                               os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['LANE_TOKEN'])
           require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
