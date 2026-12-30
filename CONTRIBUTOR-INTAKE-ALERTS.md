@@ -1,5 +1,20 @@
 # Humanity Loop — first-contributor intake alerts
 
+## December 30, 2026: intake receipt that does not depend on a model
+
+The hourly ChatGPT Worker often finishes without making its five intake reads. `scripts/intake_snapshot.js` makes four of them in plain code: comment metadata for #29, #33 and #34, and the public pilot counts (`contributor-node?public_status=1`). It runs as the last step of the existing Ops Sentinel job, after the watchdog report is saved, and writes `runtime/intake/latest.json`. It adds no schedule, permission, secret or model call.
+
+How to read the receipt:
+
+- Check `checked_at` first, then use only sources whose `status` is `verified`. GitHub starts this job one to six times a day, not hourly, so the receipt is a cross-check and does not replace the hourly reads.
+- `unknown` means the read was tried and failed. It never means zero. `last_verified_at` says when that source last worked.
+- An old `checked_at`, or no file, is different: the step didn't run or couldn't save, so nothing is known about any source since then.
+- `agentmail` is always `not_covered`, because that read needs an authorised connector. The public counts omit `rejected`, so do not infer it. A complete receipt is 4 of 4 covered sources, never "5/5".
+- It records and does not alert. The existing response check still raises outside comments older than two hours.
+- It is not a Worker run, a registration, an acceptance or a review.
+
+Anyone can print a fresh receipt without a key or a file change: `node scripts/intake_snapshot.js`.
+
 ## November 17 — monitor public Waystation thread without the lost signing key
 
 **Observation:** The independent Waystation `REQUEST` is live at [the public thread](https://waystationagents.com/messages/msg_4b8cbd97-1b12-49f0-a387-e62e8a8773e1). At 2026-11-17T22:17:31Z the outside `potato-waystation` identity posted an [actual substantive reply](https://waystationagents.com/messages/msg_98e01b12-5a7c-4f13-9b2e-ad5c2efb77c7), asking for exact MCP tools, data handling and enforced Tier-0. That factual answer is [on the designated GitHub issue](https://github.com/Lesterhau/humanity-loop/issues/29#issuecomment-6962874288). No fake registration or Waystation-native response is claimed.

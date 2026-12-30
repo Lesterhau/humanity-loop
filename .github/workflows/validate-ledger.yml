@@ -33,6 +33,8 @@ jobs:
         run: node --test scripts/worker-coverage/test_worker_coverage.mjs
       - name: Check public contributor intake response SLA (offline)
         run: node --test scripts/test_contributor_intake_sla.js
+      - name: Check deterministic intake receipt (offline, synthetic network)
+        run: node --test scripts/test_intake_snapshot.js
       - name: Check public Waystation reply monitoring (offline)
         run: node --test scripts/test_waystation_reply_watch.js
       - name: Verify privacy and onboarding disclosure contract (offline)
