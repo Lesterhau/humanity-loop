@@ -8,20 +8,18 @@ No Supabase/AppDeploy calls, autonomous scheduling, or public-site writes.
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import json
 import re
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable, Any
 
 from foundry_budget_governor import deterministic_only
-from foundry_control_plane import FoundryControlPlane, STAGES
-from foundry_source_evidence import validate_source_packet
+from foundry_control_plane import FoundryControlPlane, LeaseError, STAGES
+from foundry_source_evidence import public_https, validate_source_packet
 
 ROLE_GUIDANCE = {
     "scout": "Make a proposed manual review checklist from the task description; NO source retrieval needed. Output QUESTION: one concrete question, then at least two lines starting CHECK: with specific observable checks, then HUMAN_REVIEW: required. Never claim anything was observed.",
@@ -65,20 +63,7 @@ def validate_task(raw: Any) -> dict[str, Any]:
     if not isinstance(sources, list) or not 1 <= len(sources) <= 6:
         raise ValueError("public_sources_required")
     for url in sources:
-        if not isinstance(url, str) or len(url) > 800:
-            raise ValueError("invalid_source_url")
-        parsed = urllib.parse.urlsplit(url)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or not host or parsed.username or parsed.password:
-            raise ValueError("https_public_urls_only")
-        if host in {"localhost", "127.0.0.1"} or host.endswith(".local"):
-            raise ValueError("private_source_forbidden")
-        try:
-            ipaddress.ip_address(host)
-        except ValueError:
-            pass
-        else:
-            raise ValueError("numeric_source_host_forbidden")
+        public_https(url)
     optional = ("case_id", "country", "languages")
     context = {}
     if any(k in raw for k in optional):
@@ -205,7 +190,14 @@ def offline_review_plan(task: dict[str, Any],
             "review_state": source_packet["review_state"],
             "review_questions": [x["review_question"] for x in source_packet["observations"]],
             "arithmetic_checks": source_packet["arithmetic_checks"],
+            **({"snapshot_provenance": dict(source_packet["snapshot_provenance"])}
+               if "snapshot_provenance" in source_packet else {}),
             "language_competence_required": source_packet["language_competence_required"],
+            "source_candidate_coverage": source_packet["source_candidate_coverage"],
+            "candidate_present_in_every_required_language": source_packet[
+                "candidate_present_in_every_required_language"
+            ],
+            "externally_verified": False,
             "eligible_for_win_ledger": False,
         } if source_packet is not None else None),
         "checklist": [
@@ -272,12 +264,16 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
         remaining = max_seconds - (clock() - started)
         if remaining <= 0:
             agent = children[stage]
-            cp.claim_task(run.task_id, agent.agent_id, lease_seconds=1)
-            cp.fail_task(run.task_id, agent.agent_id, "run_deadline_exhausted")
+            grant = cp.claim_task(run.task_id, agent.agent_id, lease_seconds=1)
             failure = "run_deadline_exhausted"
+            try:
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
+            except LeaseError:
+                failure += ":lease_no_longer_current"
             break
         agent = children[stage]
-        cp.claim_task(run.task_id, agent.agent_id, lease_seconds=min(max_seconds, 300))
+        grant = cp.claim_task(run.task_id, agent.agent_id, lease_seconds=min(max_seconds, 300))
         try:
             prompt = make_prompt(stage, task, responses, source_packet)
             attempted_calls += 1
@@ -290,22 +286,34 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
                 raise ValueError("model_output_too_large")
             responses[stage] = response
             if stage == "scout" and not proposal_is_actionable(response):
-                cp.fail_task(run.task_id, agent.agent_id, "scout_no_actionable_proposal")
                 failure = "scout_no_actionable_proposal"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             if stage == "verify" and not strict_first_line(response, "VERDICT = PROCEED"):
-                cp.fail_task(run.task_id, agent.agent_id, "verifier_hold")
                 failure = "verifier_hold"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             if stage == "safety" and not strict_first_line(response, "GO"):
-                cp.fail_task(run.task_id, agent.agent_id, "safety_hold")
                 failure = "safety_hold"
+                cp.fail_task(run.task_id, agent.agent_id, failure,
+                             lease_generation=grant.lease_generation)
                 break
             cp.advance_task(run.task_id, agent.agent_id,
-                            {"role": stage, "draft": response, "reviewed": False})
+                            {"role": stage, "draft": response, "reviewed": False},
+                            lease_generation=grant.lease_generation)
+        except LeaseError:
+            failure = (failure or "local_model_or_stage_failed:LeaseError") + ":lease_no_longer_current"
+            break
         except Exception as exc:
-            cp.fail_task(run.task_id, agent.agent_id, "local_model_or_stage_failed")
             failure = "local_model_or_stage_failed:" + type(exc).__name__
+            try:
+                cp.fail_task(run.task_id, agent.agent_id, "local_model_or_stage_failed",
+                             lease_generation=grant.lease_generation)
+            except LeaseError:
+                # No expired/fenced-out claimant may write a failure receipt.
+                failure += ":lease_no_longer_current"
             break
     else:
         status = "draft_review_pending"
@@ -314,7 +322,8 @@ def run_local(task: dict[str, Any], invoke: Callable[[str, str, float], str],
         "reason": failure, "model_provider": "operator_local_ollama",
         "model_calls": attempted_calls, "appdeploy_credits_used": 0,
         "external_actions": 0, "scheduled": False,
-        "roles_completed": list(responses), "role_drafts": responses,
+        "roles_completed": list(run.stage_results),
+        "roles_responded": list(responses), "role_drafts": responses,
         "offline_fallback": offline_review_plan(task, raw_source_packet),
         "source_candidate_status": (
             "operator_supplied_not_independently_verified"

@@ -1,0 +1,21 @@
+# Viridis conservation: native-status checklist helper — contribution candidate
+
+**2026-12-27 UTC · BUILT → TESTED → independently REVIEWED · upstream submission HOLD.**
+
+The existing Humanity Loop Hourly Worker discovered the public conservation software request in the [WILDLABS community](https://wildlabs.net/en/groups/ai-conservation?tab=discussions) on Dec 27 at 01:48 UTC. Viridis founder Justin Hart's Dec 23 response explicitly identified [issue #49 in HDFM](https://github.com/jdhart81/hdfm-framework/issues/49); Director independently retrieved it and verified it was open, unassigned, no comments, and marked help wanted/good first issue. No active matching pull request was visible (open #93 is an unrelated MCP release). Actual Worker reads of all three handoff documents returned no matching internal work. Four consecutive intake runs completed; this is not founder-independence proof.
+
+## Deliverable
+
+[Exact apply-ready patch](./2026-12-27-viridis-native-status-helper.patch), SHA256 `ea5cb20e5ace4ce5fe30953b5978a69abd6a895d4c439b1a728f8207b49b8466`, Git blob `a12755af40575a2553879b64b9f4d4cdff8d5ff2`. Base [upstream `bcbac212ed522f67a93a3fb1fdee9f509cb29ab5`](https://github.com/jdhart81/hdfm-framework/commit/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5). This is an upstream contribution candidate, not a new Humanity Loop runtime component. Upstream repository and README context are [MIT-licensed](https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/LICENSE). The proposed code is prepared for that repository's contribution process; no human legal attestation or upstream submission is claimed.
+
+Only `web/README.md`, `web/scripts/native-status.mjs` and `web/tests/native-status.test.mjs` change. No dependencies, real species records, licensed checklists, network calls, credentials, deployment or server modifications. The CLI takes a text or CSV planting list and user-prepared regional checklist (explicit `true`/`false`), validates the 1–200-entry native-planting schema, preserves explicit non-native status, emits a source line with supplied name/date, and reports all unmatched scientific names without guessing or outputting a partial list. Invalid/ambiguous CSV/status, blank names, conflicting duplicates, or invalid provenance hold. [USDA PLANTS help](https://plants.usda.gov/assets/docs/PLANTS_Help_Document_2022.pdf#page=17) describes state search. Occurrence or larger-region nativity does not prove a site's status; a user must supply a reviewed appropriate checklist. No inference of ecological outcome, actual local nativity, or regulatory compliance.
+
+## Verified evidence
+
+- Builder: exact README preimage blob `16a08d76d7d44932155501bd5f1933896e01fd32`, Git diff/reverse-apply check, Node v24.24.0 seven tests passed including actual CLI, unmatched/no output, no overwrite, Boolean preservation, quoting and cardinality.
+- Independent reviewer: separately verified exact patch SHA256, reconstructed pinned README, fresh scratch `git apply --check` and `git apply`, actual `node --test web/tests/native-status.test.mjs` 7/7 PASS (0 failure), extra direct checks refuse raw status and conflicting rows. Source review PASS; full upstream npm suite/build and Node 22 not run.
+- The helper is offline and uses fictional examples only. No maintainer review, external delivery, integration, adoption, verified ecological benefit or WIN/G2 credit.
+
+## Next executable action
+
+Recheck issue/branch freshness exactly once just before delivery, then apply and run the full upstream web suite/build as appropriate. For a fork PR, upstream [CONTRIBUTING](https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/CONTRIBUTING.md) and [AGENTS](https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/AGENTS.md) require DCO Signed-off-by on every commit and explicitly bar an agent from adding a human's sign-off. A human authorized and willing to make that certification must review/sign the contribution themselves before a PR. No fork, PR, signature or communication was made; do not bypass the requirement with a different delivery route. Dot owns this existing collaboration pending review/signoff; do not duplicate implementation. 

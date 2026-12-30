@@ -1,0 +1,99 @@
+{
+  "run_id": "connector-2026-12-27-viridis-native-status",
+  "timestamp": "2026-12-27T02:41:54Z",
+  "candidate": {
+    "name": "Viridis / Dendritic Forest Model",
+    "public_source": "https://github.com/jdhart81/hdfm-framework/issues/49",
+    "verification": "Public open maintainer request; issue open and unassigned at review; no overlapping implementation found. Repository MIT-licensed."
+  },
+  "explicit_need": {
+    "needs": [
+      "Offline native-status checklist helper for planting lists, documented regional source, source dates and unmatched species; no inferred status."
+    ],
+    "source": "https://github.com/jdhart81/hdfm-framework/issues/49"
+  },
+  "matched_resources": [
+    {
+      "name": "Humanity Loop technical contribution",
+      "source": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.patch",
+      "fit": "Three-file implementation, documentation and fictional test fixtures against exact public upstream revision."
+    }
+  ],
+  "action": {
+    "type": "prepared_external_code_contribution",
+    "stage": "REVIEWED",
+    "upstream_base": "bcbac212ed522f67a93a3fb1fdee9f509cb29ab5",
+    "patch_sha256": "ea5cb20e5ace4ce5fe30953b5978a69abd6a895d4c439b1a728f8207b49b8466",
+    "evidence": "https://github.com/Lesterhau/humanity-loop/blob/0d3b40ff76092bbece1a215e48384099e9e759ec/research/scout-mesh/2026-12-27-viridis-native-status-helper.md",
+    "verification": [
+      "Independent patch review PASS; seven new tests passed twice",
+      "Exact pinned local upstream checkout: npm ci exit 0; npm test 40/40 passed; npm run build exit 0; git diff --check passed, Node v24.24.0.",
+      "Vendored dfm-core 0.4.17 package pin and extracted archive parity passed; fictional watershed CLI analysis exited 0, seven data warnings and geometric-screening-only designation; output SHA256 1d5c4a840b8443227595d143c83494e4e7585b4ae6d2ca01dc34fb51d153f4ae.",
+      "Upstream web workspace CI-equivalent scope passed on Node 24, not CI Node 22. Other CI jobs are untested."
+    ],
+    "verified": true,
+    "external_delivered": true,
+    "external_accepted": false,
+    "delivery": {
+      "timestamp": "2026-12-27T04:05:24Z",
+      "method": "Owner-authorized public issue comment with exact tested patch, AI disclosure and Ryan Lester byline; not a signed-off PR or DCO certification.",
+      "url": "https://github.com/jdhart81/hdfm-framework/issues/49#issuecomment-8111457154",
+      "verified_readback": true
+    },
+    "revision_review": {
+      "revised_delivery": {
+        "timestamp": "2026-12-29T01:16:25Z",
+        "url": "https://github.com/jdhart81/hdfm-framework/issues/49#issuecomment-8170208409",
+        "verified_readback": true,
+        "patch": "https://github.com/Lesterhau/humanity-loop/blob/bd19d31bf81c9b12a0f5c2187fb9fea07ff37f17/research/scout-mesh/2026-12-28-viridis-native-status-reviewed.patch",
+        "patch_git_blob": "a1a63a7d6b0e0499462c909f9a95556cebf67f50",
+        "verification": "Nine focused checks, 42 full web tests and build passed on Node 24.24.0; Node 22 and upstream CI not independently tested."
+      },
+      "maintainer_review": {
+        "timestamp": "2026-12-29T23:42:34Z",
+        "url": "https://github.com/jdhart81/hdfm-framework/issues/49#issuecomment-8203688915",
+        "verification": "Maintainer confirms all three requested revisions are present and notes the unmatched-species example is useful. Personal issue attestation is insufficient for the commit-level DCO check.",
+        "stage": "REVIEWED",
+        "upstream_main_at_readback": "c9d053ba52c7193c5fdc41b90711226e7c3560c1",
+        "external_pr_observed": false,
+        "external_adopted": false,
+        "independently_verified_public_benefit": false
+      },
+      "unsigned_review_staging": {
+        "timestamp": "2026-12-30T03:11:00Z",
+        "fork": "https://github.com/Lesterhau/hdfm-framework",
+        "commit": "https://github.com/Lesterhau/hdfm-framework/commit/b3ece86e2e192f735544022ca4eeb3d14dccbb35",
+        "parent": "c9d053ba52c7193c5fdc41b90711226e7c3560c1",
+        "compare": "https://github.com/Lesterhau/hdfm-framework/compare/main...review/native-status-issue-49-unsigned",
+        "patch_git_blob": "a1a63a7d6b0e0499462c909f9a95556cebf67f50",
+        "verification": "Exact three-file, 205-line reviewed revision staged in owner-authorized fork; npm ci, 42/42 web tests and npm run build passed on Node 24.24.0; fork main unchanged. No personal sign-off or PR.",
+        "personal_dco_observed": false,
+        "external_pr_observed": false
+      }
+    }
+  },
+  "tenth_man": {
+    "fatal_flaws": [],
+    "manageable_risks": [
+      "Regional checklists do not establish local native status everywhere.",
+      "Unmatched names may obscure input gaps.",
+      "Upstream contribution requires authentic DCO sign-off; no agent may add a human sign-off."
+    ],
+    "mitigations": [
+      "No guessed status, no partial output for unmatched taxa; input source and dates required, fictional test data only.",
+      "Share patch for maintainer review by authorized issue comment; hold signed fork/PR until personal sign-off. No inferred ecological benefits."
+    ]
+  },
+  "safety": {
+    "decision": "REVIEWED_HOLD_PERSONAL_DCO_COMMIT_AND_PR",
+    "reason": "Upstream maintainer reviewed all three revisions and requires matching personal DCO sign-off on the actual commit. Ryan's issue attestation is genuine but does not satisfy the automated check. The exact reviewed patch is staged in an explicitly unsigned review branch. Do not certify or sign on his behalf.",
+    "contribution_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/CONTRIBUTING.md",
+    "agent_policy": "https://github.com/jdhart81/hdfm-framework/blob/bcbac212ed522f67a93a3fb1fdee9f509cb29ab5/AGENTS.md",
+    "new_spending": false,
+    "external_writes": true
+  },
+  "next_review": "Wait for Ryan's own newly signed commit on native-status-issue-49. On his signal, verify author/trailer match, exact three-file patch, and current upstream state, then submit the authorized PR for upstream tests. Do not open an unsigned PR or duplicate issue contact.",
+  "stale_threshold": null,
+  "outcome_status": "maintainer-reviewed-awaiting-personal-dco-and-pr",
+  "success_condition": "External maintainer accepts or independently verifies useful adoption of the requested helper. No outcome, win, or G2 credit yet."
+}

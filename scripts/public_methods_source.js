@@ -24,26 +24,54 @@ function verifyText(text,expectedSha=RELEASE.blobSha) {
          means:'Public document integrity only, not authorization, code execution or outcome'};
 }
 
-function readText(request=https.get) {
+function readText(request=https.get,timeoutMs=8000) {
  return new Promise((resolve,reject)=>{
    const url=new URL(SOURCE);
    if(url.protocol!=='https:'||url.hostname!=='raw.githubusercontent.com')
      return reject(new Error('Nonallowlisted origin'));
-   const req=request(url,{headers:{'User-Agent':'HumanityLoop-Methods-Audit/0.1'}},response=>{
-     if(response.statusCode!==200){response.resume?.();return reject(new Error('Public source HTTP status '+response.statusCode));}
-     const chunks=[];let bytes=0;let closed=false;
-     response.on('data',chunk=>{
-       bytes+=chunk.length;
-       if(bytes>MAX_BYTES){closed=true;req.destroy(new Error('Methods source exceeds 32KiB'));return;}
-       chunks.push(chunk);
+   let req,settled=false;
+   // Socket inactivity timeouts can reset indefinitely on slow traffic.
+   // Bound the entire optional source fetch so the actual watchdog can proceed.
+   const deadline=setTimeout(()=>fail(new Error('Methods fetch timed out')),timeoutMs);
+   function finish(error,text){
+     if(settled)return;
+     settled=true;
+     clearTimeout(deadline);
+     if(error)reject(error);else resolve(text);
+   }
+   function fail(error){
+     if(settled)return;
+     finish(error);
+     req?.destroy();
+   }
+   try {
+     req=request(url,{headers:{'User-Agent':'HumanityLoop-Methods-Audit/0.1'}},response=>{
+       response.on('error',fail);
+       response.on('aborted',()=>fail(new Error('Methods response interrupted')));
+       response.on('close',()=>fail(new Error('Methods response interrupted')));
+       if(settled){response.destroy?.();return;}
+       if(response.statusCode!==200){
+         fail(new Error('Public source HTTP status '+response.statusCode));
+         response.destroy?.();return;
+       }
+       const chunks=[];let bytes=0;
+       response.on('data',chunk=>{
+         if(settled)return;
+         bytes+=chunk.length;
+         if(bytes>MAX_BYTES){fail(new Error('Methods source exceeds 32KiB'));return;}
+         chunks.push(chunk);
+       });
+       response.on('end',()=>{
+         if(settled)return;
+         try {
+           const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(chunks));
+           finish(null,text);
+         } catch(error) {fail(new Error('Invalid UTF-8 methods source'));}
+       });
      });
-     response.on('end',()=>{
-       if(!closed)resolve(Buffer.concat(chunks).toString('utf8'));
-     });
-     response.on('error',reject);
-   });
-   req.on('error',reject);
-   req.setTimeout?.(8000,()=>req.destroy(new Error('Methods fetch timed out')));
+     req.on('error',fail);
+     if(settled)req.destroy();
+   } catch(error){fail(error);}
  });
 }
 async function verifyPublishedMethods(request) {

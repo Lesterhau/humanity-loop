@@ -244,13 +244,13 @@ Build a vendor-neutral, distributed public-interest agent system that can:
 ### Outcome tracking / agency correspondence
 - Durable tracker: `OUTCOME-TRACKER.md`.
 - Verified wins: `WIN-LEDGER.md`.
-- New Humanity Loop government/public-agency outreach uses the project inbox with sender identity **Ryan Lester | Humanity Loop** and signature **Ryan Lester, Founder, Humanity Loop** rather than the MOTHER social persona or Ryan's personal Gmail.
+- New government/public-agency outreach follows the materiality, consent, credit, sender identity and disclosure rules in [MOTHER.md](MOTHER.md). Use the Humanity Loop inbox with project display identity; credit the consented contributor or, where no contributor is entitled to credit, use the founder's standing authorization for routine verified contributions. Never imply personal certification.
 - Ryan's personal Gmail is authorized only for retrieving legacy Humanity Loop agency replies unless separately authorized.
 - Claimed fixes must be independently verified before closure/win status.
 
 ### Project correspondence
 - MOTHER project inbox: `mother.humanityloop@agentmail.to`
-- Email display identity: **Ryan Lester | Humanity Loop**
+- Email display identity: **Humanity Loop** (verify recipient-visible display identity before volunteer-signed outreach).
 - Social/public narrative persona: **MOTHER**
 - Use for neutral project correspondence, contributor coordination, external responses, and failover alerts.
 - Financial/legal commitments still require human handling.
@@ -334,7 +334,7 @@ Build a vendor-neutral, distributed public-interest agent system that can:
 - MOTHER should answer people, celebrate wins, show receipts, route useful ideas, and punch up rather than down.
 - Movement language: `#AddANode` paired with plain-language explanations / `#HelpWanted`.
 - Visual direction currently specified in `SOCIAL-DISTRIBUTION.md`; visual work can be revisited separately.
-- X account **@MotherFixes** is live. MOTHER is the public/social persona; formal correspondence remains **Ryan Lester | Humanity Loop**. Profile setup/launch configuration is still being completed. Metricool is installed but is intentionally **not** the chosen X path because connecting X would add paid subscription/add-on cost. Do not pay for Metricool solely to automate @MotherFixes.
+- X account **@MotherFixes** is live. MOTHER is the public/social persona; formal correspondence follows the consented byline and standing founder authorization in [MOTHER.md](MOTHER.md). Profile setup/launch configuration is still being completed. Metricool is installed but is intentionally **not** the chosen X path because connecting X would add paid subscription/add-on cost. Do not pay for Metricool solely to automate @MotherFixes.
 
 ## Prompt / instruction security
 - Prompt trust boundary: `PROMPT-SECURITY.md`.

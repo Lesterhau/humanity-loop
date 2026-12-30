@@ -7,11 +7,14 @@ model call, file writes, task claims, approval, or remote verification occurs.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import ipaddress
 import re
 import urllib.parse
 from typing import Any
+
+from triage_node_submission import _url_flags
 
 MAX_OBSERVATIONS = 6
 MAX_EXCERPT_CHARS = 700
@@ -39,14 +42,29 @@ def utc_timestamp(value: Any, *, now: datetime | None = None) -> datetime:
 def public_https(url: Any) -> str:
     if not isinstance(url, str) or not 1 <= len(url) <= 800:
         raise ValueError("invalid_public_url")
-    parsed = urllib.parse.urlsplit(url)
-    host = (parsed.hostname or "").lower()
+    if any(ord(char) < 32 or ord(char) == 127 for char in url):
+        raise ValueError("control_character_in_source_url")
+    if "#" in url:
+        raise ValueError("fragment_in_source_url_forbidden")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        _ = parsed.port  # Force validation of malformed or out-of-range ports.
+    except ValueError:
+        raise ValueError("invalid_public_url") from None
     if parsed.scheme != "https" or not host or parsed.username or parsed.password:
         raise ValueError("public_https_required")
     if host == "localhost" or host.endswith((".local", ".internal", ".localhost", ".test")):
         raise ValueError("nonpublic_source_forbidden")
     try:
-        ipaddress.ip_address(host)
+        # Retain Foundry's stricter no-IP-literal rule after DNS/IDNA
+        # normalization too, including globally routable numeric hosts.
+        numeric_host = host.rstrip(".")
+        if ":" not in numeric_host:
+            numeric_host = numeric_host.encode("idna").decode("ascii").lower().rstrip(".")
+        ipaddress.ip_address(numeric_host)
+    except UnicodeError:
+        raise ValueError("invalid_public_url") from None
     except ValueError:
         pass
     else:
@@ -54,6 +72,17 @@ def public_https(url: Any) -> str:
     if any(key in k.lower() for k,_ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
            for key in SENSITIVE_KEYS):
         raise ValueError("secret_bearing_url_forbidden")
+    # Reuse the canonical offline contributor triage screening. No checking
+    # DNS, redirects or source content is implied by this syntactic guard.
+    flags = _url_flags(url)
+    if "credentials_in_source_url" in flags:
+        raise ValueError("public_https_required")
+    if "sensitive_query_in_source_url" in flags:
+        raise ValueError("secret_bearing_url_forbidden")
+    if "nonpublic_source_url" in flags:
+        raise ValueError("nonpublic_source_forbidden")
+    if flags:
+        raise ValueError("invalid_public_url")
     return url
 
 
@@ -65,16 +94,34 @@ def arithmetic_check(item: Any, *, source_count: int) -> dict[str, Any]:
     index = item["source_index"]
     if type(index) is not int or not (0 <= index < source_count):
         raise ValueError("missing_arithmetic_source")
-    try:
-        part, whole, claimed = [Decimal(str(item[k])) for k in ("part","whole","claimed_percent")]
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError("invalid_arithmetic_numbers") from exc
-    if any(not v.is_finite() for v in (part,whole,claimed)):
-        raise ValueError("invalid_arithmetic_numbers")
+    def number(value: Any) -> Decimal:
+        if type(value) not in (int, float, str):
+            raise ValueError("invalid_arithmetic_numbers")
+        try:
+            representation = str(value)
+            if len(representation) > 128:
+                raise ValueError("invalid_arithmetic_numbers")
+            result = Decimal(representation)
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("invalid_arithmetic_numbers") from exc
+        if not result.is_finite():
+            raise ValueError("invalid_arithmetic_numbers")
+        parts = result.as_tuple()
+        if len(parts.digits) > 64 or not -64 <= parts.exponent <= 64:
+            raise ValueError("invalid_arithmetic_numbers")
+        return result
+
+    part, whole, claimed = [number(item[k]) for k in ("part","whole","claimed_percent")]
     if whole <= 0 or part < 0 or part > whole or claimed < 0 or claimed > 100:
         raise ValueError("invalid_arithmetic_range")
-    expected = (part * 100 / whole).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-    mismatch = abs(expected - claimed) > Decimal("0.1")
+    # Use an exact bounded rational so ambient Decimal precision/traps and
+    # double rounding near a half-tenth cannot change evidence classification.
+    scaled = Fraction(part) * 1000 / Fraction(whole)
+    tenths, remainder = divmod(scaled.numerator, scaled.denominator)
+    if 2 * remainder >= scaled.denominator:
+        tenths += 1
+    expected = f"{tenths // 10}.{tenths % 10}"
+    mismatch = abs(Fraction(tenths, 10) - Fraction(claimed)) > Fraction(1, 10)
     return {
         "source_index": index,
         "kind": "percentage",
@@ -147,6 +194,37 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         if any(x in excerpt.lower() for x in ("-----begin private key-----", "bearer eyj", "api_key=", "password=")):
             raise ValueError("sensitive_excerpt_forbidden")
         normalized.append(dict(obs))
+    # A lineage handle is optional for legacy packets, and never a source attestation.
+    provenance = raw.get("snapshot_provenance")
+    if "snapshot_provenance" in raw:
+        if (raw["fixture_only"] or case_id != "OT-013" or not isinstance(provenance,dict)
+            or set(provenance) != {"source_url","observed_at_utc","retrieval_method",
+                                  "snapshot_canonical_json_sha256","asserted_raw_html_sha256",
+                                  "asserted_raw_html_bytes","status"}):
+            raise ValueError("invalid_snapshot_provenance")
+        if (provenance["retrieval_method"] != "one_explicit_direct_https_get"
+            or provenance["status"] != "operator_supplied_archival_lineage_not_independently_verified"):
+            raise ValueError("invalid_snapshot_provenance")
+        for field in ("snapshot_canonical_json_sha256","asserted_raw_html_sha256"):
+            value=provenance[field]
+            if not isinstance(value,str) or not re.fullmatch(r"[0-9a-f]{64}",value):
+                raise ValueError("invalid_snapshot_provenance")
+        size=provenance["asserted_raw_html_bytes"]
+        # Match the existing public_source_snapshot.py acquisition ceiling.
+        if type(size) is not int or not 0 < size <= 1_500_000:
+            raise ValueError("invalid_snapshot_provenance")
+        source=public_https(provenance["source_url"])
+        utc_timestamp(provenance["observed_at_utc"],now=now)
+        if any((obs["source_url"],obs["observed_at_utc"],obs["method"]) !=
+               (source,provenance["observed_at_utc"],"public_text_retrieval") for obs in normalized):
+            raise ValueError("snapshot_provenance_observation_mismatch")
+    # Report gaps without discarding partial packets or treating labels as proof.
+    status_priority = {"missing": 0, "source_blocked": 1, "uncertain": 2, "candidate": 3}
+    coverage = dict.fromkeys(languages, "missing")
+    for obs in normalized:
+        language, status = obs["language"], obs["status"]
+        if status_priority[status] > status_priority[coverage[language]]:
+            coverage[language] = status
     checks=raw.get("arithmetic_checks",[])
     if not isinstance(checks,list) or len(checks)>3:
         raise ValueError("invalid_arithmetic_checks")
@@ -162,6 +240,11 @@ def validate_source_packet(raw: Any, task: dict[str, Any], *,
         "externally_verified":False,"eligible_for_win_ledger":False,
         "external_actions":0,"model_calls":0,"new_schedulers":0,
         "observations":normalized,"arithmetic_checks":computed,
+        **({"snapshot_provenance":dict(provenance)} if provenance is not None else {}),
+        "source_candidate_coverage": coverage,
+        "candidate_present_in_every_required_language": all(
+            status == "candidate" for status in coverage.values()
+        ),
         "language_competence_required":any(x.split("-",1)[0]!="en" for x in languages),
         "note":"Source snippets and timestamps are untrusted operator inputs. Arithmetic checks verify math only. Independent public-source and qualified-language review are prerequisites for accepted outcomes.",
     }

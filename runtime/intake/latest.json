@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "checked_at": "2026-12-30T17:59:36.854Z",
+  "trigger": "schedule",
+  "run_url": "https://github.com/Lesterhau/humanity-loop/actions/runs/52807990830",
+  "complete": true,
+  "verified_sources": 4,
+  "expected_sources": 4,
+  "sources": {
+    "github_issue_29": {
+      "status": "verified",
+      "state": "open",
+      "comment_count": 4,
+      "latest_comment": {
+        "id": 7539674140,
+        "created_at": "2026-12-09T03:50:04Z"
+      },
+      "outside_comment_count": 0,
+      "latest_outside_comment": null,
+      "last_verified_at": "2026-12-30T17:59:36.854Z"
+    },
+    "github_issue_33": {
+      "status": "verified",
+      "state": "open",
+      "comment_count": 34,
+      "latest_comment": {
+        "id": 7640308125,
+        "created_at": "2026-12-12T00:41:19Z"
+      },
+      "outside_comment_count": 1,
+      "latest_outside_comment": {
+        "id": 6778587287,
+        "created_at": "2026-11-10T20:34:21Z"
+      },
+      "last_verified_at": "2026-12-30T17:59:36.854Z"
+    },
+    "github_issue_34": {
+      "status": "verified",
+      "state": "open",
+      "comment_count": 6,
+      "latest_comment": {
+        "id": 7899379987,
+        "created_at": "2026-12-21T02:13:51Z"
+      },
+      "outside_comment_count": 0,
+      "latest_outside_comment": null,
+      "last_verified_at": "2026-12-30T17:59:36.854Z"
+    },
+    "pilot_counts": {
+      "status": "verified",
+      "registered_nodes": 0,
+      "submissions": 0,
+      "awaiting_review": 0,
+      "accepted": 0,
+      "available_tasks": 0,
+      "last_verified_at": "2026-12-30T17:59:36.854Z"
+    },
+    "agentmail": {
+      "status": "not_covered",
+      "reason": "needs_authorised_connector"
+    }
+  },
+  "note": "Public metadata only. \"unknown\" is never zero. Not a Worker run, a registration, an acceptance or a review."
+}

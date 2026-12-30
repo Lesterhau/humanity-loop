@@ -1,5 +1,13 @@
 # Mississippi TANF SSI-recipient resources: bounded, review-only correction candidate
 
+## December 27, 2026 — stale candidate; residual resource question parked
+
+At observed [PolicyEngine-US main `4db1f385497a45896fb15e51c253dcd1fe9e1db3`](https://github.com/PolicyEngine/policyengine-us/commit/4db1f385497a45896fb15e51c253dcd1fe9e1db3), upstream [#11543](https://github.com/PolicyEngine/policyengine-us/pull/11543) merged December 24 (`cbd7890b19b94e9ab6c9242a22d4d9255615ef49`) and added countable reported real-estate equity and cent rounding from July 2019, and [#11472](https://github.com/PolicyEngine/policyengine-us/pull/11472) merged December 25 (`8203e5f33b34f28b9b7d16cc118d9bdb35789d28`) and changed grant, income and assistance-unit formulas. The old two-file patch is no longer apply-ready: it predates those changes and would collide with an existing assistance-unit member variable. **Do not replay it.**
+
+[#10516](https://github.com/PolicyEngine/policyengine-us/issues/10516) remains open. The existing [#13192](https://github.com/PolicyEngine/policyengine-us/pull/13192) proposal (`97122f181666a63fdf7545ab1844fbeacd484d3e`) addresses SSI and other case membership/income interactions; it is open and none of its 24 changed paths are the resource formula. The [pinned resource formula](https://github.com/PolicyEngine/policyengine-us/blob/4db1f385497a45896fb15e51c253dcd1fe9e1db3/policyengine_us/variables/gov/states/ms/dhs/tanf/eligibility/ms_tanf_resources_eligible.py) (`9eee8c7c9c36076a143995f722c9f471f00bbc04`) still reads aggregated cash assets. This is a possible residual modeling gap, not an independently reproduced eligibility error under the current law or model. Park until materially changed upstream implementation or a specific maintainer request. If revisited, preserve the historical formula, property and rounding changes; qualify person-level SSI asset ownership, joint assets and aggregate overrides against current policy and full model tests. Use the existing work rather than a competing patch or broad assistance-unit membership shortcut. No upstream contact, submission, acceptance, taxpayer/applicant benefit, release or Humanity Loop attribution. Preserve historical artifact and evidence below.
+
+---
+
 **Date:** 2026-11-09 UTC. **Upstream:** [PolicyEngine-US #10516](https://github.com/PolicyEngine/policyengine-us/issues/10516). **Risk:** Tier-0 source research and local simulation. **Status:** candidate only; no upstream PR, agency contact, production deployment, real applicant correction, or verified beneficiary outcome.
 
 ## Source and specific finding

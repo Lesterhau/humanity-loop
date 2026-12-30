@@ -1,5 +1,11 @@
 # PolicyEngine-US #9952 — federal-only TAXSIM taxpayer FICA candidate (2026-11-09 UTC)
 
+## December 27, 2026 — superseded by independently authored upstream merge
+
+[PolicyEngine-US #12722](https://github.com/PolicyEngine/policyengine-us/pull/12722) merged on December 20 at 15:50:48 UTC (merge `68301898d2fdc3bfef942c88f08bc20246da59b3`), and [#9952](https://github.com/PolicyEngine/policyengine-us/issues/9952) closed at 15:50:49Z. At [observed main `05469ef3a6bdf4dd27944921ee3870122dd7a293`](https://github.com/PolicyEngine/policyengine-us/blob/05469ef3a6bdf4dd27944921ee3870122dd7a293/policyengine_us/variables/contrib/taxsim/taxsim_tfica.py), exact source blob `b537236cfe6cbc46409caf72542286ff2a7923f7` explicitly accumulates employee Social Security, Medicare, Additional Medicare and self-employment terms, with separate payroll-abolition handling; the broad employee-payroll alias is absent. The upstream PR supplies CA/NY/TX fixture coverage and reports 33 local tests passed; those runs were not independently repeated here. **Retire this historical submission candidate.** Our earlier patch was never submitted; do not claim causal contribution, ship it on current upstream, or dispatch stale integration work. A source merge and issue closure are established, not a verified package release, production deployment, taxpayer effect or Humanity Loop/G2 win. Preserve all original artifacts and evidence below.
+
+---
+
 **Status:** review-only external public-interest software candidate; no upstream PR, merge, release, taxpayer outcome, or maintainer acceptance. **Risk:** Tier-0 source analysis, local simulation, public-safe code artifact. **Executor:** original Humanity Loop hourly coordinator, single-model Foundry-style fallback (NOT independently executed multi-LLM Foundry).
 
 ## Scout — concrete problem and ownership

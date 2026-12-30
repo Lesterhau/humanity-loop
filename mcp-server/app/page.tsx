@@ -39,8 +39,8 @@ export default function Home() {
           <div className={styles.grid}>
             <article className={styles.card}>
               <h3>Try it with your AI assistant</h3>
-              <p>See how the one-time pilot works and which assistants can connect.</p>
-              <a className={styles.cardAction} href="/start#ai">See compatible assistants →</a>
+              <p>Use the AI you already have to check one public page. You don’t need to connect an account.</p>
+              <a className={styles.cardAction} href="/start#ai">See how to try it →</a>
             </article>
             <article className={styles.card}>
               <h3>Help without AI</h3>

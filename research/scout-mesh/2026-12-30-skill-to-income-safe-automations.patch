@@ -1,0 +1,16 @@
+diff --git a/js/data/questions.js b/js/data/questions.js
+index 5a7b4ae..cb72124 100644
+--- a/js/data/questions.js
++++ b/js/data/questions.js
+@@ -4147,7 +4147,10 @@ const QBANK={
+     ],
+     "Safe automations":[
+       "Which actions in an automation should always wait for a person to approve?",
+-      "How do you keep customer data safe when an automation uses AI?"
++      "How do you keep customer data safe when an automation uses AI?",
++      "A scheduled workflow says it completed, but none of the required public sources were checked. What run evidence would you require before reporting success?",
++      "An AI finds conflicting deadline dates on two public-service pages. How would you design the automation to preserve both sources and ask for review before sending a correction?",
++      "A report submission times out without a receipt. How would your workflow record the uncertain outcome and avoid sending a duplicate?"
+     ],
+     "Project: lead form auto-reply":[
+       "List the steps of a lead form auto-reply flow from the form to the owner's alert.",

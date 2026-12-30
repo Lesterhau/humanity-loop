@@ -1,0 +1,12 @@
+{
+  "name": "humanity-loop-readonly",
+  "version": "0.1.0",
+  "description": "Read one dated Humanity Loop public protocol snapshot locally.",
+  "mcpServers": {
+    "humanity-loop-readonly": {
+      "command": "node",
+      "args": ["${extensionPath}/server.mjs"],
+      "cwd": "${extensionPath}"
+    }
+  }
+}

@@ -9,6 +9,7 @@ its JSON report. Do not commit raw participant submissions to this repository.
 import argparse
 import ipaddress
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -40,27 +41,53 @@ def _valid_uuid(value):
 def _url_flags(url):
     """Return fixed safety reason codes; NEVER return source URL or query values."""
     flags = []
-    if not isinstance(url, str) or len(url) > 2048:
+    if (not isinstance(url, str) or len(url) > 2048
+            or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url)
+            or "\\" in url):
         return ["invalid_source_url"]
     try:
         parts = urlsplit(url)
+        # Accessing port forces urllib to validate malformed or out-of-range ports.
+        port = parts.port
     except ValueError:
         return ["invalid_source_url"]
-    if parts.scheme not in {"http", "https"} or not parts.hostname:
+    if parts.scheme not in {"http", "https"} or not parts.hostname or port == 0:
         return ["invalid_source_url"]
-    if parts.username or parts.password:
+    if parts.username is not None or parts.password is not None:
         flags.append("credentials_in_source_url")
-    hostname = parts.hostname.lower()
-    if hostname in {"localhost", "host.docker.internal"} or hostname.endswith(
-        (".local", ".internal", ".localhost", ".test", ".invalid")
-    ):
-        flags.append("nonpublic_source_url")
+    hostname = parts.hostname.lower().rstrip(".")
+    # Reject escaped hosts and scoped IPv6 literals to avoid parser ambiguity.
+    if "%" in hostname:
+        return flags + ["nonpublic_source_url", "invalid_source_url"]
+    if ":" not in hostname:
+        try:
+            # Normalize internationalized DNS labels before numeric IP detection.
+            hostname = hostname.encode("idna").decode("ascii").lower().rstrip(".")
+        except UnicodeError:
+            return flags + ["invalid_source_url"]
     try:
         ip = ipaddress.ip_address(hostname)
-        if not ip.is_global:
-            flags.append("nonpublic_source_url")
     except ValueError:
-        pass
+        # Browser URL parsers also accept alternate IPv4 forms (short dotted,
+        # decimal, octal, hex). Never pass those or dotless names as public DNS.
+        if (hostname in {"localhost", "host.docker.internal"}
+                or hostname.endswith((".local", ".internal", ".localhost", ".test", ".invalid"))
+                or "." not in hostname
+                or re.fullmatch(r"(?:[0-9]+|0x[0-9a-f]*)", hostname.rsplit(".", 1)[-1])):
+            flags.append("nonpublic_source_url")
+        if len(hostname) > 253 or not re.fullmatch(
+            r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*"
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", hostname
+        ):
+            flags.append("invalid_source_url")
+    else:
+        # IPv4-mapped IPv6 literals must inherit their IPv4 scope.
+        mapped = getattr(ip, "ipv4_mapped", None)
+        candidate = mapped or ip
+        if (not candidate.is_global or candidate.is_multicast or candidate.is_reserved
+                or candidate.is_unspecified or candidate.is_loopback or candidate.is_link_local
+                or candidate.is_private):
+            flags.append("nonpublic_source_url")
     try:
         query_keys = {k.lower() for k, _ in parse_qsl(parts.query, keep_blank_values=True)}
     except ValueError:
@@ -87,7 +114,7 @@ def triage(record, *, trusted_risk_tier=None):
         blockers.add("missing_structured_result")
     if trusted_risk_tier is None:
         warnings.add("risk_tier_not_verified")
-    elif trusted_risk_tier != 0:
+    elif type(trusted_risk_tier) is not int or trusted_risk_tier != 0:
         blockers.add("outside_tier0_review_scope")
 
     evidence = record.get("evidence")
@@ -136,6 +163,26 @@ def triage(record, *, trusted_risk_tier=None):
     }
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON property")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_constant(_value):
+    raise ValueError("nonfinite JSON constant")
+
+
+def _finite_json_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("nonfinite JSON number")
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Local private redacted submission JSON path or '-' for stdin")
@@ -144,7 +191,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
-        record = json.loads(raw)
+        record = json.loads(raw, object_pairs_hook=_unique_json_object,
+                            parse_constant=_reject_nonfinite_constant,
+                            parse_float=_finite_json_float)
     except (OSError, ValueError, UnicodeError) as exc:
         # No exception message: file paths and raw inputs may contain secrets.
         print(json.dumps({"status": "human_review_required", "accepted": False,

@@ -8,6 +8,7 @@ on:
       - "scripts/test_foundry_budget_governor.py"
       - "scripts/test_foundry_control_plane.py"
       - "scripts/foundry_status_api.py"
+      - "scripts/test_foundry_status_api.py"
       - "FOUNDRY-RUNTIME.md"
       - ".github/workflows/foundry-control-plane.yml"
   pull_request:
@@ -17,6 +18,7 @@ on:
       - "scripts/test_foundry_budget_governor.py"
       - "scripts/test_foundry_control_plane.py"
       - "scripts/foundry_status_api.py"
+      - "scripts/test_foundry_status_api.py"
       - "FOUNDRY-RUNTIME.md"
 
 permissions:
@@ -32,6 +34,8 @@ jobs:
           python-version: "3.12"
       - name: Run Foundry control-plane tests
         run: python scripts/test_foundry_control_plane.py
+      - name: Run Foundry status handler tests (offline, no sockets)
+        run: python scripts/test_foundry_status_api.py
       - name: Run zero-cash budget governor tests (offline, no AI calls)
         env:
           PYTHONPATH: scripts
