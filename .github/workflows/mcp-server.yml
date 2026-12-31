@@ -4,10 +4,13 @@ on:
   push:
     paths:
       - "mcp-server/**"
+      - "scripts/check_public_connector.py"
       - ".github/workflows/mcp-server.yml"
   pull_request:
     paths:
       - "mcp-server/**"
+      - "scripts/check_public_connector.py"
+      - ".github/workflows/mcp-server.yml"
 
 permissions:
   contents: read

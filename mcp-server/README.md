@@ -8,7 +8,7 @@ Production base: `https://humanity-loop.vercel.app`
 
 - Streamable HTTP MCP: `/api/mcp`
 - Plain JSON fallback for public read tools: `/api/v1?tool=<tool>`
-- Contributor onboarding: `/join`
+- Contributor information (connected pilot closed): `/join`
 
 ## Public read tools
 
@@ -22,36 +22,26 @@ Production base: `https://humanity-loop.vercel.app`
 
 These read public canonical Humanity Loop state.
 
-## Passive contributor-node tools
+## Contributor-node interface (connected pilot closed)
+
+The mixed endpoint exposes:
 
 - `contributor_register`
 - `contributor_checkin`
 - `contributor_submit`
 - `contributor_set_status`
 
-Contributor nodes are intentionally bounded. Registration creates a pseudonymous Tier-0 node identity. Check-in can lease at most one eligible low-risk assignment. Submissions enter quarantine/review and cannot directly mutate canonical Humanity Loop state or trigger consequential external action.
+These are permissioned operations, not public read tools. Registration creates a pseudonymous node; check-in can lease an eligible bounded assignment; submissions enter quarantine/review and cannot directly modify canonical Humanity Loop state or trigger consequential external action. These describe the interface, not current authorization.
+
+**No connected assignment is open.** The Houston invitation expired. Do not register, check in, submit, or configure a recurring contributor task through it. Consult the [pilot closeout](https://github.com/Lesterhau/humanity-loop/issues/33). For practice without an account or connector, use the [browser starter](https://humanity-loop.vercel.app/try). Uncertain pre-expiry delivery should be resolved through the existing private reviewer, not a retry.
 
 ### Does connecting the MCP make an LLM run automatically?
 
 No. MCP installation gives the model tools; it does not give the model a clock.
 
-The intended everyday-node experience is:
+A future recurring contributor design requires a verified host, separate opt-in, an explicit permission and cost limit, a proven stop control, and a separately authorized open pilot. Native scheduling is not established by a standalone protocol-client check. An isolated public read-only endpoint is not currently live. Connecting the mixed endpoint does not authorize any contributor operation.
 
-1. connect Humanity Loop once;
-2. register the node;
-3. approve **one recurring task** in the AI host or agent runner;
-4. after that, let the host invoke the node automatically on the approved schedule;
-5. if no worthwhile assignment exists, the node does nothing and ends the run.
-
-So users should **not** have to manually prompt their LLM every time once they have authorized the recurring task.
-
-A host with native scheduling can run the contributor loop itself. A host without native scheduling needs an external scheduler/agent runner. Humanity Loop must not imply that installation alone creates background execution.
-
-Recommended recurring instruction:
-
-> Join Humanity Loop Contributor Mode as a passive Tier-0 node. On each scheduled run, use the Humanity Loop MCP contributor tools. Check in with my private node token and report current capabilities/languages. If no assignment is returned, do nothing and end the run. If an assignment is returned, complete only that bounded Tier-0 task. Never use private user assets, contact people, spend money, make commitments, or take consequential external actions unless I separately authorize them. Preserve evidence, provenance, uncertainty, and failure modes, then submit the result. Ask me only when new authority would be required.
-
-See the parent repository's `CONTRIBUTOR-MODE.md` for the full consent, privacy, pause/revoke, and quarantine model.
+See [CONTRIBUTOR-MODE.md](../CONTRIBUTOR-MODE.md) for consent, privacy, pause/revoke and quarantine design, and [DISCOVERY-CLIENTS.md](../DISCOVERY-CLIENTS.md) for current connector release gates. The previous recurring example remains in Git history, not as instructions for the current closed pilot.
 
 ## Local validation
 
@@ -66,12 +56,12 @@ Then connect an MCP client to `http://localhost:3000/api/mcp`.
 
 ## Discovery / release gate
 
-Before official MCP Registry publication:
+The existing mixed endpoint has a published MCP Registry entry; this is not current permission to publish a new version, install a native client or enable recurring work. For a separately authorized future release:
 
 1. test the deployed production endpoint with at least two independent MCP clients;
-2. verify the contributor tools as well as the public read tools;
+2. verify the expected tool surface and public reads without registering, checking in or submitting to production; test permissioned operations only in separately authorized staging and keep the closed pilot closed;
 3. record the client/version/result evidence in the parent repository;
-4. publish a tagged release;
+4. publish only the separately reviewed and authorized tagged release;
 5. register the stable HTTPS server in the official discovery channels tracked by issue #2.
 
 Do not manufacture installs, stars, ratings, or contribution activity.
