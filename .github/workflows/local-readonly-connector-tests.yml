@@ -178,5 +178,11 @@ jobs:
           node build-bundle.mjs
           cmp worker-first-build.mjs worker.mjs
           if node build-bundle.mjs; then exit 1; fi
+          base_sha=d1fb16ec7e38f2eaec23aa2b73fff3c080146230058e63139baca7f921ec2e3b
+          node build-bounded.mjs "$base_sha" 2000-01-01T00:00:00Z 2000-01-01T03:00:00Z --offline-expired
+          node rehearsal-bounded.mjs "$GITHUB_WORKSPACE/scripts/cowork-window.mjs"
+          mv bounded-review bounded-first-build
+          node build-bounded.mjs "$base_sha" 2000-01-01T00:00:00Z 2000-01-01T03:00:00Z --offline-expired
+          diff -r bounded-first-build bounded-review
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .
