@@ -19,6 +19,9 @@ WRITER_APP_SLUGS={w:'humanity-loop-'+w+'-writer' for w in WRITERS}
 CODE_REPO='Lesterhau/humanity-loop'
 CODE_REPO_ID=1392281143
 RECEIPT_REPO='Lesterhau/humanity-loop-receipts'
+# Owner-authorized empty public repository created 2026-12-31 UTC.
+# A name match or mutable environment pin alone is not sufficient.
+RECEIPT_REPO_ID=1518891179
 LIVE_URL='https://github.com/'+RECEIPT_REPO+'.git'
 DATA_ONLY={'actions_enabled':False,'pages_enabled':False,'release_consumed':False}
 
@@ -83,6 +86,7 @@ def owner_repo_id(value):
             'receipt_owner_repo_id_required')
     ident=int(value)
     require(ident!=CODE_REPO_ID,'receipt_repo_must_not_be_code_repo')
+    require(ident==RECEIPT_REPO_ID,'receipt_repository_id_mismatch')
     return ident
 
 

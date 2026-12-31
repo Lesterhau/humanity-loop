@@ -4,8 +4,8 @@ from unittest.mock import Mock,patch
 import receipt_promotion as p
 from cap_receipt_pilot import Hold
 
-# Fictional only; never a production default or target ID.
-ID='987654321'
+# Exact public repository identity; all installation/rule metadata and tokens below are fictional.
+ID='1518891179'
 TOKEN='fictional-test-token-not-a-secret'
 A,B,C='a'*40,'b'*40,'c'*40
 
@@ -45,6 +45,13 @@ class PermissionReadbackTests(unittest.TestCase):
         self.assert_hold(d,c,'receipt_owner_repo_id_required',str(p.CODE_REPO_ID))
         self.assert_hold(d,c,'receipt_repository_mismatch','123')
         d['repository']=p.CODE_REPO;self.assert_hold(d,c,'receipt_repository_mismatch')
+    def test_recreated_name_or_reconfigured_id_rejected_before_network(self):
+        self.assertEqual(p.RECEIPT_REPO_ID,1518891179)
+        self.assertEqual(p.owner_repo_id(ID),1518891179)
+        with patch.dict('os.environ',{'HL_RECEIPT_CUSTODIAN_REPO_ID':'1518891180'},clear=True),patch.object(p,'_read_json',side_effect=AssertionError('network')) as read:
+            with self.assertRaisesRegex(Hold,'receipt_repository_id_mismatch'):p.require_receipt_repo_identity_from_env()
+            with self.assertRaisesRegex(Hold,'receipt_repository_id_mismatch'):p.require_receipt_repo_identity(dict(metadata(),id=1518891180),'1518891180')
+            read.assert_not_called()
     def test_inactive_missing_and_wrong_scope(self):
         d,c=fixtures();d['writer_app_ids']={'cap':p.WRITER_APP_IDS['cap']};d['rulesets']=d['rulesets'][:2]
         c['rulesets'][0]['enforcement']='disabled'
