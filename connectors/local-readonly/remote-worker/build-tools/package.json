@@ -1,0 +1,7 @@
+{
+  "name": "humanity-loop-public-protocol-bundler",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

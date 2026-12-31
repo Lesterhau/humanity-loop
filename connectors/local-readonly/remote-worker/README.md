@@ -25,4 +25,17 @@ node rehearsal.mjs
 
 The generator verifies the pinned Git blob and creates an unbundled, ignored worker.mjs locally, refusing to overwrite an existing one. This is not a Cloudflare upload artifact. The official SDK exercises the real WebStandard Request/Response API in memory, rejects outbound fetch, checks source identity, exact one-tool response, extra arguments, all four contributor methods and absence of the mixed canonical route. It does not start a server or model, call production, create a schedule, or hold a credential. Rebuild in a fresh directory to repeat. The current source is not the old deployed bundle; a separately authorized hosted rehearsal must prepare, pin, and verify its actual deployment artifact, included usage and teardown controls.
 
+## Reproducible standalone bundle (not authorized for deployment)
+
+In a fresh copy of this directory, install the SDK lock and the separate build-tool lock. The same `worker.ts` and immutable public protocol are used; do not change the SDK lock to add a bundler.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm ci --prefix build-tools --ignore-scripts --no-audit --no-fund
+node build-bundle.mjs
+node rehearsal.mjs
+```
+
+The pinned esbuild 0.28.2 script creates exactly one module with no external imports, refuses to overwrite an existing worker.mjs, verifies the protocol blob, and reports the SHA-256 and byte count. On the December 31, 2026 UTC Linux build, two builds were byte-identical: SHA-256 `d1fb16ec7e38f2eaec23aa2b73fff3c080146230058e63139baca7f921ec2e3b`, 517,314 bytes uncompressed / 113,087 bytes gzip. The official SDK rehearsal passed on the actual bundled artifact. Rebuild and verify the current hash before any separately approved release; the historical Cloudflare upload is not this artifact. This is a local bundle, **not** a bounded deployment package: it has no fixed expiry, account settings, bindings, worker name, deployment or cleanup authority. A real scheduled rehearsal must pin the separately generated expiring artifact and complete the existing operator-window and removal checks before its authorized deadline. The bundle stays untracked; preserve third-party notices if separately authorized to distribute it.
+
 Project source is under the repository [LICENSE](../../../LICENSE) and [LICENSE-SCOPE](../../../LICENSE-SCOPE.md). Third-party dependencies are installed from the reviewed lock and retain their own notices; no bundled third-party code or dependencies are copied into Git. No deployment configuration, live URL, registration or onboarding authority is included.

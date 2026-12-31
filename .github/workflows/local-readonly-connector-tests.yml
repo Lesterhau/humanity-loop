@@ -168,5 +168,15 @@ jobs:
           node prepare-rehearsal.mjs
           node rehearsal.mjs
           if node prepare-rehearsal.mjs; then exit 1; fi
+          mv worker.mjs worker-unbundled-rehearsal.mjs
+          npm ci --prefix build-tools --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-worker-bundler-npm"
+          if ESBUILD_BINARY_PATH=/nonexistent node build-bundle.mjs; then exit 1; fi
+          test ! -e worker.mjs
+          node build-bundle.mjs
+          node rehearsal.mjs
+          mv worker.mjs worker-first-build.mjs
+          node build-bundle.mjs
+          cmp worker-first-build.mjs worker.mjs
+          if node build-bundle.mjs; then exit 1; fi
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .
