@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T20:43:52Z",
+  "updated_utc": "2026-12-31T13:11:38Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -220,11 +220,11 @@
   "scout_public_review_receipts": [
     {
       "cell": "global-en-ai-infra",
-      "path": "research/scout-mesh/2026-12-30-global-en-ai-infra-boavizta-aws-embodied-comparison.md",
-      "sha256": "e73b5ff2af6a419cd8ce48170e1f26394e0de9873f4e756c771f96dc8a86518a",
-      "completed_utc": "2026-12-30T10:42:20Z",
+      "path": "research/scout-mesh/2026-12-31-global-en-ai-infra-aitra-infercost-no-signal.md",
+      "sha256": "22a198fb5f85517756dc7f550efd570e353dd29296679dad9c05e757d002d43c",
+      "completed_utc": "2026-12-31T13:11:38Z",
       "timestamp_precision": "second",
-      "decision": "verified_candidate"
+      "decision": "no_signal"
     },
     {
       "cell": "se-asia-id-civic",

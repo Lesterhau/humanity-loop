@@ -1,0 +1,16 @@
+# Scout Mesh — Aitra Meter and InferCost bounded qualification
+
+**Cell:** `global-en-ai-infra`  
+**Public-source review completed:** 2026-12-31T13:11:38Z  
+**Decision:** `no_signal`  
+**Owner:** Operations Director, independent public qualification of the current Worker leads only.
+
+## Evidence
+
+- [Aitra Meter #49](https://github.com/aitra-ai/aitra-meter/issues/49) is open, assigned to an existing contributor, and has zero comments. Its counterpart [llm-d #1831](https://github.com/llm-d/llm-d/issues/1831) contains the same maintainer proposal and is closed as completed. The scoped llm-d-prism pull request search found no Aitra result. Closure alone does not establish that per-phase energy attribution shipped. Do not duplicate assigned work; resume only on a distinct unowned maintainer request or a reproducible material gap.
+- [InferCost](https://github.com/defilantech/infercost/tree/51056aa64e00c0b84dd7032f59ac506c39c807ea) has four open non-PR requests and six open PRs (dependency bumps and the existing [0.8.0 release PR](https://github.com/defilantech/infercost/pull/130)). The actual unresolved requests are [#125](https://github.com/defilantech/infercost/issues/125) optional per-user attribution, [#65](https://github.com/defilantech/infercost/issues/65) Observe-specific integration, [#59](https://github.com/defilantech/infercost/issues/59) Observe compatibility assessment, and [#8](https://github.com/defilantech/infercost/issues/8) generalized diffusion work units. They are unassigned with zero comments. #125 is deliberately deferred and concerns API-key/end-user attribution with credential and privacy implications. #65 is a medium-priority vendor-specific feature and its reporter offers to submit the PR; #59 explicitly requires actual Observe product review rather than documentation-only conclusions. #8 requires broad scraper, controller, API and metric changes, with no verified current hardware-backed acceptance evidence. No narrow, reproducible defect or authorized zero-cost environment for the requested integration surfaced in this bounded slice. Do not open a competing PR, activate a trial or infer that cost visibility produces energy savings. [Contribution requirements](https://github.com/defilantech/infercost/blob/51056aa64e00c0b84dd7032f59ac506c39c807ea/AGENTS.md) include native test/lint and genuine human sign-off; no certification made.
+- The three incoming handoff blobs remained unchanged, canonical issue search found no InferCost issue and the current public outcome tracker contained neither name. The earlier [Boavizta comparison](https://github.com/Lesterhau/humanity-loop/blob/main/research/scout-mesh/2026-12-30-global-en-ai-infra-boavizta-aws-embodied-comparison.md) remains queued behind the active Viridis collaboration; no additional collaboration slot is opened.
+
+## Disposition
+
+The two actual discovery leads are now qualified as not immediately executable at higher value than the existing queue. This is a bounded public review and 24-hour nonduplication advisory, not a claim that AI infrastructure has no unmet needs or that InferCost's feature requests lack merit. No external outreach, implementation, private Scout completion, Worker cadence credit, cost, deployment, outcome or G2 credit. AI-assisted review.
