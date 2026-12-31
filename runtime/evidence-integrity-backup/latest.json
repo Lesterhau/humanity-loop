@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2026-12-30T10:53:09.914086Z",
+  "runAt": "2026-12-31T11:11:17.921719Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,82 +8,75 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 1,
-  "citationsExamined": 6,
-  "candidateFindingsCount": 0,
-  "candidateFindings": [],
+  "newRetractionsChecked": 11,
+  "citationsExamined": 91,
+  "candidateFindingsCount": 3,
+  "candidateFindings": [
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.002",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.002",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "31376293",
+      "citingTitle": "Early-onset fetal growth restriction: A systematic review on mortality and morbidity.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/31376293",
+      "status": "unreviewed"
+    },
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.003",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.003",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "43099777",
+      "citingTitle": "Evaluation and Management of Iron Disorders: Consensus Guidance From the National Classical Hematology Consortium.",
+      "candidateType": "Possible consensus/review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/43099777",
+      "status": "unreviewed"
+    },
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.003",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.003",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "36728680",
+      "citingTitle": "The effects of oral ferrous bisglycinate supplementation on hemoglobin and ferritin concentrations in adults and children: a systematic review and meta-analysis of randomized controlled trials.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36728680",
+      "status": "unreviewed"
+    }
+  ],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 14,
+  "coverageGapsCount": 4,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.csite.2026.108191",
+      "doi": "10.14302/issn.2379-7835.ijn-24-5283",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.14302/issn.2372-6601.jhor-20-3189",
+      "doi": "10.14302/issn.2379-7835.ijn-20-3188",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.08.111",
+      "doi": "10.63858/jass.15.1.8",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.08.134",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.08.114",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2020.12.034",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.10.123",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.04.009",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.08.198",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.02.028",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.04.046",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.04.016",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.11.225",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1016/j.egyr.2021.04.042",
+      "doi": "10.1016/j.jlumin.2025.121716",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],

@@ -3216,6 +3216,51 @@
       "europePmcUrl": "https://europepmc.org/article/MED/29286329",
       "status": "unreviewed",
       "detectedAt": "2026-12-28T11:44:57.718080Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.002",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.002",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "31376293",
+      "citingTitle": "Early-onset fetal growth restriction: A systematic review on mortality and morbidity.",
+      "candidateType": "Possible systematic review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/31376293",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-31T11:11:17.921719Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.003",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.003",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "43099777",
+      "citingTitle": "Evaluation and Management of Iron Disorders: Consensus Guidance From the National Classical Hematology Consortium.",
+      "candidateType": "Possible consensus/review",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/43099777",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-31T11:11:17.921719Z"
+    },
+    {
+      "retractedDoi": "10.1016/j.ejogrb.2017.01.003",
+      "noticeDoi": "10.1016/j.ejogrb.2017.01.003",
+      "crossrefUpdateSelfReferential": true,
+      "noticeStatus": "unverified",
+      "metadataCaveat": "Self-referential Crossref retraction-type update: the notice DOI matches the original DOI. Independently verify the publisher notice and its actual status before asserting retraction.",
+      "citingSource": "MED",
+      "citingId": "36728680",
+      "citingTitle": "The effects of oral ferrous bisglycinate supplementation on hemoglobin and ferritin concentrations in adults and children: a systematic review and meta-analysis of randomized controlled trials.",
+      "candidateType": "Possible meta-analysis",
+      "reason": "Title keyword only; needs human verification",
+      "europePmcUrl": "https://europepmc.org/article/MED/36728680",
+      "status": "unreviewed",
+      "detectedAt": "2026-12-31T11:11:17.921719Z"
     }
   ]
 }
