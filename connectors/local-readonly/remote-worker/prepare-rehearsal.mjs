@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {stripTypeScriptTypes} from 'node:module';
+const protocol=readFileSync(new URL('./PROTOCOL.md',import.meta.url));
+assert.equal(createHash('sha1').update('blob '+protocol.length+'\0').update(protocol).digest('hex'),'08697c90785bd3b85139c776a533bc66d3921cc5');
+const source=readFileSync(new URL('./worker.ts',import.meta.url),'utf8');
+const marker='import protocol from "./PROTOCOL.md";';
+assert.equal(source.split(marker).length,2);
+const generated=stripTypeScriptTypes(source.replace(marker,()=> 'const protocol = '+JSON.stringify(protocol.toString('utf8'))+';'),{mode:'strip'});
+writeFileSync(new URL('./worker.mjs',import.meta.url),generated,{flag:'wx'});

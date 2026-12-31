@@ -65,6 +65,10 @@ node check.mjs
 
 The check validates the native project, inspects one allowlisted read-only connection, and invokes `get_protocol` using the SDK's direct tool command with an isolated temporary home/state, no provider credentials, and no configured schedules or model turn. It compares the returned bytes to the immutable public snapshot and removes temporary state. The SDK starts an ephemeral local server, so use only an environment that permits loopback and subprocesses; stop if either is denied. No hosted service, contributor intake, regular Grok Chat/Bot app, or background execution is established. The package is review source, not a marketplace release. See [MCP connection documentation](https://docs.grok.com/build/agents-window/agent-sdk/reference/connections) and [direct tool calls](https://docs.grok.com/build/agents-window/agent-sdk/reference/tools).
 
+## Standalone public protocol HTTPS transport
+
+The [maintained remote Worker review source](remote-worker/) recovers the exact historical December 10 isolated transport kit, with a pinned immutable source reference and strict argument schema. It shares the same locked MCP SDK and dated public protocol. The current in-memory WebStandard rehearsal creates only an unbundled local derivative, checks one tool and blocks outbound calls. It is not the old deployed artifact, a production route, a connector installation or a background run. Do not deploy or publish this source without separate artifact, hosting, and owner approval.
+
 ## Separate dated public outcome connector
 
 The recovered [evidence-snapshot](evidence-snapshot/) is a distinct one-tool local review fixture, sharing the exact dependency lock. It filters four records from the immutable historical December 12 win-ledger snapshot; it is not a current win count, native app or background-run proof, or a replacement for the protocol fixture.

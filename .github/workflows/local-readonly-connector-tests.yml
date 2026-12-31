@@ -122,5 +122,16 @@ jobs:
           cd grok-sdk
           npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-grok-sdk-npm"
           node check.mjs
+      - name: Rehearse standalone read-only HTTPS Worker source (in-memory only)
+        run: |
+          stage="$(mktemp -d "$RUNNER_TEMP/hl-remote-worker.XXXXXX")"
+          cp -a remote-worker/. "$stage/"
+          cmp package-lock.json "$stage/package-lock.json"
+          cmp PROTOCOL.md "$stage/PROTOCOL.md"
+          cd "$stage"
+          npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
+          node prepare-rehearsal.mjs
+          node rehearsal.mjs
+          if node prepare-rehearsal.mjs; then exit 1; fi
       - name: Verify tracked source and lock remain unchanged
         run: git diff --exit-code -- .
