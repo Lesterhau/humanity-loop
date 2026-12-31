@@ -52,6 +52,29 @@ In a disposable project, an operator may review the assembled package and choose
 
 On December 30, 2026, the official pinned Qwen Code 0.35.0 CLI installed the exact reviewed portable package in an isolated project, listed Origin AgentPlugins with user scope disabled and workspace scope enabled, expanded the packaged server path and reported the stdio connection as Connected. A separate installed-path SDK smoke returned exactly one tool and the dated protocol. The CLI removed the extension; subsequent list output confirmed no installed extensions or configured MCP servers after disposable cache cleanup. This is native terminal installation and connection plus a separate direct SDK call, not model-initiated execution, consumer Qwen Chat, public marketplace approval, or a closed-app background run. See the [official Agent Plugins v1 docs](https://qwenlm.github.io/qwen-code-docs/en/users/extension/agent-plugins/).
 
+## Claude Code local marketplace review (partial native evidence)
+
+Claude Code 2.1.358 does not load the unchanged portable Agent Plugins v1 directory as a native Claude plugin. The shared assembler can instead prepare the same one-tool server and dependency lock with a small host-specific marketplace wrapper and MCP path expansion. This is a private review layout, not a directory submission.
+
+From a complete checkout, run `node assemble-claude-code.mjs /path/to/new/local-marketplace`. In the output's `plugins/humanity-loop-readonly` directory, inspect the exact dependency lock and, after explicitly allowing dependency download, run `npm ci --ignore-scripts --no-audit --no-fund` and `node check.mjs`. No install or profile change occurs during assembly. The wrapper contains the native `.claude-plugin/marketplace.json`, a nested `.claude-plugin/plugin.json` and `.mcp.json` using `${CLAUDE_PLUGIN_ROOT}`; the shared server, protocol, and portable files are reused.
+
+For a voluntary review, use only a disposable project with a separate Claude configuration directory. An operator may choose these commands after reviewing the plugin and its consent prompts; don't run them against a normal account or profile:
+
+```sh
+claude plugin validate /path/to/new/local-marketplace
+claude plugin validate /path/to/new/local-marketplace/plugins/humanity-loop-readonly
+claude plugin marketplace add /path/to/new/local-marketplace
+claude plugin install humanity-loop-readonly@humanity-loop-local-review --scope local
+claude plugin list
+claude mcp list
+claude plugin uninstall humanity-loop-readonly@humanity-loop-local-review --scope local
+claude plugin marketplace remove humanity-loop-local-review
+claude plugin list
+claude mcp list
+```
+
+The pinned native Claude Code 2.1.358 review accepted the local marketplace and plugin manifests, installed the plugin at local scope, listed it as enabled, and discovered the stdio server with its expanded path. The separate SDK smoke passed from the nested plugin source: one read-only tool and the exact dated public protocol. The native MCP health check was **not checked** because Claude Code required workspace trust. No trust setting was fabricated, no interactive login or model turn was attempted, and native connection remains unverified. The uninstall and marketplace removal succeeded; subsequent MCP list showed none configured in the disposable profile. Directory-submission validation also warned about undeclared network hosts, missing README and icon in the tested staged plugin; this is not directory approval. See the [official local plugin installation documentation](https://code.claude.com/docs/en/plugins/install). Do not install automatically, edit a real account/profile, publish, or represent this as consumer Claude/Cowork or background execution evidence.
+
 ## Native Grok Agent SDK review (local, no model)
 
 The `grok-sdk/` subdirectory connects the same maintained one-tool stdio server to the provider's pinned `@grok/agent-sdk@0.8.7`. Node 22.13 or newer is required. The SDK's dependency lock is separate from the small connector lock. From a complete checkout, explicitly install both locks with lifecycle scripts disabled:

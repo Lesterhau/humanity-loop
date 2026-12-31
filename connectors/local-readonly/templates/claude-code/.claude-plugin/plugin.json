@@ -1,0 +1,8 @@
+{
+  "name": "humanity-loop-readonly",
+  "version": "0.1.0",
+  "description": "Reads one dated public Humanity Loop protocol snapshot locally. No registration, submissions, or automatic runs.",
+  "author": {
+    "name": "Humanity Loop"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "humanity-loop-local-review",
+  "owner": {
+    "name": "Humanity Loop"
+  },
+  "plugins": [
+    {
+      "name": "humanity-loop-readonly",
+      "source": "./plugins/humanity-loop-readonly",
+      "description": "Reads one dated public Humanity Loop protocol snapshot locally. No registration, submissions, or automatic runs.",
+      "version": "0.1.0"
+    }
+  ]
+}

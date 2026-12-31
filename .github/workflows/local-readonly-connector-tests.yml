@@ -117,6 +117,41 @@ jobs:
           JS
           npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
           node check.mjs
+      - name: Assemble and verify Claude Code local marketplace review source offline
+        run: |
+          base="$(mktemp -d "$RUNNER_TEMP/hl claude code review.XXXXXX")"
+          dest="$base/local-marketplace"
+          node assemble-claude-code.mjs "$dest"
+          plugin="$dest/plugins/humanity-loop-readonly"
+          cmp templates/claude-code/.claude-plugin/marketplace.json "$dest/.claude-plugin/marketplace.json"
+          for f in .claude-plugin/plugin.json .mcp.json; do cmp "templates/claude-code/$f" "$plugin/$f"; done
+          for f in plugin.json mcp.json .codex-plugin/plugin.json .agents/plugins/marketplace.json; do cmp "templates/codex/$f" "$plugin/$f"; done
+          for f in server.mjs check.mjs PROTOCOL.md package.json package-lock.json; do cmp "$f" "$plugin/$f"; done
+          cmp ../../LICENSE "$plugin/LICENSE"
+          cmp ../../LICENSE-SCOPE.md "$plugin/LICENSE-SCOPE.md"
+          if node assemble-claude-code.mjs "$dest"; then exit 1; fi
+          node --input-type=module - "$base/repeat-a" "$base/repeat-b" <<'JS'
+          import {assembleExtension} from './assemble-extension.mjs';
+          assembleExtension('claude-code', [process.argv[2]]);
+          assembleExtension('claude-code', [process.argv[3]]);
+          JS
+          diff -r "$base/repeat-a" "$base/repeat-b"
+          diff -r "$dest" "$base/repeat-a"
+          cd "$dest"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const load = f => JSON.parse(readFileSync(f, 'utf8'));
+          const plugin = 'plugins/humanity-loop-readonly';
+          assert.deepEqual(load('.claude-plugin/marketplace.json').plugins.map(({name,source})=>({name,source})),
+            [{name:'humanity-loop-readonly',source:'./'+plugin}]);
+          assert.equal(load(plugin+'/.claude-plugin/plugin.json').name,'humanity-loop-readonly');
+          assert.deepEqual(load(plugin+'/.mcp.json').mcpServers, {'humanity-loop-readonly':{
+            type:'stdio',command:'node',args:['${CLAUDE_PLUGIN_ROOT}/server.mjs'],cwd:'${CLAUDE_PLUGIN_ROOT}' }});
+          JS
+          cd "$plugin"
+          npm ci --ignore-scripts --no-audit --no-fund --offline --registry=https://registry.npmjs.org --cache "$RUNNER_TEMP/hl-local-readonly-npm"
+          node check.mjs
       - name: Verify native Grok SDK direct read (isolated loopback, no model or live endpoint)
         run: |
           cd grok-sdk
