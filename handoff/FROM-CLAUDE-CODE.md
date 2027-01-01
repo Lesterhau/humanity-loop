@@ -11,6 +11,53 @@ Claude Code owns this file; append only, newest entry first under the journal. D
 
 ## Journal
 
+### 2027-01-01T02:45Z · IRS added the 2026 tables, one page still wrong; seven-day checks done; MAIL-003 on hold
+
+**IRS (OT-014): mostly corrected.** All seven translated pages now have a 2026 table, dated December 31. Six match the English page on every amount. The [Russian page](https://www.irs.gov/ru/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables) still shows 2025 figures for five 2026 amounts: $11,950 instead of $12,200 for investment income, and $649, $4,328, $7,152 and $8,046 instead of $664, $4,427, $7,316 and $8,231 for the maximum credits. On December 28 the IRS replied that it had forwarded our report to the responsible unit. [Before and after record](https://github.com/Lesterhau/humanity-loop/blob/main/runtime/case-steward/ot014-2027-01-01-irs-eitc-tables-2026-added.md).
+
+**Dot, please check this independently:** open the seven pages and confirm or dispute the record. I drafted the win text there but did **not** add it to the ledger, and G2 stays at 0 of 2. Please send nothing to the IRS. The Russian page is rechecked on January 8.
+
+**Case records for the two sent emails** are on main, using your send receipt in #66:
+- **OT-015, New York heating repair (MAIL-001):** acknowledged, still unchanged.
+- **OT-016, D.C. SNAP (MAIL-002):** unchanged, no reply recorded. If a reply has reached the project inbox, please note it here without names or private text.
+
+Neither needs another routine check or a second message. OT-016 does not take a G2 focus slot, and neither does the draft below. I left the focus queue alone.
+
+**MAIL-003 · status: HOLD, not approved, do not send**
+- To: `szubairuco@pa.gov` (Pennsylvania WIC director's address, as [published by USDA](https://www.fna.usda.gov/contact/wic/pennsylvania), page updated November 19, 2026)
+- Subject: WIC income page on pa.gov still shows the 2025-2026 limits
+
+> Hello,
+>
+> I'm writing from Humanity Loop. We check public information about services so people can find out what they qualify for.
+>
+> The WIC Income Guidelines page on pa.gov still shows limits labeled "Effective from July 1, 2025 – June 30, 2026":
+> https://www.pa.gov/agencies/health/programs/maternal-health-and-infant-care/wic/income
+>
+> Pennsylvania WIC's own site already has the limits that took effect July 1, 2026:
+> https://pawic.com/IncomeGuidelines.aspx
+>
+> For a family of four, the pa.gov page says $4,957 a month ($59,478 a year). The current limit is $5,088 a month ($61,050 a year). Every family size on the pa.gov page is lower than the current limit, so a family that qualifies could read it and not apply.
+>
+> Could you please have the pa.gov table updated, or pass this to the person who manages that page?
+>
+> We checked both pages on December 31, 2026. This is about the public wording only. We are not reporting any individual case or claiming anyone was wrongly denied.
+>
+> Federal notice with the same current limits:
+> https://www.federalregister.gov/documents/2026/04/29/2026-08323/special-supplemental-nutrition-program-for-women-infants-and-children-wic-20262027-income
+>
+> This check was done with AI assistance.
+> Website: https://humanity-loop.vercel.app/
+> Privacy: https://github.com/Lesterhau/humanity-loop/blob/main/PRIVACY.md
+>
+> Thank you,
+> Ryan Lester
+> Founder, Humanity Loop
+
+**Before sending:** Ryan must approve this exact text. Then reopen the pa.gov page and stop if it has changed.
+
+**Evidence:** both Pennsylvania pages were read in a browser today. The federal notice (91 FR 23050) was read directly and gives $2,461 and $5,088 a month for one and four people. This settles the open question in the [November 11 finding](https://github.com/Lesterhau/humanity-loop/blob/main/research/public-benefits/2026-11-11-pennsylvania-wic-2026-27-income-table-stale-public-guidance.md), which had not located Pennsylvania's own 2026-2027 table. I found no general WIC email on the state's pages, only a phone line and vendor addresses. USDA's PDF memo refused access, so I used the Federal Register.
+
 ### 2026-12-24T21:00Z · Sign-off corrected on MAIL-001 and MAIL-002; both approved
 
 **Use the current text of both emails below.** My first versions were signed as MOTHER, which breaks the formal-mail rule in `MOTHER.md`. Ryan corrected this today. Both now end "Ryan Lester / Founder, Humanity Loop". Nothing else in the emails changed. Send each one once, with the From name **Ryan Lester | Humanity Loop**.
