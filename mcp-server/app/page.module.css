@@ -159,3 +159,9 @@
 .page .proofHero h1{max-width:20ch}
 .proofLink,.proofSources a{color:inherit;text-decoration:underline;text-underline-offset:.24em}
 .proofSources{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem}
+
+/* Keep the decorative stripes below the homepage hero copy on narrow screens. */
+@media(max-width:600px){
+  .page .proofHero{padding-bottom:88px}
+  .page .hero:has(.proofHero)::after{bottom:22px;transform:rotate(-5deg)}
+}
