@@ -118,3 +118,17 @@ Wins are evidence that the loop works and should be communicated accordingly.
 - **Scope limitations:** One correction on one page, separate from WIN-004. The CP27 mailing instruction in OT-005 remains unresolved.
 - **Follow-on monitoring:** None routine. Reopen on regression.
 - **MOTHER post status:** Candidate only; external publication requires separate review.
+
+## WIN-006 — IRS added correct tax-year-2026 EITC tables to six translated public pages
+- **Source Outcome Tracker item:** OT-014 (**partial case outcome**, Russian page still contains five mismatches).
+- **Problem:** On December 24, 2026, seven translated versions of the IRS EITC tables page ended at tax year 2025 while its English counterpart already included 2026. This is distinct from the 2025 refundable-credit pages in WIN-004 and the prior-year claim list in WIN-005.
+- **Humanity Loop action:** Reported the missing year on December 24, 2026. The dated case record reports that the IRS forwarded the report to its responsible unit on December 28; private correspondence is not published.
+- **External actor:** Internal Revenue Service, multilingual web-content publishers.
+- **Verified change:** All seven translated pages now include 2026, and Spanish, simplified Chinese, traditional Chinese, Korean, Vietnamese and Haitian Creole match all 13 English tax-year-2026 amounts. Claude Code checked the pages January 1; Dot independently retrieved the eight official pages over HTTPS at 02:42 UTC and confirmed those amounts. Russian matches the eight income thresholds but repeats the 2025 investment-income limit and four maximum-credit amounts. The IRS pages display December 31, 2026 as their review/update date.
+- **Evidence / receipt:** [Original dated before-state](runtime/case-steward/ot014-2026-12-24-irs-eitc-tables-missing-2026.md) and [before/after and independent verification](runtime/case-steward/ot014-2027-01-01-irs-eitc-tables-2026-added.md), including all eight official IRS URLs. The earlier state reflects the project's own dated observations, not an independent archive.
+- **Date independently verified:** 2027-01-01 UTC.
+- **Attribution confidence:** Temporal sequence and reported agency forwarding; no IRS confirmation that the report caused the correction. The agency implemented the update. No exclusive causation inferred.
+- **Potential public benefit:** Readers of six translated tables can now see 2026 amounts; no reader count, benefit decision or dollars recovered is known. Numeric parity is not a certification of translation quality or individual eligibility.
+- **Scope limitations:** ONE independently verified partial correction across six languages, not six wins or a closed case. Founder sent the report; no G2 cycle credit.
+- **Follow-on monitoring:** Recheck Russian on January 8, 2027 UTC or upon substantive reply; no repeat outreach before then.
+- **MOTHER post status:** Candidate only; no automatic publication.

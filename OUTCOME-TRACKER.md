@@ -208,8 +208,8 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 - Status: **partly corrected 2027-01-01 UTC; Russian page still wrong**
 - **Report:** one factual email sent to the IRS on 2026-12-24 UTC, approved by the owner and sent from the owner's address. All eight pages were rechecked immediately before sending. Sending does not establish that anyone read it.
 - **2026-12-28:** the IRS replied that it had forwarded the report to the responsible unit.
-- **2027-01-01 check:** all seven translated pages now have a 2026 table. Six match the English amounts. The Russian 2026 section still shows 2025 figures for the investment limit and the four credit amounts. [Before and after record](runtime/case-steward/ot014-2027-01-01-irs-eitc-tables-2026-added.md). Causation is unproven; no ledger entry or G2 credit yet.
-- **Next action:** a second reviewer confirms the corrected pages. Recheck the Russian page on **2027-01-08 UTC** or on a substantive reply. No second message before then.
+- **2027-01-01 check:** all seven translated pages now have a 2026 table. Six match the English amounts. The Russian 2026 section still shows 2025 figures for the investment limit and the four credit amounts. [Before and after record](runtime/case-steward/ot014-2027-01-01-irs-eitc-tables-2026-added.md). Causation is unproven. Dot independently confirmed all 13 amounts on the six corrected pages and the five Russian mismatches at 02:42 UTC; [WIN-006](WIN-LEDGER.md) records one partial correction. No G2 credit.
+- **Next action:** second-source numeric review completed January 1 UTC. Recheck the Russian page on **2027-01-08 UTC** or on a substantive reply. No second message before then.
 - **Closure:** correct 2026 amounts independently confirmed on all seven translated pages, or a documented no-fix disposition.
 
 ### OT-015 — New York heating repair page shows last season's age rule

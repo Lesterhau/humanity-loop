@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-31T13:11:38Z",
+  "updated_utc": "2027-01-01T02:42:15Z",
   "scope": "humanity-loop-public-interest-only",
   "end_state": {
     "definition": "Autonomous, accountable, affordable public-interest operation that repeatedly produces independently verified external outcomes across regions without depending on recruited external contributors or constant owner direction.",
@@ -21,10 +21,10 @@
     "note": "This is the target state, not current observed performance or a guaranteed delivery date."
   },
   "baseline": {
-    "verified_outcomes": 5,
+    "verified_outcomes": 6,
     "ledger": "WIN-LEDGER.md",
-    "verified_at_utc": "2026-12-24T02:20:00Z",
-    "note": "Five reported-before-correction, independently public-source verified WIN records; the links from WIN-004 and WIN-005 to the IRS's edits are temporal only, not proven causal. Total historical wins, not five in the rolling 28-day window."
+    "verified_at_utc": "2027-01-01T02:42:15Z",
+    "note": "Six reported-before-correction, independently public-source verified WIN records; the links from WIN-004, WIN-005 and WIN-006 to the IRS edits do not establish causation. WIN-006 is a partial correction; Russian remains unresolved. Historical count, not the rolling 28-day count."
   },
   "milestones": [
     {
