@@ -54,6 +54,21 @@ class CadenceGateTests(unittest.TestCase):
         self.path.write_text("not-json")
         self.assertTrue(scan_due(self.path, "schedule", self.now))
 
+    def test_invalid_timestamp_type_recovers_on_schedule(self):
+        for timestamp in (None, 123, False, [], {}):
+            with self.subTest(timestamp=timestamp):
+                self.receipt(1)
+                data = json.loads(self.path.read_text())
+                data["runAt"] = timestamp
+                self.path.write_text(json.dumps(data))
+                self.assertTrue(scan_due(self.path, "schedule", self.now))
+
+    def test_non_object_receipt_recovers_on_schedule(self):
+        for data in (None, False, 123, "recent", []):
+            with self.subTest(data=data):
+                self.path.write_text(json.dumps(data))
+                self.assertTrue(scan_due(self.path, "schedule", self.now))
+
     def test_future_timestamp_runs_scan(self):
         self.receipt(-1)
         self.assertTrue(scan_due(self.path, "schedule", self.now))

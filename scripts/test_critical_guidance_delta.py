@@ -18,6 +18,33 @@ class CriticalGuidanceDeltaTests(unittest.TestCase):
         self.assertIn("- old warning", diff)
         self.assertIn("+ new warning", diff)
 
+    def test_diff_excerpt_explains_reordered_lines(self):
+        diff = diff_excerpt("heading\nEurope\nEastern Mediterranean", "heading\nEastern Mediterranean\nEurope")
+        self.assertIn("first positional difference at line 2", diff)
+        self.assertIn("- Europe\n+ Eastern Mediterranean", diff)
+
+    def test_diff_excerpt_explains_repeated_lines_at_end(self):
+        diff = diff_excerpt("heading\nitem", "heading\nitem\nitem")
+        self.assertIn("first positional difference at line 3", diff)
+        self.assertIn("- (end of page)\n+ item", diff)
+
+    def test_run_keeps_a_reordered_receipt_unreviewed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("critical_guidance_delta.fetch_text", return_value="heading\nA\nB"):
+                run(root)
+
+            def updated(url):
+                return "heading\nB\nA" if url == SOURCES[0]["url"] else "heading\nA\nB"
+
+            with patch("critical_guidance_delta.fetch_text", side_effect=updated):
+                receipt = run(root)
+        self.assertEqual(receipt["changesDetected"], 1)
+        event = receipt["changes"][0]
+        self.assertIn("- A\n+ B", event["evidenceDiff"])
+        self.assertEqual(event["materiality"], "unreviewed")
+        self.assertIsNone(event["medicalAdvice"])
+
     def test_comparable_text_ignores_only_standalone_who_headers(self):
         old = "Alert 3/2026\nProduct name, lot number, and date"
         new = "World Health Organization\n" + old + "\nWorld Health Organization"
@@ -43,6 +70,7 @@ class CriticalGuidanceDeltaTests(unittest.TestCase):
                 result = run(root)
             self.assertEqual(result["changesDetected"], 0)
             self.assertEqual(result["failuresCount"], 0)
+            self.assertEqual(result["sourcesChecked"], len(SOURCES))
 
     def test_who_new_alert_survives_header_filter(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -68,7 +96,74 @@ class CriticalGuidanceDeltaTests(unittest.TestCase):
             with patch("critical_guidance_delta.fetch_text", return_value="baseline"):
                 result = run(Path(tmp))
             self.assertEqual(result["baselinesCreated"], len(SOURCES))
+            self.assertEqual(result["sourcesChecked"], len(SOURCES))
             self.assertEqual(result["changesDetected"], 0)
+
+    def test_snapshot_save_failure_is_not_a_completed_check_or_change(self):
+        for prior in (None, {"fingerprint": "previous", "normalizedText": "old fixture"}):
+            with self.subTest(prior=prior), tempfile.TemporaryDirectory() as tmp:
+                with (
+                    patch("critical_guidance_delta.SOURCES", SOURCES[:1]),
+                    patch("critical_guidance_delta.fetch_text", return_value="new fixture"),
+                    patch("critical_guidance_delta.load_snapshot", return_value=prior),
+                    patch("critical_guidance_delta.save_snapshot", side_effect=OSError("fixture write failed")),
+                ):
+                    receipt = run(Path(tmp))
+                self.assertEqual(receipt["sourcesConfigured"], 1)
+                self.assertEqual(receipt["sourcesChecked"], 0)
+                self.assertEqual(receipt["baselinesCreated"], 0)
+                self.assertEqual(receipt["changesDetected"], 0)
+                self.assertEqual(receipt["failuresCount"], 1)
+                self.assertEqual(receipt["failures"][0]["sourceKey"], SOURCES[0]["key"])
+
+    def test_who_index_shell_preserves_last_good_snapshot(self):
+        who = SOURCES[0]
+        old = "Full List of WHO Medical Product Alerts\n2026\nMedical Product Alert N°1/2026: Fictional product"
+        empty = "Full List of WHO Medical Product Alerts\n2026\n2025\n2024"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("critical_guidance_delta.SOURCES", [who]):
+                with patch("critical_guidance_delta.fetch_text", return_value=old):
+                    run(root)
+                snapshot = root / "snapshots" / "who-medical-alerts.json"
+                before = snapshot.read_bytes()
+                with patch("critical_guidance_delta.fetch_text", return_value=empty):
+                    receipt = run(root)
+                self.assertEqual(snapshot.read_bytes(), before)
+                self.assertEqual(receipt["sourcesChecked"], 0)
+                self.assertEqual(receipt["failuresCount"], 1)
+                self.assertEqual(receipt["changesDetected"], 0)
+                with patch("critical_guidance_delta.fetch_text", return_value=old):
+                    recovered = run(root)
+                self.assertEqual(recovered["sourcesChecked"], 1)
+                self.assertEqual(recovered["changesDetected"], 0)
+
+    def test_who_index_shell_cannot_create_initial_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (
+                patch("critical_guidance_delta.SOURCES", SOURCES[:1]),
+                patch("critical_guidance_delta.fetch_text", return_value="Full List of WHO Medical Product Alerts\n2026"),
+            ):
+                result = run(root)
+            self.assertEqual(result["baselinesCreated"], 0)
+            self.assertEqual(result["sourcesChecked"], 0)
+            self.assertEqual(result["failuresCount"], 1)
+            self.assertFalse((root / "snapshots" / "who-medical-alerts.json").exists())
+
+    def test_who_new_title_not_a_coverage_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("critical_guidance_delta.SOURCES", SOURCES[:1]):
+                old = "Full List of WHO Medical Product Alerts\n2026\nMedical Product Alert N°1/2026: Fictional product"
+                with patch("critical_guidance_delta.fetch_text", return_value=old):
+                    run(root)
+                with patch("critical_guidance_delta.fetch_text", return_value=old + "\nWHO Information Notice for IVD Users 2026/01"):
+                    result = run(root)
+            self.assertEqual(result["failuresCount"], 0)
+            self.assertEqual(result["sourcesChecked"], 1)
+            self.assertEqual(result["changesDetected"], 1)
+            self.assertIsNone(result["changes"][0]["medicalAdvice"])
 
     def test_change_is_unreviewed_not_medical_advice(self):
         with tempfile.TemporaryDirectory() as tmp:
