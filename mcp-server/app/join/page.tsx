@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { registerContributorNode } from "../../lib/contributor";
 import styles from "../pilot.module.css";
 
-const GATEWAY =
-  "https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node";
 const CONNECTION_URL = "https://humanity-loop.vercel.app/api/mcp";
 
 const HOSTS = [
@@ -80,33 +79,8 @@ function ConnectedJoinPage() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
   const [showToken, setShowToken] = useState(false);
-  const [sessionId, setSessionId] = useState("");
-  const [source, setSource] = useState("direct");
-
-  useEffect(() => {
-    let id: string;
-    try {
-      id = window.sessionStorage.getItem("hl_join_session") || "";
-      if (!id) {
-        id = crypto.randomUUID() + crypto.randomUUID();
-        window.sessionStorage.setItem("hl_join_session", id);
-      }
-    } catch {
-      id = crypto.randomUUID() + crypto.randomUUID();
-    }
-    const src =
-      new URLSearchParams(window.location.search).get("source")?.slice(0, 80) ||
-      "direct";
-    setSessionId(id);
-    setSource(src);
-    void fetch(GATEWAY, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "visit", session_id: id, source: src }),
-    }).catch(() => {
-      // Anonymous visit telemetry never blocks a real person.
-    });
-  }, []);
+  const registrationStarted = useRef(false);
+  const [registrationAttempted, setRegistrationAttempted] = useState(false);
 
   const feedback = useMemo(
     () =>
@@ -150,51 +124,27 @@ function ConnectedJoinPage() {
   }
 
   async function register() {
-    if (phase !== "register" || !host || busy) return;
+    if (phase !== "register" || !host || busy || registrationStarted.current) return;
+    // React state alone cannot prevent two clicks before the next render.
+    registrationStarted.current = true;
+    setRegistrationAttempted(true);
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(GATEWAY, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "register",
-          host,
-          user_agent_label: host + " one-time friend beta",
-          capabilities: ["web"],
-          languages: ["en"],
-          risk_permissions: ["tier0"],
-          email: null,
-          setup_email_consent: false,
-          session_id: sessionId || null,
-          source,
-        }),
+      const data = await registerContributorNode({
+        host,
+        user_agent_label: host + " one-time friend beta",
+        capabilities: ["web"],
+        languages: ["en"],
+        risk_permissions: ["tier0"],
+        setup_email_consent: false,
       });
-      const data: unknown = await response.json();
-      if (!response.ok) {
-        const failure =
-          data && typeof data === "object" && "error" in data
-            ? String(data.error)
-            : "Could not create a test pass.";
-        throw new Error(failure);
-      }
-      if (
-        !data ||
-        typeof data !== "object" ||
-        !("node_token" in data) ||
-        typeof data.node_token !== "string" ||
-        !("node_id" in data) ||
-        typeof data.node_id !== "string" ||
-        !("risk_permissions" in data) ||
-        !Array.isArray(data.risk_permissions) ||
-        data.risk_permissions.some((permission) => permission !== "tier0")
-      ) {
-        throw new Error("The test service returned an unexpected response. Please stop and report it.");
-      }
-      setResult(data as Registration);
+      setResult(data);
       setPhase("complete");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please report this.");
+    } catch {
+      // Never expose raw provider detail or imply that a lost response means
+      // no node was created. Keep the one-attempt latch set after any failure.
+      setError("Registration was not confirmed. Stop; do not retry or create another identity, including after a refresh. Ask the pilot maintainer to reconcile the result privately.");
     } finally {
       setBusy(false);
     }
@@ -392,12 +342,12 @@ function ConnectedJoinPage() {
               </div>
               <p>Using: <strong>{host}</strong></p>
               <div className={styles.buttonRow}>
-                <button className={styles.primary} type="button" onClick={() => void register()} disabled={busy}>
-                  {busy ? "Creating your test pass…" : "Create my test pass"}
+                <button className={styles.primary} type="button" onClick={() => void register()} disabled={busy || registrationAttempted}>
+                  {busy ? "Creating your test pass…" : registrationAttempted ? "Test pass attempted" : "Create my test pass"}
                 </button>
-                <button className={styles.back} type="button" onClick={() => setPhase("connect")}>Go back</button>
+                <button className={styles.back} type="button" onClick={() => setPhase("connect")} disabled={registrationAttempted}>Go back</button>
               </div>
-              {error && <p role="alert" className={styles.error}>{error}. No task has been started. You can stop and send the error text to the inviter.</p>}
+              {error && <p role="alert" className={styles.error}>{error}</p>}
             </>
           )}
 
@@ -472,7 +422,7 @@ function ConnectedJoinPage() {
           <p>
             Humanity Loop records the pseudonymous test ID, chosen AI
             host, declared public-web capability, check-ins, assigned work,
-            source-backed submissions and aggregate visit events.
+            and source-backed submissions. The join page does not send optional visit measurements.
             The test never requires your legal name, email, AI login, private
             files or payment information. Your private token is a secret
             shown only after registration.

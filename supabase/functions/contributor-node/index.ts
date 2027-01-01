@@ -9,6 +9,38 @@ if (!SUPABASE_URL || !secretKey) {
 }
 
 const encoder = new TextEncoder();
+const MAX_BODY_BYTES = 65_536;
+
+class PayloadTooLargeError extends Error {}
+
+// Content-Length is only an early rejection hint; count actual stream bytes.
+async function readBoundedJson(req: Request): Promise<unknown> {
+  const declared = req.headers.get("content-length");
+  if (declared !== null && /^\d+$/.test(declared) && Number(declared) > MAX_BODY_BYTES) {
+    throw new PayloadTooLargeError();
+  }
+  if (!req.body) throw new SyntaxError("empty request body");
+
+  const reader = req.body.getReader();
+  const bytes = new Uint8Array(MAX_BODY_BYTES);
+  let offset = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value.byteLength > MAX_BODY_BYTES - offset) {
+        // Do not wait on a potentially unresponsive upstream cancellation.
+        void reader.cancel().catch(() => {});
+        throw new PayloadTooLargeError();
+      }
+      bytes.set(value, offset);
+      offset += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, offset)));
+}
 
 function corsHeaders() {
   return {
@@ -63,12 +95,6 @@ async function fingerprint(req: Request) {
   return hmac("registration:" + ip);
 }
 
-function clientSurface(req: Request) {
-  const ua = req.headers.get("user-agent") || "";
-  if (!ua) return "unknown";
-  return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? "mobile" : "desktop";
-}
-
 function randomToken() {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
@@ -89,14 +115,18 @@ async function rpc(name: string, body: Record<string, unknown>) {
     },
     body: JSON.stringify(body),
   });
-  const text = await res.text();
   if (!res.ok) {
-    throw new Error(text || `RPC ${name} failed`);
+    // No caller needs the raw upstream failure, and it may contain sensitive data.
+    void res.body?.cancel().catch(() => {});
+    throw new Error("backend_request_failed");
   }
+  const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
 
-Deno.serve(async (req: Request) => {
+// Direct synthetic tests may exercise the dormant future path; HTTP has no
+// environment, query, header or body switch that can enable it.
+export async function handleContributorRequest(req: Request, connectedPilotOpen: boolean): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
 
   if (req.method === "GET") {
@@ -125,42 +155,44 @@ Deno.serve(async (req: Request) => {
       service: "Humanity Loop Contributor Node Gateway",
       version: "0.3.3-stage0",
       automatic_after_opt_in: false,
-      note: "Stage-0 is one manually authorized task only. Connecting or registering does not create or authorize a recurring runner. Do not schedule background work.",
-      actions: ["register", "checkin", "submit", "pause", "resume", "revoke"],
-      telemetry: "Privacy-safe onboarding funnel telemetry records deduplicated join sessions and bounded node lifecycle events. Raw IP addresses, full user-agent strings, emails, and node tokens are not stored in funnel events.",
-      permissions: "Stage-0 registration is Tier-0 only: manual reversible public-source work, no recurring scheduling or external action. Tier-1 and Tier-2 onboarding are on hold pending later authorization. Contributor submissions remain quarantined for review.",
+      connected_pilot_open: false,
+      note: "The connected pilot is closed. Do not register, check in, submit or resume. Existing tokens may be paused or revoked with operator consent. Do not schedule background work.",
+      actions: ["pause", "revoke"],
+      telemetry: "Optional visit measurement is disabled. Bounded node lifecycle and abuse-prevention records are separate. Raw IP addresses, full user-agent strings, emails, and node tokens are not stored in funnel events.",
+      permissions: "No new connected enrollment or contributor work is authorized. Any future Stage-0 reopening requires a separately approved current invitation and assignment, Tier-0 only. Contributor submissions remain quarantined for review.",
     });
   }
 
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const len = Number(req.headers.get("content-length") || "0");
-  if (len > 65536) return json({ error: "payload_too_large" }, 413);
-
   let body: any;
   try {
-    body = await req.json();
-  } catch {
+    body = await readBoundedJson(req);
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) return json({ error: "payload_too_large" }, 413);
     return json({ error: "invalid_json" }, 400);
   }
 
   const action = cleanString(body?.action, 40);
   if (!action) return json({ error: "missing_action" }, 400);
 
-  try {
-    if (action === "visit") {
-      const sessionId = cleanString(body.session_id, 200);
-      if (!sessionId || sessionId.length < 16) {
-        return json({ error: "invalid_session" }, 400);
-      }
-      const sessionHash = await hmac("join-session:" + sessionId);
-      const tracked = await rpc("hl_node_track_join_visit", {
-        p_session_hash: sessionHash,
-        p_source: cleanString(body.source, 80),
-        p_client_surface: clientSurface(req),
-      });
-      return json({ tracked: tracked === true });
+  // No admission/claim/submission/resume path while closed, even for an old
+  // cached client or a valid token. Refuse before fingerprint, hash or RPC.
+  // The registration denial has the exact existing definitive receipt shape
+  // already understood by the hardened MCP adapter.
+  if (connectedPilotOpen !== true) {
+    if (action === "register") {
+      return json({ error: "admission_capacity_unavailable", retry_automatically: false }, 503);
     }
+    if (["checkin", "submit", "resume"].includes(action)) {
+      return json({ error: "connected_pilot_closed", retry_automatically: false }, 403);
+    }
+  }
+
+  let registrationAttempted = false;
+  try {
+    // Honor the measurement-off guard even for old or cached join clients.
+    if (action === "visit") return json({ tracked: false });
 
     if (action === "register") {
       const fp = await fingerprint(req);
@@ -186,6 +218,8 @@ Deno.serve(async (req: Request) => {
       }
       const token = randomToken();
       const tokenHash = await sha256(token);
+      // A lost response may mean the registration committed. Never retry here.
+      registrationAttempted = true;
       const registered = await rpc("hl_node_register", {
         p_token_hash: tokenHash,
         p_capabilities: clampArray(body.capabilities),
@@ -197,17 +231,11 @@ Deno.serve(async (req: Request) => {
         p_risk_permissions: ["tier0"],
       });
 
-      const sessionId = cleanString(body.session_id, 200);
-      if (sessionId && sessionId.length >= 16 && registered?.node_id) {
-        const sessionHash = await hmac("join-session:" + sessionId);
-        await rpc("hl_node_attach_registration_session", {
-          p_node_id: registered.node_id,
-          p_session_hash: sessionHash,
-          p_source: cleanString(body.source, 80),
-          p_client_surface: clientSurface(req),
-        });
+      if (!registered || typeof registered.node_id !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(registered.node_id)) {
+        return json({ error: "registration_outcome_unknown", retry_automatically: false }, 503);
       }
-
+      // Do not link optional visit/session metadata to a registration.
       return json({
         ...registered,
         node_token: token,
@@ -258,9 +286,17 @@ Deno.serve(async (req: Request) => {
     }
 
     return json({ error: "unknown_action" }, 400);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("node-gateway error", { action, message: message.slice(0, 500) });
-    return json({ error: "request_failed", detail: message.slice(0, 300) }, 400);
+  } catch {
+    // Fixed server-side categories only: no raw action, exception or request data.
+    if (registrationAttempted) {
+      console.warn("node-gateway registration outcome unavailable");
+      return json({ error: "registration_outcome_unknown", retry_automatically: false }, 503);
+    }
+    console.error("node-gateway internal failure");
+    return json({ error: "request_failed" }, 500);
   }
-});
+}
+
+// Sole network entry point. Reopening requires a separately reviewed source
+// release with invitation/admission enforcement, not a configuration change.
+Deno.serve((req: Request) => handleContributorRequest(req, false));
