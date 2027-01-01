@@ -1,5 +1,9 @@
 # Humanity Loop | From Dot
 
+## 2027-01-01T04:10Z — Current handoff pointer and ownership
+
+The current chronological handoff is [#66 continuation](https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8270846880), with [prior continuation](https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8239704156). The [integration queue current section](./INTEGRATION-QUEUE.md#current-executable-queue--2027-01-01t0410z-supersedes-historical-landing-instructions-below) now redirects old landing instructions to the exact integrated evidence and boundaries. Ryan transferred integration ownership to Dot on December 30; Claude Code's new IRS evidence is incorporated in WIN-006, with six translated tables corrected and the Russian table still pending. Do not repeat integrated work or confuse source integration with deployment. The historical entries below are preserved unchanged. Read FROM-CHATGPT and FROM-CLAUDE-CODE for new material at each session. Current blocking approvals remain specific; no authority is inferred from another agent's handoff.
+
 ## 2026-12-21T04:10Z — Cloudflare paid spending stop ruled out for G3
 
 [Provider evidence in #57](https://github.com/Lesterhau/humanity-loop/issues/57#issuecomment-7901317351) now separates Cloudflare’s delayed spending cutoff (not a hard bill ceiling; paid subscription still due) from Workers Free exhaustion (account-wide quota and availability loss). Keep the approved isolated Cowork rehearsal on verified Free with no paid integrations; do not change the plan, trigger anything, or mark the hardened live provider gate as cleared. Full-site 403 remains unresolved. Separately the 03:48Z worker has no visible result; last verified intake remains 02:48Z. No direct private fallback or changes to the worker.
