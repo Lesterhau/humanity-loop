@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   detect:
+    # Keep the exact complement of the hard-disabled receipt-only job.
+    if: "!(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main')"
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -86,6 +88,33 @@ jobs:
           )
           PY
 
+      # Manual one-run preflight only; legacy persistence still executes on HOLD.
+      - name: Prepare FEDERAL receipt shadow candidate (verify only)
+        id: receipt_shadow
+        continue-on-error: true
+        if: steps.gate.outputs.should_run == 'true' && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_FEDERAL_SHADOW_MODE == 'verify-only'
+        env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
+          canonical=$(git rev-parse HEAD)
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-federal-shadow.XXXXXXXX")
+          trap 'rm -rf -- "$shadow"' EXIT
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer federal --canonical "$canonical" --anchor "$RECEIPT_ANCHOR" --head "$prior" --workspace "$GITHUB_WORKSPACE"
+          echo 'Shadow candidate verified locally; no remote promotion attempted.'
+
       - name: Commit snapshots and receipts
         if: steps.gate.outputs.should_run == 'true'
         run: |
@@ -99,3 +128,195 @@ jobs:
           git commit -m "runtime: record federal policy delta scan"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Surface receipt shadow HOLD after legacy persistence
+        if: always() && steps.receipt_shadow.outcome == 'failure'
+        run: |
+          echo '::error::Receipt shadow verification held; inspect legacy persistence and do not promote.'
+          exit 1
+
+  # FUTURE ONLY: hard-disabled until coordinated owner-approved cutover.
+  # No variable, secret, dispatch or environment approval can enable this job
+  # while the literal false gate remains. Do not activate either route alone.
+  receipt-only:
+    if: false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment: hl-federal-protected-promotion
+    steps:
+      - name: Require exact owner-approved source pin before any checkout or scan
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_FEDERAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_FEDERAL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" ]] || { echo 'HOLD: exact owner-approved source pin required'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '15 15 * * *' || "$EVENT_SCHEDULE" == '15 16 * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch|push) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
+      - name: Checkout exact approved canonical commit without stored credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify independent pins and prepare one receipt candidate before token issuance
+        id: candidate
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_FEDERAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_FEDERAL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          APP_ID: ${{ vars.HL_FEDERAL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_FEDERAL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_FEDERAL_APP_SLUG }}
+          PYTHONPATH: scripts
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CUTOVER_MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$CANONICAL" == "$APPROVED_SHA" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: exact approved source checkout required'; exit 1; }
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
+          python3 - <<'PYCODE'
+          import os
+          from receipt_promotion import require_current_policy_from_env
+          require_current_policy_from_env(writer='federal', app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'], app_slug=os.environ['APP_SLUG'])
+          PYCODE
+          printf 'receipt_repo_id=%s\n' "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-federal-cutover.XXXXXXXX")
+          printf 'shadow=%s\n' "$shadow" >> "$GITHUB_OUTPUT"
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          PYTHONPATH=scripts python3 -m unittest scripts/test_federal_policy_delta.py scripts/test_federal_policy_cutover.py
+          python3 scripts/receipt_writer_execution.py --repo "$shadow" --writer federal --anchor "$RECEIPT_ANCHOR" --prior "$prior" --workspace "$shadow/workspace" --event-name "$EVENT_NAME" --event-schedule "$EVENT_SCHEDULE"
+          printf 'prior=%s\napp_id=%s\ninstallation_id=%s\napp_slug=%s\nanchor=%s\n' "$prior" "$APP_ID" "$APP_INSTALLATION" "$APP_SLUG" "$RECEIPT_ANCHOR" >> "$GITHUB_OUTPUT"
+      - name: Recheck permission metadata and exact pins before token issuance
+        if: steps.candidate.outputs.should_run == 'true'
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_FEDERAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_FEDERAL_CUTOVER_MODE }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
+          APP_ID: ${{ vars.HL_FEDERAL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_FEDERAL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_FEDERAL_APP_SLUG }}
+          ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          PINNED_APP_ID: ${{ steps.candidate.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.candidate.outputs.installation_id }}
+          PINNED_SLUG: ${{ steps.candidate.outputs.app_slug }}
+          PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import os
+          from receipt_promotion import require_current_policy_from_env
+          from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG'),('ANCHOR','PINNED_ANCHOR')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
+          require_current_policy_from_env(writer='federal', app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'], app_slug=os.environ['APP_SLUG'])
+          PYCODE
+      - name: Issue short-lived lane installation token
+        if: steps.candidate.outputs.should_run == 'true'
+        id: app_token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+        with:
+          app-id: ${{ steps.candidate.outputs.app_id }}
+          private-key: ${{ secrets.HL_FEDERAL_APP_PRIVATE_KEY }}
+          owner: Lesterhau
+          repositories: humanity-loop-receipts
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Verify token scope and promote the exact candidate
+        if: steps.candidate.outputs.should_run == 'true'
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_FEDERAL_CUTOVER_APPROVED_SHA }}
+          CUTOVER_MODE: ${{ vars.HL_FEDERAL_CUTOVER_MODE }}
+          LANE_TOKEN: ${{ steps.app_token.outputs.token }}
+          ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
+          ACTUAL_SLUG: ${{ steps.app_token.outputs.app-slug }}
+          SHADOW: ${{ steps.candidate.outputs.shadow }}
+          PRIOR: ${{ steps.candidate.outputs.prior }}
+          CANDIDATE: ${{ steps.candidate.outputs.candidate }}
+          APP_ID: ${{ vars.HL_FEDERAL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_FEDERAL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_FEDERAL_APP_SLUG }}
+          ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          PINNED_APP_ID: ${{ steps.candidate.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.candidate.outputs.installation_id }}
+          PINNED_SLUG: ${{ steps.candidate.outputs.app_slug }}
+          PINNED_ANCHOR: ${{ steps.candidate.outputs.anchor }}
+          HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.candidate.outputs.receipt_repo_id }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,urllib.request
+          from receipt_promotion import promote_live,require_current_policy_from_env
+          from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG'),('ANCHOR','PINNED_ANCHOR')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          require(os.environ['CUTOVER_MODE']=='receipt-only' and os.environ['CANONICAL']==os.environ['APPROVED_SHA'],
+                  'owner_source_pin_or_mode_changed')
+          require_current_policy_from_env(writer='federal', app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'], app_slug=os.environ['APP_SLUG'])
+          require(os.environ['ACTUAL_INSTALLATION']==os.environ['PINNED_INSTALLATION'] and
+                  os.environ['ACTUAL_SLUG']==os.environ['PINNED_SLUG'],'lane_app_identity_mismatch')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+          request=urllib.request.Request('https://api.github.com/installation/repositories?per_page=100',
+                  headers={'Authorization':'Bearer '+os.environ['LANE_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'HL-federal-promotion'})
+          with opener.open(request,timeout=15) as response:
+              raw=response.read(1000001)
+              require(len(raw)<=1000000 and 'rel="next"' not in response.headers.get('Link',''),
+                      'lane_token_scope_incomplete')
+          scope=json.loads(raw)
+          rows=scope.get('repositories')
+          require(type(scope.get('total_count')) is int and scope['total_count']==1 and
+                  type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop-receipts','lane_token_repository_mismatch')
+          result=promote_live(os.environ['SHADOW'],'federal',os.environ['ANCHOR'],
+                              os.environ['PRIOR'],os.environ['CANDIDATE'],os.environ['LANE_TOKEN'])
+          require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
+                  'lane_candidate_readback_missing')
+          print(json.dumps(result))
+          PYCODE
+      - name: Remove local candidate objects
+        if: always()
+        env:
+          SHADOW: ${{ steps.candidate.outputs.shadow }}
+        shell: bash
+        run: |
+          if [[ "$SHADOW" == "$RUNNER_TEMP"/hl-federal-cutover.* ]]; then rm -rf -- "$SHADOW"; fi

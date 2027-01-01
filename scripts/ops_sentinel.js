@@ -123,7 +123,25 @@ function evaluate(nowMs = Date.now(), read = readJSON) {
     limitation: "Checks saved GitHub detector results and a worker self-report. Does NOT verify AppDeploy Foundry model execution.",
   };
 }
-function alertBody(r) {
+// The caller must supply a fresh workspace materialized from independently
+// pinned and verified receipt heads. This function does not attest those heads.
+// Preserve the separate canonical worker self-report; never fall back to
+// canonical copies of any migrated detector receipt.
+function evaluateVerified(nowMs, canonicalRoot, verifiedRoot) {
+  const path = require("node:path");
+  const roots = [canonicalRoot, verifiedRoot].map(p => fs.realpathSync(p));
+  if (roots[0] === roots[1]) throw Error("separate_verified_workspace_required");
+  const migrated = new Set(CHECKS.map(v => v[1]));
+  return evaluate(nowMs, name => {
+    if (name !== WORKER && !migrated.has(name)) throw Error("unexpected_receipt_path");
+    const root = name === WORKER ? roots[0] : roots[1];
+    const file = path.join(root, name);
+    const real = fs.realpathSync(file);
+    if (real !== file || !fs.statSync(real).isFile()) throw Error("unsafe_receipt_path");
+    return readJSON(real);
+  });
+}
+function alertBody(r, receiptUrl = ROOT + "/blob/main/runtime/ops-sentinel/latest.json") {
   const broken = r.checks.filter(c => ["critical", "warning"].includes(c.status));
   const lines = [
     "## Something needs attention", "",
@@ -132,7 +150,7 @@ function alertBody(r) {
     ...broken.map(c => "- **" + c.name + "**: " + c.detail + " (" + c.path + ")"),
     "", "## What to do (no coding required)", "",
     "1. Open [GitHub Actions](" + ROOT + "/actions) and look for any red X beside the CAP, Federal, Critical, or Ops Sentinel runs.",
-    "2. Open [the latest saved watchdog report](" + ROOT + "/blob/main/runtime/ops-sentinel/latest.json).",
+    "2. Open [the latest saved watchdog report](" + receiptUrl + ").",
     "3. If a worker heartbeat is missing, check the ChatGPT hourly worker's recent task runs. Do not assume it is dead from this warning alone.",
     "4. Ask a maintainer to examine the named failure and verify any repair before closing this issue.",
     "5. Do **not** automatically disable jobs, send emails, spend money, restart Foundry, or create a second worker.", "",
@@ -142,13 +160,13 @@ function alertBody(r) {
   ];
   return lines.join("\n");
 }
-function persistReport(r, path = "runtime/ops-sentinel/latest.json") {
+function persistReport(r, path = "runtime/ops-sentinel/latest.json", {force = false} = {}) {
   let old;
   try { old = readJSON(path); } catch (_) { /* first run */ }
   // An unreadable or incomplete old receipt is not evidence of a completed check.
   // Never let a malformed prior file block the other steps of this watchdog job.
   const oldTime = typeof old?.runAt === "string" ? Date.parse(old.runAt) : NaN;
-  if (old?.schemaVersion === 1 && Number.isFinite(oldTime) &&
+  if (!force && old?.schemaVersion === 1 && Number.isFinite(oldTime) &&
       old.runAt === new Date(oldTime).toISOString() && oldTime <= Date.parse(r.runAt) &&
       old.runAt.slice(0, 10) === r.runAt.slice(0, 10) &&
       old.fingerprint === r.fingerprint && old.status === r.status &&
@@ -160,4 +178,4 @@ function persistReport(r, path = "runtime/ops-sentinel/latest.json") {
   fs.writeFileSync(path, JSON.stringify(r, null, 2) + "\n");
   return true;
 }
-module.exports = {CHECKS, WORKER, GRACE_END, ALERT_TITLE, receiptCheck, heartbeatCheck, evaluate, alertBody, persistReport};
+module.exports = {CHECKS, WORKER, GRACE_END, ALERT_TITLE, receiptCheck, heartbeatCheck, evaluate, evaluateVerified, alertBody, persistReport};

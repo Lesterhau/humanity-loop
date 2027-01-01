@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   watchdog:
+    # Keep the exact complement of the hard-disabled candidate route.
+    if: "!(false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main')"
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -25,7 +27,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run deterministic watchdog regression tests
-        run: node --test scripts/test_ops_sentinel.js
+        run: node --test scripts/test_ops_sentinel.js scripts/test_sentinel_alert_actions.js
 
       - name: Run bounded weekly reciprocal process audit (must not block watchdog)
         continue-on-error: true
@@ -39,42 +41,15 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const path = require('node:path');
-            const { evaluate, alertBody, ALERT_TITLE, persistReport } = require(
+            const { evaluate, persistReport } = require(
               path.join(process.env.GITHUB_WORKSPACE, 'scripts/ops_sentinel.js')
             );
             const r = evaluate();
             console.log(JSON.stringify(r, null, 2));
-            const { owner, repo } = context.repo;
-            const all = await github.paginate(github.rest.issues.listForRepo, {
-              owner, repo, state: 'all', per_page: 100, sort: 'created', direction: 'desc'
-            });
-            const issue = all.find(i => i.title === ALERT_TITLE && !i.pull_request);
-            const unhealthy = ['warning', 'critical'].includes(r.status);
-            const body = alertBody(r);
-            const marker = '<!-- sentinel:' + r.fingerprint + ' -->';
-            if (unhealthy && !issue) {
-              try {
-                await github.rest.issues.create({owner, repo, title: ALERT_TITLE, body, assignees: [owner]});
-              } catch (err) {
-                if (err.status !== 422) throw err;
-                await github.rest.issues.create({owner, repo, title: ALERT_TITLE, body});
-              }
-              console.log('Created one Ops Sentinel alert issue.');
-            } else if (unhealthy && issue) {
-              if (issue.state === 'closed') {
-                await github.rest.issues.update({owner, repo, issue_number: issue.number, state: 'open', body});
-                await github.rest.issues.createComment({owner, repo, issue_number: issue.number,
-                  body: 'A new abnormal condition was independently observed. See updated checklist. No production job was modified.'});
-              } else if (!(issue.body || '').includes(marker)) {
-                await github.rest.issues.update({owner, repo, issue_number: issue.number, body});
-                await github.rest.issues.createComment({owner, repo, issue_number: issue.number,
-                  body: 'The monitored health state changed. Review the latest issue description. No production job was modified.'});
-              }
-            } else if (!unhealthy && issue && issue.state === 'open') {
-              await github.rest.issues.createComment({owner, repo, issue_number: issue.number,
-                body: 'All four monitored checks are now healthy; the independent GitHub watchdog is closing this narrow alert.'});
-              await github.rest.issues.update({owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'completed'});
-            }
+            const { maintainWatchdogAlert } = require(
+              path.join(process.env.GITHUB_WORKSPACE, 'scripts/sentinel_alert_actions.js')
+            );
+            await maintainWatchdogAlert({github, context, report: r});
             console.log('Canonical daily/transition receipt changed: ' + persistReport(r));
 
       - name: Offline contributor response-latency tests
@@ -87,42 +62,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const path = require('node:path');
-            const {scan, body, WATCH, TITLE} = require(
-              path.join(process.env.GITHUB_WORKSPACE, 'scripts/contributor_intake_sla.js')
+            const { maintainContributorSlaAlert } = require(
+              path.join(process.env.GITHUB_WORKSPACE, 'scripts/sentinel_alert_actions.js')
             );
-            const {owner, repo} = context.repo;
-            const observations = [];
-            for (const number of WATCH) {
-              const issue = await github.rest.issues.get({owner,repo,issue_number:number});
-              if (issue.data.state !== 'open') continue;
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                owner,repo,issue_number:number,per_page:100
-              });
-              observations.push({number,state:issue.data.state,comments});
-            }
-            const pending=scan(observations,Date.now(),owner);
-            const items=await github.paginate(github.rest.issues.listForRepo,{
-              owner,repo,state:'all',per_page:100
-            });
-            const alert=items.find(x=>x.title===TITLE && !x.pull_request);
-            const marker='<!-- intake-sla:'+pending.map(x=>x.commentId||x.id).sort().join(',')+' -->';
-            if (pending.length) {
-              const detail=body(pending,new Date().toISOString())+'\\n\\n'+marker;
-              if (!alert) {
-                await github.rest.issues.create({owner,repo,title:TITLE,body:detail,assignees:[owner]});
-              } else if (alert.state==='closed') {
-                await github.rest.issues.update({owner,repo,issue_number:alert.number,state:'open',body:detail});
-              } else if (!(alert.body||'').includes(marker)) {
-                await github.rest.issues.update({owner,repo,issue_number:alert.number,body:detail});
-              }
-              core.warning(pending.length+' public outside-contributor comment(s) require review; see one GitHub issue.');
-            } else if (alert && alert.state==='open') {
-              await github.rest.issues.createComment({owner,repo,issue_number:alert.number,
-                body:'No aged, unaddressed public contributor comments remain in issues #29, #33 and #34. Closing this narrow alert; no acceptance is implied.'});
-              await github.rest.issues.update({owner,repo,issue_number:alert.number,state:'closed',state_reason:'completed'});
-            } else {
-              console.log('No outside comment older than two hours needs triage.');
-            }
+            await maintainContributorSlaAlert({github, context, core});
 
       - name: Offline Waystation reply-monitor tests
         run: node --test scripts/test_waystation_reply_watch.js
@@ -134,56 +77,88 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const path=require('node:path');
-            const {API,ALERT_TITLE,pendingReplies,alertBody}=require(
-              path.join(process.env.GITHUB_WORKSPACE,'scripts/waystation_reply_watch.js')
+            const { maintainWaystationAlert } = require(
+              path.join(process.env.GITHUB_WORKSPACE, 'scripts/sentinel_alert_actions.js')
             );
-            const {owner,repo}=context.repo;
-            const controller=new AbortController();
-            const timer=setTimeout(()=>controller.abort(),8000);
-            let response,bytes=0,parts=[];
-            try {
-              response=await fetch(API,{signal:controller.signal,headers:{accept:'application/json'}});
-              if(!response.ok)throw Error('waystation_public_http_'+response.status);
-              if(!response.body)throw Error('waystation_public_body_missing');
-              const reader=response.body.getReader();
-              while(true){
-                const {done,value}=await reader.read();
-                if(done)break;
-                bytes+=value.byteLength;
-                if(bytes>65536)throw Error('waystation_public_body_too_large');
-                parts.push(Buffer.from(value));
-              }
-            } catch(e) {
-              core.warning('Waystation read-only response monitoring UNKNOWN: '+String(e.message).slice(0,140));
-              throw e; // continue-on-error: true keeps existing watchdog, but never equates failure to 0 replies
-            } finally {clearTimeout(timer)}
-            let board;
-            try {board=JSON.parse(Buffer.concat(parts).toString('utf8'))}
-            catch {throw Error('waystation_public_json_invalid')}
-            const comments=await github.paginate(github.rest.issues.listComments,{
-              owner,repo,issue_number:34,per_page:100
-            });
-            const acknowledgements=comments.filter(x=>x.user?.login?.toLowerCase()===owner.toLowerCase())
-              .map(x=>x.body||'');
-            const pending=pendingReplies(board,acknowledgements,Date.now());
-            const alerts=await github.paginate(github.rest.issues.listForRepo,{owner,repo,state:'all',per_page:100});
-            const alert=alerts.find(x=>x.title===ALERT_TITLE && !x.pull_request);
-            const marker='<!-- waystation-pending:'+pending.map(x=>x.id).sort().join(',')+' -->';
-            if(pending.length){
-              const body=alertBody(pending,new Date().toISOString())+'\\n\\n'+marker;
-              if(!alert)await github.rest.issues.create({owner,repo,title:ALERT_TITLE,body,assignees:[owner]});
-              else if(alert.state==='closed')await github.rest.issues.update({owner,repo,issue_number:alert.number,state:'open',body});
-              else if(!(alert.body||'').includes(marker))await github.rest.issues.update({
-                owner,repo,issue_number:alert.number,body
-              });
-              core.warning(pending.length+' untriaged public Waystation reply(s); linked in one owner issue.');
-            } else if(alert && alert.state==='open'){
-              await github.rest.issues.createComment({owner,repo,issue_number:alert.number,
-                body:'No untriaged Waystation reply currently passes the latency threshold. This does NOT establish a direct Waystation response or accepted participant.'});
-              await github.rest.issues.update({owner,repo,issue_number:alert.number,state:'closed',state_reason:'completed'});
-            } else console.log('Waystation public thread read: no untriaged response older than 2 hours.');
+            await maintainWaystationAlert({github, context, core});
+
+      # Manual one-run preflight only; capture watchdog outputs now, then include
+      # the existing deterministic intake's exact produced bytes after its run.
+      - name: Prepare SENTINEL receipt shadow inputs and reader parity (verify only)
+        id: receipt_shadow_prepare
+        continue-on-error: true
+        if: success() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
+        env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: independently pinned anchor required'; exit 1; }
+          canonical=$(git rev-parse HEAD)
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-shadow.XXXXXXXX")
+          trap 'rm -rf -- "$shadow"' EXIT
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$canonical"
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
+          prior=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py verify --repo "$shadow" --writer sentinel --anchor "$RECEIPT_ANCHOR" --head "$prior"
+          # Compare actual watchdog readers at the same clock instant. Only
+          # verified detector receipts are copied; the worker heartbeat stays
+          # canonical. No alert issue changes from this shadow comparison.
+          verified=$(mktemp -d "$RUNNER_TEMP/hl-verified.XXXXXXXX")
+          trap 'rm -rf -- "$shadow" "$verified"' EXIT
+          [[ "$ANCHOR_CAP" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing cap anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/cap
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer cap --anchor "$ANCHOR_CAP" --head "$head" --workspace "$verified/cap"
+          install -D -m 600 "$verified/cap/runtime/cap-daily-audit/latest.json" "$verified/combined/runtime/cap-daily-audit/latest.json"
+          [[ "$ANCHOR_CRITICAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing critical anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/critical
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer critical --anchor "$ANCHOR_CRITICAL" --head "$head" --workspace "$verified/critical"
+          install -D -m 600 "$verified/critical/runtime/critical-guidance-delta/latest-run.json" "$verified/combined/runtime/critical-guidance-delta/latest-run.json"
+          [[ "$ANCHOR_FEDERAL" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing federal anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/federal
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer federal --anchor "$ANCHOR_FEDERAL" --head "$head" --workspace "$verified/federal"
+          install -D -m 600 "$verified/federal/runtime/federal-policy-delta/latest-run.json" "$verified/combined/runtime/federal-policy-delta/latest-run.json"
+          [[ "$ANCHOR_EVIDENCE" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: missing evidence anchor'; exit 1; }
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/evidence
+          head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+          python3 scripts/receipt_state_store.py hydrate --repo "$shadow" --writer evidence --anchor "$ANCHOR_EVIDENCE" --head "$head" --workspace "$verified/evidence"
+          install -D -m 600 "$verified/evidence/runtime/evidence-integrity-backup/latest.json" "$verified/combined/runtime/evidence-integrity-backup/latest.json"
+          VERIFIED_ROOT="$verified/combined" node - <<'JS'
+          const assert = require('node:assert/strict');
+          const {evaluate, evaluateVerified} = require('./scripts/ops_sentinel.js');
+          const now = Date.now();
+          const legacy = evaluate(now);
+          const migrated = evaluateVerified(now, process.env.GITHUB_WORKSPACE, process.env.VERIFIED_ROOT);
+          assert.deepEqual(migrated, legacy, 'watchdog shadow parity mismatch');
+          console.log('SENTINEL_SHADOW_READER_PARITY_PASSED checks='+migrated.checks.length);
+          JS
+          inputs=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-inputs.XXXXXXXX")
+          staged=false
+          trap 'rm -rf -- "$shadow" "$verified"; if [[ "$staged" != true ]]; then rm -rf -- "$inputs"; fi' EXIT
+          for f in runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json; do
+            [[ -f "$GITHUB_WORKSPACE/$f" && ! -L "$GITHUB_WORKSPACE/$f" ]]
+            install -D -m 600 "$GITHUB_WORKSPACE/$f" "$inputs/$f"
+          done
+          printf 'inputs=%s\ncanonical=%s\nprior=%s\nreceipt_repo_id=%s\n' "$inputs" "$canonical" "$prior" "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
+          staged=true
+          echo 'Existing watchdog and reciprocal receipts captured; await the existing intake run.'
 
       - name: Persist daily or changed-state watchdog report
+        id: legacy_watchdog_persist
         run: |
           if [ -z "$(git status --porcelain -- runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json)" ]; then
             echo "No new daily/transition receipt; no commit needed."
@@ -197,23 +172,510 @@ jobs:
           git push origin HEAD:main
 
       - name: Deterministic intake receipt (same job, read-only sources, no model or new secret)
-        # Runs last and in its own checkout of main, so it cannot delay, block or lose the watchdog report above.
+        id: deterministic_intake
+        # Still runs only once, in its own checkout of main, after watchdog persistence.
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHADOW_INPUTS: ${{ steps.receipt_shadow_prepare.outputs.inputs }}
         run: |
           tree="$RUNNER_TEMP/intake-receipt"
           git fetch origin main
           git worktree add --detach "$tree" FETCH_HEAD
           result=0
+          shadow_capture=false
+          before=unavailable
+          receipt="$tree/runtime/intake/latest.json"
+          # Only the explicitly requested manual shadow captures a copy. The
+          # natural run still makes one producer invocation and its own commit.
+          if [[ "$SHADOW_INPUTS" == "$RUNNER_TEMP"/hl-sentinel-inputs.* && -d "$SHADOW_INPUTS" && ! -L "$SHADOW_INPUTS" ]]; then
+            before=missing
+            if [[ -f "$receipt" && ! -L "$receipt" ]]; then
+              before=$(sha256sum "$receipt" | cut -d' ' -f1) || before=unavailable
+              [[ "$before" =~ ^[a-f0-9]{64}$ ]] || before=unavailable
+            fi
+          fi
           node scripts/intake_snapshot.js "$tree/runtime/intake/latest.json" || result=$?
+          if [[ "$before" != unavailable && -f "$receipt" && ! -L "$receipt" && ( "$result" == 0 || "$result" == 1 ) ]]; then
+            after=$(sha256sum "$receipt" | cut -d' ' -f1) || after=unavailable
+            if [[ "$after" != unavailable && "$after" != "$before" ]]; then
+              if install -D -m 600 "$receipt" "$SHADOW_INPUTS/runtime/intake/latest.json"; then
+                shadow_capture=true
+              else
+                echo '::warning::SENTINEL shadow intake copy held; preserve legacy receipt.'
+              fi
+            fi
+          fi
           cd "$tree"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runtime/intake/latest.json
           git commit -m "runtime: record deterministic intake receipt"
           git pull --rebase origin main
+          if [[ "$shadow_capture" == true ]]; then
+            committed=$(git show HEAD:runtime/intake/latest.json | sha256sum | cut -d' ' -f1) || committed=unavailable
+            if [[ "$committed" == "$after" ]]; then
+              printf 'shadow_ready=true\nshadow_digest=%s\n' "$after" >> "$GITHUB_OUTPUT"
+            else
+              echo '::warning::SENTINEL shadow intake differs after rebase; preserve legacy path.'
+            fi
+          fi
           git push origin HEAD:main
+          if [[ "$shadow_capture" == true ]]; then echo 'legacy_persisted=true' >> "$GITHUB_OUTPUT"; fi
           exit "$result" # Red when a source is unknown; the receipt above already says which.
+
+      - name: Verify complete SENTINEL shadow after ordinary intake persistence
+        if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && vars.HL_SENTINEL_SHADOW_MODE == 'verify-only'
+        env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.receipt_shadow_prepare.outputs.receipt_repo_id }}
+          PREPARE_OUTCOME: ${{ steps.receipt_shadow_prepare.outcome }}
+          WATCHDOG_PERSISTED: ${{ steps.legacy_watchdog_persist.outcome }}
+          SHADOW_INPUTS: ${{ steps.receipt_shadow_prepare.outputs.inputs }}
+          CANONICAL: ${{ steps.receipt_shadow_prepare.outputs.canonical }}
+          PRIOR: ${{ steps.receipt_shadow_prepare.outputs.prior }}
+          INTAKE_READY: ${{ steps.deterministic_intake.outputs.shadow_ready }}
+          INTAKE_DIGEST: ${{ steps.deterministic_intake.outputs.shadow_digest }}
+          LEGACY_PERSISTED: ${{ steps.deterministic_intake.outputs.legacy_persisted }}
+          RECEIPT_ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PREPARE_OUTCOME" == success && "$SHADOW_INPUTS" == "$RUNNER_TEMP"/hl-sentinel-inputs.* && -d "$SHADOW_INPUTS" && ! -L "$SHADOW_INPUTS" ]] || { echo 'HOLD: shadow inputs not verified'; exit 1; }
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-final.XXXXXXXX")
+          trap 'rm -rf -- "$shadow" "$SHADOW_INPUTS"' EXIT
+          [[ "$WATCHDOG_PERSISTED" == success && "$INTAKE_READY" == true && "$LEGACY_PERSISTED" == true && "$INTAKE_DIGEST" =~ ^[a-f0-9]{64}$ ]] || { echo 'HOLD: actual legacy persistence or new intake receipt not verified'; exit 1; }
+          for f in runtime/ops-sentinel/latest.json runtime/reciprocal-audit/latest.json; do
+            [[ -f "$SHADOW_INPUTS/$f" && ! -L "$SHADOW_INPUTS/$f" ]]
+            committed=$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)
+            captured=$(sha256sum "$SHADOW_INPUTS/$f" | cut -d' ' -f1)
+            [[ "$committed" == "$captured" ]] || { echo 'HOLD: captured watchdog or reciprocal bytes differ from legacy commit'; exit 1; }
+          done
+          intake="$SHADOW_INPUTS/runtime/intake/latest.json"
+          [[ -f "$intake" && ! -L "$intake" && "$(sha256sum "$intake" | cut -d' ' -f1)" == "$INTAKE_DIGEST" ]] || { echo 'HOLD: captured intake bytes changed'; exit 1; }
+          [[ "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$RECEIPT_ANCHOR" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact pins required'; exit 1; }
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
+          [[ "$HL_RECEIPT_CUSTODIAN_REPO_ID" == "$PINNED_RECEIPT_REPO_ID" ]] || { echo 'HOLD: receipt repository pin changed'; exit 1; }
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
+          [[ "$(git -C "$shadow" rev-parse FETCH_HEAD)" == "$PRIOR" ]] || { echo 'HOLD: sentinel prior changed during shadow'; exit 1; }
+          python3 scripts/receipt_state_store.py shadow --repo "$shadow" --writer sentinel --canonical "$CANONICAL" --anchor "$RECEIPT_ANCHOR" --head "$PRIOR" --workspace "$SHADOW_INPUTS"
+          echo 'All three SENTINEL receipt paths verified locally; no remote promotion attempted.'
+
+  # FUTURE ONLY. No schedule, credential or dispatch can overcome literal false.
+  # HOLD: replacing watchdog also suppresses all three existing issue alerts.
+  # Preserve legacy alert continuity before changing either route's hard gate.
+  receipt-only:
+    if: false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      issues: read
+    environment: hl-sentinel-protected-promotion
+    outputs:
+      remote_persisted: ${{ steps.promote.outputs.remote_persisted }}
+      candidate: ${{ steps.candidate.outputs.candidate }}
+      anchor: ${{ steps.candidate.outputs.anchor }}
+      prior: ${{ steps.candidate.outputs.prior }}
+      receipt_repo_id: ${{ steps.reader.outputs.receipt_repo_id }}
+    steps:
+      - name: Require exact reviewed SHA before checkout or source execution
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed source SHA required; no legacy fallback'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '41 * * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
+      - name: Checkout exact approved canonical commit without stored credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify custody and hydrate all five exact receipt lanes
+        id: reader
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PYTHONPATH: scripts
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
+          for lane in CAP CRITICAL FEDERAL EVIDENCE SENTINEL; do
+            pin="ANCHOR_$lane"
+            [[ "${!pin}" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: five independent anchors required'; exit 1; }
+          done
+          python3 - <<'PYCODE'
+          import os
+          from receipt_promotion import require_current_policy_from_env
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          PYCODE
+          node --test scripts/test_ops_sentinel.js scripts/test_reciprocal_audit.js scripts/test_public_methods_source.js scripts/test_intake_snapshot.js
+          PYTHONPATH=scripts python3 -m unittest scripts/test_receipt_state_store.py -k integrated_five_writer_shadow_cutover
+          printf 'receipt_repo_id=%s\n' "$HL_RECEIPT_CUSTODIAN_REPO_ID" >> "$GITHUB_OUTPUT"
+          shadow=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-cutover.XXXXXXXX")
+          printf 'shadow=%s\n' "$shadow" >> "$GITHUB_OUTPUT"
+          export SHADOW="$shadow"
+          git init --bare -q "$shadow"
+          git -C "$shadow" -c credential.helper= -c http.extraheader= fetch --no-tags --no-recurse-submodules "$GITHUB_WORKSPACE" "$CANONICAL"
+          for lane in cap critical federal evidence sentinel; do
+            git -C "$shadow" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git "refs/heads/receipts/$lane"
+            head=$(git -C "$shadow" rev-parse FETCH_HEAD)
+            [[ "$head" =~ ^[a-f0-9]{40}$ ]] || { echo 'HOLD: exact lane head required'; exit 1; }
+            export "HEAD_${lane^^}=$head"
+          done
+          python3 - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          from sentinel_receipt_reader import LANES,hydrate_reader
+          pins={'canonical':os.environ['CANONICAL'],
+                'anchors':{w:os.environ['ANCHOR_'+w.upper()] for w in LANES},
+                'heads':{w:os.environ['HEAD_'+w.upper()] for w in LANES}}
+          hydrate_reader(os.environ['SHADOW'],pins['canonical'],pins['anchors'],pins['heads'],
+                         Path(os.environ['SHADOW'])/'workspace')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('pins='+json.dumps(pins,sort_keys=True,separators=(',',':'))+'\n')
+              for key in ('APP_ID','APP_INSTALLATION','APP_SLUG'):
+                  out.write(key.lower()+'='+os.environ[key]+'\n')
+          PYCODE
+      - name: Run each verified Sentinel producer once (read-only intake token, public methods)
+        id: producers
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          READ_ONLY_INTAKE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node - <<'JSCODE'
+          const path=require('node:path');
+          const {prepareOutputs}=require('./scripts/sentinel_receipt_outputs');
+          const {verifyPublishedMethods}=require('./scripts/public_methods_source');
+          // Limit the explicit adapter to the same bounded GET allowlist as
+          // intake_snapshot. Never forward credentials to the counts endpoint.
+          const readOnlyFetch=(url,opts)=>{
+            const gh=/^https:\/\/api\.github\.com\/repos\/Lesterhau\/humanity-loop\/issues\/(29|33|34)(?:\/comments\?per_page=100&page=(?:[1-9]|1[0-9]|20))?$/.test(url);
+            const counts=url==='https://jxtcccrlnhkcjfnwlfea.supabase.co/functions/v1/contributor-node?public_status=1';
+            if((!gh&&!counts)||opts.method!=='GET'||opts.redirect!=='error'||
+               (counts&&Object.keys(opts.headers||{}).some(k=>k.toLowerCase()==='authorization')))
+              throw Error('intake_read_only_allowlist');
+            return fetch(url,opts);
+          };
+          (async()=>{
+            if(!['schedule','workflow_dispatch'].includes(process.env.EVENT_NAME)) throw Error('unsupported_sentinel_event');
+            const result=await prepareOutputs({
+              workspace:path.join(process.env.SHADOW,'workspace'),now:Date.now(),
+              verifySource:()=>verifyPublishedMethods(),fetchImpl:readOnlyFetch,
+              token:process.env.READ_ONLY_INTAKE_TOKEN,trigger:process.env.EVENT_NAME,runUrl:process.env.RUN_URL,persistFreshWatchdog:true
+            });
+            // Unknown sources are not zero. The candidate preserves the
+            // partial receipt; any downstream alert semantics remain HOLD.
+            console.log(JSON.stringify({intakeComplete:result.intakeComplete,outputs:result.outputs}));
+          })().catch(()=>{console.error('HOLD: Sentinel producer attempt failed; do not retry');process.exitCode=1;});
+          JSCODE
+      - name: Prepare local candidate from exact pins and all three producer outputs
+        id: candidate
+        env:
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          from sentinel_receipt_reader import prepare_writer
+          from cap_receipt_pilot import require,SHA
+          import receipt_state_store as store
+          pins=json.loads(os.environ['PINS'])
+          repo=os.environ['SHADOW']
+          root=Path(repo)/'workspace'
+          candidate=prepare_writer(repo,pins['canonical'],pins['anchors'],pins['heads'],root)
+          require(type(candidate) is str and SHA.fullmatch(candidate) and candidate!=pins['heads']['sentinel'],
+                  'sentinel_candidate_required')
+          intake=store.parse(store._workspace_file(root/'sentinel',store.INTAKE))
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('candidate='+candidate+'\n')
+              out.write('anchor='+pins['anchors']['sentinel']+'\n')
+              out.write('prior='+pins['heads']['sentinel']+'\n')
+              out.write('intake_complete='+str(intake['complete']).lower()+'\n')
+          PYCODE
+      - name: HOLD before remote promotion until alert continuity is independently accepted
+        run: |
+          echo '::error::HOLD: legacy watchdog, contributor SLA and Waystation alert continuity not established for receipt-only mode.'
+          exit 1
+      - name: Recheck policy and owner pins before any future token issuance
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.reader.outputs.receipt_repo_id }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PINNED_APP_ID: ${{ steps.reader.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.reader.outputs.app_installation }}
+          PINNED_SLUG: ${{ steps.reader.outputs.app_slug }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          PYTHONPATH: scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
+          python3 - <<'PYCODE'
+          import json,os
+          from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
+          from receipt_promotion import require_current_policy_from_env
+          from sentinel_receipt_reader import LANES
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          require(json.loads(os.environ['PINS'])['anchors']=={w:os.environ['ANCHOR_'+w.upper()] for w in LANES},
+                  'receipt_anchor_changed')
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          PYCODE
+      - name: Issue short-lived Sentinel installation token for promotion only
+        id: app_token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+        with:
+          app-id: ${{ steps.reader.outputs.app_id }}
+          private-key: ${{ secrets.HL_SENTINEL_APP_PRIVATE_KEY }}
+          owner: Lesterhau
+          repositories: humanity-loop-receipts
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Verify token scope and promote exact candidate (future only)
+        id: promote
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          SENTINEL_TOKEN: ${{ steps.app_token.outputs.token }}
+          ACTUAL_INSTALLATION: ${{ steps.app_token.outputs.installation-id }}
+          ACTUAL_SLUG: ${{ steps.app_token.outputs.app-slug }}
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+          PINS: ${{ steps.reader.outputs.pins }}
+          CANDIDATE: ${{ steps.candidate.outputs.candidate }}
+          APP_ID: ${{ vars.HL_SENTINEL_APP_ID }}
+          APP_INSTALLATION: ${{ vars.HL_SENTINEL_INSTALLATION_ID }}
+          APP_SLUG: ${{ vars.HL_SENTINEL_APP_SLUG }}
+          PINNED_APP_ID: ${{ steps.reader.outputs.app_id }}
+          PINNED_INSTALLATION: ${{ steps.reader.outputs.app_installation }}
+          PINNED_SLUG: ${{ steps.reader.outputs.app_slug }}
+          ANCHOR_CAP: ${{ vars.HL_RECEIPT_ANCHOR_CAP }}
+          ANCHOR_CRITICAL: ${{ vars.HL_RECEIPT_ANCHOR_CRITICAL }}
+          ANCHOR_FEDERAL: ${{ vars.HL_RECEIPT_ANCHOR_FEDERAL }}
+          ANCHOR_EVIDENCE: ${{ vars.HL_RECEIPT_ANCHOR_EVIDENCE }}
+          ANCHOR_SENTINEL: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          HL_RECEIPT_PROMOTION_AUTHORIZED: 'yes'
+          HL_RECEIPT_RULESET_EXPORT_JSON: ${{ vars.HL_RECEIPT_RULESET_EXPORT_JSON }}
+          HL_CODE_RULESET_EXPORT_JSON: ${{ vars.HL_CODE_RULESET_EXPORT_JSON }}
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ steps.reader.outputs.receipt_repo_id }}
+          PYTHONPATH: scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
+          python3 - <<'PYCODE'
+          import json,os,urllib.request
+          from receipt_promotion import promote_live,require_current_policy_from_env
+          from cap_receipt_pilot import require
+          require(os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID']==os.environ['PINNED_RECEIPT_REPO_ID'],'receipt_repository_pin_changed')
+          from sentinel_receipt_reader import LANES
+          for current,pinned in [('APP_ID','PINNED_APP_ID'),('APP_INSTALLATION','PINNED_INSTALLATION'),
+                                 ('APP_SLUG','PINNED_SLUG')]:
+              require(os.environ[current]==os.environ[pinned],'owner_pin_changed')
+          pins=json.loads(os.environ['PINS'])
+          require(pins['anchors']=={w:os.environ['ANCHOR_'+w.upper()] for w in LANES},'receipt_anchor_changed')
+          require_current_policy_from_env(writer='sentinel',app_id=os.environ['APP_ID'],
+                                           installation_id=os.environ['APP_INSTALLATION'],app_slug=os.environ['APP_SLUG'])
+          require(os.environ['ACTUAL_INSTALLATION']==os.environ['PINNED_INSTALLATION'] and
+                  os.environ['ACTUAL_SLUG']==os.environ['PINNED_SLUG'],'sentinel_app_identity_mismatch')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+          request=urllib.request.Request('https://api.github.com/installation/repositories?per_page=100',
+                  headers={'Authorization':'Bearer '+os.environ['SENTINEL_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'HL-Sentinel-promotion'})
+          with opener.open(request,timeout=15) as response:
+              raw=response.read(1000001)
+              require(len(raw)<=1000000 and 'rel="next"' not in response.headers.get('Link',''),'sentinel_token_scope_incomplete')
+          scope=json.loads(raw)
+          rows=scope.get('repositories')
+          require(type(scope.get('total_count')) is int and scope['total_count']==1 and
+                  type(rows) is list and len(rows)==1 and type(rows[0]) is dict and
+                  type(rows[0].get('id')) is int and str(rows[0]['id'])==os.environ['HL_RECEIPT_CUSTODIAN_REPO_ID'] and
+                  rows[0].get('full_name')=='Lesterhau/humanity-loop-receipts','sentinel_token_repository_mismatch')
+          result=promote_live(os.environ['SHADOW'],'sentinel',pins['anchors']['sentinel'],
+                              pins['heads']['sentinel'],os.environ['CANDIDATE'],os.environ['SENTINEL_TOKEN'])
+          require(result.get('remote_readback') is True and result.get('head')==os.environ['CANDIDATE'],
+                  'sentinel_candidate_readback_missing')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              out.write('remote_persisted=true\n')
+          print(json.dumps(result))
+          PYCODE
+      - name: Preserve visible incomplete-intake status after verified persistence
+        env:
+          COMPLETE: ${{ steps.candidate.outputs.intake_complete }}
+        run: |
+          [[ "$COMPLETE" == true ]] || { echo '::error::Intake snapshot incomplete; unknown is not zero.'; exit 1; }
+      - name: Remove only local candidate objects
+        if: always()
+        env:
+          SHADOW: ${{ steps.reader.outputs.shadow }}
+        shell: bash
+        run: |
+          if [[ "$SHADOW" == "$RUNNER_TEMP"/hl-sentinel-cutover.* ]]; then rm -rf -- "$SHADOW"; fi
+
+  # Future only. The promotion HOLD above is deliberately retained.
+  # No promotion credentials or workspace/artifact transfer to issue maintenance.
+  receipt-alert-continuity:
+    needs: receipt-only
+    if: ${{ !cancelled() && false && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'Lesterhau/humanity-loop' && github.ref == 'refs/heads/main' && needs.receipt-only.outputs.remote_persisted == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Require exact reviewed SHA before checkout or source execution
+        env:
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed source SHA required; no legacy fallback'; exit 1; }
+          case "$EVENT_NAME" in
+            schedule) [[ "$EVENT_SCHEDULE" == '41 * * * *' ]] || { echo 'HOLD: unrecognized schedule'; exit 1; } ;;
+            workflow_dispatch) ;;
+            *) echo 'HOLD: unsupported event'; exit 1 ;;
+          esac
+      - name: Checkout exact approved source without credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact promoted current-run watchdog receipt
+        id: receipt
+        env:
+          HL_RECEIPT_CUSTODIAN_REPO_ID: ${{ vars.HL_RECEIPT_CUSTODIAN_REPO_ID }}
+          PINNED_RECEIPT_REPO_ID: ${{ needs.receipt-only.outputs.receipt_repo_id }}
+          CANONICAL: ${{ github.sha }}
+          APPROVED_SHA: ${{ vars.HL_SENTINEL_CUTOVER_APPROVED_SHA }}
+          MODE: ${{ vars.HL_SENTINEL_CUTOVER_MODE }}
+          EVENT_NAME: ${{ github.event_name }}
+          ANCHOR: ${{ vars.HL_RECEIPT_ANCHOR_SENTINEL }}
+          PINNED_ANCHOR: ${{ needs.receipt-only.outputs.anchor }}
+          PRIOR: ${{ needs.receipt-only.outputs.prior }}
+          CANDIDATE: ${{ needs.receipt-only.outputs.candidate }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PYTHONPATH: scripts
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MODE" == receipt-only && "$CANONICAL" =~ ^[a-f0-9]{40}$ && "$APPROVED_SHA" == "$CANONICAL" && "$(git rev-parse HEAD)" == "$CANONICAL" ]] || { echo 'HOLD: receipt-only mode and exact reviewed checkout required'; exit 1; }
+          [[ "$ANCHOR" =~ ^[a-f0-9]{40}$ && "$ANCHOR" == "$PINNED_ANCHOR" && "$PRIOR" =~ ^[a-f0-9]{40}$ && "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          local_read=$(mktemp -d "$RUNNER_TEMP/hl-sentinel-alert.XXXXXXXX")
+          printf 'work=%s\n' "$local_read" >> "$GITHUB_OUTPUT"
+          export LOCAL_READ="$local_read"
+          git init --bare -q "$local_read/git"
+          [[ "$HL_RECEIPT_CUSTODIAN_REPO_ID" == "$PINNED_RECEIPT_REPO_ID" ]] || { echo 'HOLD: receipt repository pin changed'; exit 1; }
+          PYTHONPATH=scripts python3 -c 'from receipt_promotion import require_receipt_repo_identity_from_env; require_receipt_repo_identity_from_env()'
+          git -C "$local_read/git" -c credential.helper= -c http.extraheader= -c http.followRedirects=false fetch --no-tags --no-recurse-submodules https://github.com/Lesterhau/humanity-loop-receipts.git refs/heads/receipts/sentinel
+          [[ "$(git -C "$local_read/git" rev-parse FETCH_HEAD)" == "$CANDIDATE" ]] || { echo 'HOLD: Sentinel receipt head changed before alerts'; exit 1; }
+          python3 - <<'PYCODE'
+          import os
+          from pathlib import Path
+          from sentinel_receipt_reader import verified_alert_report
+          local=Path(os.environ['LOCAL_READ'])
+          raw=verified_alert_report(str(local/'git'),os.environ['ANCHOR'],os.environ['PRIOR'],
+                                    os.environ['CANDIDATE'],os.environ['RUN_URL'],trigger=os.environ['EVENT_NAME'])
+          with (local/'report.json').open('xb') as out: out.write(raw)
+          PYCODE
+      - name: Maintain existing watchdog alert from exact promoted receipt
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          REPORT_WORK: ${{ steps.receipt.outputs.work }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path'),fs=require('node:fs');
+            const file=path.join(process.env.REPORT_WORK,'report.json');
+            const { maintainWatchdogAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            const report=JSON.parse(fs.readFileSync(file,'utf8'));
+            await maintainWatchdogAlert({github,context,report,receiptUrl:'https://github.com/Lesterhau/humanity-loop-receipts/blob/receipts/sentinel/runtime/ops-sentinel/latest.json'});
+      - name: Maintain existing public contributor response SLA alert (one check)
+        continue-on-error: true
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path');
+            const { maintainContributorSlaAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            await maintainContributorSlaAlert({github,context,core});
+      - name: Maintain existing public Waystation reply alert (one check)
+        continue-on-error: true
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const path=require('node:path');
+            const { maintainWaystationAlert }=require(path.join(process.env.GITHUB_WORKSPACE,'scripts/sentinel_alert_actions.js'));
+            await maintainWaystationAlert({github,context,core});
+      - name: Remove only local alert receipt workspace
+        if: always()
+        env:
+          WORK: ${{ steps.receipt.outputs.work }}
+        shell: bash
+        run: |
+          if [[ "$WORK" == "$RUNNER_TEMP"/hl-sentinel-alert.* ]]; then rm -rf -- "$WORK"; fi
