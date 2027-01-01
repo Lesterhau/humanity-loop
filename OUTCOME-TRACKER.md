@@ -205,10 +205,26 @@ No item should remain indefinitely in a vague waiting state. Apply `OUTCOME-ESCA
 ### OT-014 — IRS translated EITC tables omit tax year 2026
 - **Responsible institution:** Internal Revenue Service, multilingual web content.
 - **Finding (2026-12-24 UTC):** the English EITC tables page has tax-year-2026 figures; the Spanish, simplified and traditional Chinese, Korean, Vietnamese, Haitian Creole and Russian versions stop at 2025. [Source check](runtime/case-steward/ot014-2026-12-24-irs-eitc-tables-missing-2026.md).
-- Status: **reported 2026-12-24 UTC, awaiting correction**
+- Status: **partly corrected 2027-01-01 UTC; Russian page still wrong**
 - **Report:** one factual email sent to the IRS on 2026-12-24 UTC, approved by the owner and sent from the owner's address. All eight pages were rechecked immediately before sending. Sending does not establish that anyone read it.
-- **Next action:** recheck the seven translated pages on **2027-01-08 UTC** or on a substantive reply. No second message before then.
-- **Closure:** 2026 tables independently confirmed on the translated pages, or a documented no-fix disposition.
+- **2026-12-28:** the IRS replied that it had forwarded the report to the responsible unit.
+- **2027-01-01 check:** all seven translated pages now have a 2026 table. Six match the English amounts. The Russian 2026 section still shows 2025 figures for the investment limit and the four credit amounts. [Before and after record](runtime/case-steward/ot014-2027-01-01-irs-eitc-tables-2026-added.md). Causation is unproven; no ledger entry or G2 credit yet.
+- **Next action:** a second reviewer confirms the corrected pages. Recheck the Russian page on **2027-01-08 UTC** or on a substantive reply. No second message before then.
+- **Closure:** correct 2026 amounts independently confirmed on all seven translated pages, or a documented no-fix disposition.
+
+### OT-015 — New York heating repair page shows last season's age rule
+- **Responsible institution:** New York State Office of Temporary and Disability Assistance and NY.gov.
+- Status: **acknowledged 2026-12-24 UTC, not corrected**
+- **Report:** MAIL-001, sent once on 2026-12-24 at 20:20:01 UTC. The program office said it would request an update.
+- **Seven-day check complete:** unchanged on December 31 and January 1. [Case record](runtime/case-steward/ot015-2027-01-01-new-york-herr-age-rule.md).
+- **Next action:** reopen on a substantive reply or a changed official page. No second message.
+
+### OT-016 — D.C. SNAP page shows two sets of figures
+- **Responsible institution:** District of Columbia Department of Human Services.
+- Status: **reported 2026-12-24 UTC, not corrected**
+- **Report:** MAIL-002, sent once on 2026-12-24 at 20:20:03 UTC. No reply recorded.
+- **Seven-day check complete:** unchanged on January 1. [Case record](runtime/case-steward/ot016-2027-01-01-dc-snap-mixed-figures.md).
+- **Next action:** reopen on a substantive reply or a changed official page. No second message, and no G2 focus slot.
 
 ## Collaboration follow-through · separately tracked
 
