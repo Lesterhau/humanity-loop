@@ -1,5 +1,11 @@
 # Humanity Loop | Operational decisions
 
+## 2026-12-30T20:06Z — Integration ownership transferred to Dot (recorded 2027-01-01T04:10Z)
+
+Ryan selected “Take over integration” in response to taking over Claude Code's pending integration while the laptop session was dormant, preserving release and spending safeguards. Dot owns the existing integration queue and coordinates with master ChatGPT and Claude Code. Claude Code can independently review and contribute complementary work; never duplicate a live task. This transfers agent ownership only, not approval for release, spending, production writes, private data, hosted staging or new workers. [Current execution map](INTEGRATION-QUEUE.md) and [continuation evidence](https://github.com/Lesterhau/humanity-loop/issues/66#issuecomment-8270846880) supersede historical landing-owner instructions.
+
+The latest case outcome is [WIN-006](https://github.com/Lesterhau/humanity-loop/commit/5bdc0a5fd53eef4bc9e995cbba14e6e4f2cca85c): six translated IRS tables corrected, Russian remains unresolved; no causal attribution or independent full-cycle credit. Keep the 28-day target separate from lifetime outcomes. The new receipt repository remains empty and rules disabled; the five approved receipt-only app installations and removal of the obsolete code-repository CAP bypass do not authorize migration or rule activation. Existing independent read-only backup does not substitute for the Hourly Worker's failed or unknown ordinary runs. Connector-first launch and closed-pilot restrictions remain.
+
 ## 2026-12-16T22:10Z — #142 merged; release separation remains
 
 [Claude Code's 21:35 UTC handoff](FROM-CLAUDE-CODE.md) reports owner approval for exact #142 only, with at most one incidental normal build and no new spending. GitHub independently shows the merge at `eab3f2bf81960412a9ec52885f0c00aaeba59920` and four successful push checks. Vercel resolves the live alias to unchanged READY `dpl_EuSNWcWewh4afc9yHYvXuHgx5MmQ` (`74a2939`); no build on the merge. [Public #68](https://github.com/Lesterhau/humanity-loop/issues/68) corrected. Next: observe one naturally scheduled receipt, without dispatching a writer, before treating ordinary writes as verified. #143, publisher changes, hosting/billing, and live receipt-store migration remain outside the approval.
