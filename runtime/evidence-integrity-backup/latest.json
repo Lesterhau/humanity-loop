@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runAt": "2027-01-01T11:17:57.342797Z",
+  "runAt": "2027-01-02T10:31:29.593096Z",
   "status": "limited",
   "source": "Crossref retraction-type update metadata + Europe PMC citation metadata",
   "sourceLimit": {
@@ -8,22 +8,47 @@
     "newDoisPerRun": 15,
     "citationsPerDoi": 1000
   },
-  "newRetractionsChecked": 1,
-  "citationsExamined": 0,
+  "newRetractionsChecked": 2,
+  "citationsExamined": 14,
   "candidateFindingsCount": 0,
   "candidateFindings": [],
   "failuresCount": 0,
   "failures": [],
-  "coverageGapsCount": 14,
+  "coverageGapsCount": 13,
   "coverageGaps": [
     {
       "stage": "not_indexed",
-      "doi": "10.1016/j.jtho.2025.12.022",
+      "doi": "10.1002/jsc.2630",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.24911/ejmcr/173-1599084814",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1002/2015gl067271",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
       "stage": "not_indexed",
       "doi": "10.67319/tentram.v1i1.1",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1097/jp9.0000000000000169",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.37418/amsj.10.4.20",
+      "reason": "No Europe PMC match; scientific coverage limited; retry later"
+    },
+    {
+      "stage": "not_indexed",
+      "doi": "10.1016/j.jtho.2025.12.022",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     },
     {
@@ -54,36 +79,6 @@
     {
       "stage": "not_indexed",
       "doi": "10.1109/icici62254.2024.00050",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/incet61516.2024.10593428",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/icercs57948.2023.10434079",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/smc53992.2023.10394092",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/asyu58738.2023.10296685",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/ic3i56241.2022.10072429",
-      "reason": "No Europe PMC match; scientific coverage limited; retry later"
-    },
-    {
-      "stage": "not_indexed",
-      "doi": "10.1109/iconstem60960.2024.10568818",
       "reason": "No Europe PMC match; scientific coverage limited; retry later"
     }
   ],
